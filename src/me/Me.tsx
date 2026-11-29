@@ -319,7 +319,7 @@ export function Me() {
           <div className="flex min-w-0 flex-[1_1_12rem] flex-col gap-1.5">
             <p className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-xl leading-tight font-black md:text-2xl md:tracking-[-0.02em]">{name}</span>
-              <span role="img" title={device} aria-label={device} className="hidden size-7 shrink-0 place-items-center rounded-full bg-blue-tint text-blue md:grid">
+              <span role="img" title={device} aria-label={device} className="grid size-7 shrink-0 place-items-center rounded-full bg-blue-tint text-blue">
                 <Icon name={vault.shared() ? 'users' : 'phone'} className="size-4" />
               </span>
             </p>
@@ -329,7 +329,6 @@ export function Me() {
                 <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-4" />
                 {streak.current} {streak.current === 1 ? tr('day') : tr('days')}<span className="sr-only">{tr('-day streak')}</span>
               </span>
-              <span className="inline-flex h-[1.625rem] shrink-0 items-center rounded-full bg-blue-tint px-2.5 text-xs font-extrabold text-blue md:hidden">{device}</span>
               {about && <span className="hidden min-w-0 truncate text-[0.8125rem] font-extrabold text-ink/80 md:inline">{about}</span>}
             </div>
           </div>
