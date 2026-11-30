@@ -91,8 +91,9 @@ export function WalletsCard() {
             <h2 className="text-[0.9375rem] font-black">{tr('Wallets')}</h2>
             <span key={spendable} className="animate-pop truncate text-xl font-black tracking-[-0.02em]">{formatPeso(spendable)}</span>
           </div>
-          <Link {...move} className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-blue-tint px-3 text-[0.8125rem] font-extrabold text-blue">
-            <Icon name="arrow" className="size-4" />{tr('Move')}</Link>
+          <Link {...move} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-tint text-blue">
+            <Icon name="arrow-left-right" className="size-4" />
+          </Link>
         </div>
         {/* tabIndex: the row scrolls sideways, so keyboard users must be able to reach it */}
         <ul tabIndex={0} aria-label={tr('Wallets')} className="flex gap-2 overflow-x-auto rounded-r-[18px] pr-3.5 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue">
@@ -109,8 +110,9 @@ export function WalletsCard() {
             <p className="text-[0.8125rem] font-bold text-muted">{tr('{0} wallets · {1} spendable', shown.length, formatPeso(spendable))}</p>
           </div>
           <div className="flex gap-2">
-            <Link {...move} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-blue-tint px-3.5 text-sm font-extrabold text-blue hover:brightness-95">
-              <Icon name="arrow" className="size-4" />{tr('Move money')}</Link>
+            <Link {...move} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-10 place-items-center rounded-full bg-blue-tint text-blue hover:brightness-95">
+              <Icon name="arrow-left-right" className="size-4" />
+            </Link>
             <Link to="/me" className="flex h-10 items-center justify-center rounded-full bg-page px-3.5 text-sm font-extrabold hover:bg-pebble">{tr('Manage')}</Link>
           </div>
         </div>

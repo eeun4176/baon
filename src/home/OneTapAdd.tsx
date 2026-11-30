@@ -2,7 +2,7 @@
  * OneTapAdd.tsx — Home's "One-tap add" card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
  * Load ₱50). One tap logs the expense right away (the button's wallet, else the
  * last-used one), then shows Undo for 5 seconds (plan criterion C1: ≤ 2 taps).
- * "Edit" opens the button editor; after the same expense is logged 3 times the card
+ * The edit icon opens the button editor; after the same expense is logged 3 times the card
  * offers to make it a button.
  */
 import { useMemo, useState } from 'react'
@@ -14,7 +14,7 @@ import { Icon } from '../ui/kit.tsx'
 import { PresetEditor } from './PresetEditor.tsx'
 import { tr } from '../i18n/i18n.ts'
 
-/** Grid of one-tap buttons + Edit + the "Make it a button?" suggestion. */
+/** Grid of one-tap buttons + edit action + the "Make it a button?" suggestion. */
 export function OneTapAdd() {
   const { transactions, wallets, presets, savePresets, addTransaction, removeTransaction, showToast } = useSession()
   const [busy, setBusy] = useState<string | null>(null)
@@ -57,8 +57,9 @@ export function OneTapAdd() {
     <section aria-labelledby="onetap-title" className="animate-rise rounded-[26px] bg-card p-[1.125rem] lg:rounded-[32px] lg:px-[1.625rem] lg:py-[1.375rem]">
       <div className="flex items-center justify-between gap-3">
         <h2 id="onetap-title" className="text-base font-black lg:text-lg">{tr('One-tap add')}</h2>
-        <button type="button" onClick={() => setEditor('list')} className="-mr-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-extrabold text-blue hover:bg-blue-tint lg:text-[0.9375rem]">
-          <Icon name="pencil" className="size-4" /> {tr('Edit')}</button>
+        <button type="button" onClick={() => setEditor('list')} aria-label={tr('Edit')} title={tr('Edit')} className="-mr-2 grid size-9 place-items-center rounded-full text-blue hover:bg-blue-tint">
+          <Icon name="pencil" className="size-4" />
+        </button>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
