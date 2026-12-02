@@ -1,6 +1,6 @@
 /*
  * Me.tsx — Your account, money settings and data (Me v2 design).
- *   Profile card: avatar (pen button: change / remove / Google photo), name, streak chip, level · school,
+ *   Profile card: avatar (pen button: change / remove / Google photo), name, email, level · school,
  *     device mode. Sign out (Lock in Shared phone mode): a small pill by the title on phones, in this card wider.
  *   "Your baon" (dark): amount, how often, next allowance and class days, Edit.
  *   Wallets: total, Move money, Add wallet; phones a sideways row, desktop tiles. Each opens the wallet.
@@ -90,7 +90,7 @@ function PhotoAvatar() {
 
   return (
     <div ref={box} className="relative shrink-0">
-      <Avatar className="size-16 text-[1.375rem]" />
+      <Avatar className="size-24 text-2xl" />
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -98,9 +98,9 @@ function PhotoAvatar() {
         aria-controls="photo-menu"
         aria-label={tr('Change profile photo')}
         title={tr('Change profile photo')}
-        className="absolute right-0 bottom-0 grid size-6 place-items-center rounded-full bg-blue text-white ring-[3px] ring-card after:absolute after:-inset-2.5 hover:bg-[#1a52e0] md:size-7"
+        className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-blue text-white ring-[3px] ring-card after:absolute after:-inset-2.5 hover:bg-[#1a52e0]"
       >
-        <Icon name="pencil" className="size-3 md:size-3.5" />
+        <Icon name="pencil" className="size-4" />
       </button>
       {open && (
         <div id="photo-menu" className="absolute top-full left-0 z-30 mt-3 w-60 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">
@@ -309,7 +309,13 @@ export function Me() {
           <h1 className="text-[1.875rem] leading-tight font-black tracking-[-0.03em] md:text-[2.125rem]">{tr('Me')}</h1>
           <p className="mt-1 hidden font-bold text-muted md:block">{tr('Your account, money settings and data.')}</p>
         </div>
-        <SignOutButton compact />
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3 text-sm font-black text-amber hover:bg-pebble">
+            <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-5" />
+            {streak.current}
+          </Link>
+          <SignOutButton compact />
+        </div>
       </header>
 
       <div className="grid gap-3.5 lg:grid-cols-3 lg:gap-5">
@@ -323,14 +329,8 @@ export function Me() {
                 <Icon name={vault.shared() ? 'users' : 'phone'} className="size-4" />
               </span>
             </p>
-            {about && <p className="truncate text-[0.8125rem] font-bold text-muted md:hidden">{about}</p>}
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 md:gap-2">
-              <span className="inline-flex h-[1.625rem] shrink-0 items-center gap-1 rounded-full bg-amber-tint pr-2.5 pl-1.5 text-xs font-black text-amber md:text-[0.8125rem]">
-                <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-4" />
-                {streak.current} {streak.current === 1 ? tr('day') : tr('days')}<span className="sr-only">{tr('-day streak')}</span>
-              </span>
-              {about && <span className="hidden min-w-0 truncate text-[0.8125rem] font-extrabold text-ink/80 md:inline">{about}</span>}
-            </div>
+            {profile.email && <p className="truncate text-sm font-bold text-muted">{profile.email}</p>}
+            {about && <p className="truncate text-[0.8125rem] font-extrabold text-ink/80">{about}</p>}
           </div>
           <SignOutButton />
         </section>
@@ -370,9 +370,9 @@ export function Me() {
               <p className="hidden text-[0.8125rem] font-bold text-muted lg:block">{tr('Ready to spend · Savings kept apart')}</p>
             </div>
             <div className="flex gap-1.5 lg:gap-2">
-              <Link to="?add=1&mode=transfer" state={{ modal: true }} className="flex h-[2.125rem] items-center gap-1.5 rounded-full bg-blue-tint px-3 text-[0.8125rem] font-extrabold text-blue hover:brightness-95 lg:h-[2.625rem] lg:px-4 lg:text-sm">
-                <Icon name="arrow" className="hidden size-4 lg:block" />
-                <span className="lg:hidden">{tr('Move')}</span><span className="hidden lg:inline">{tr('Move money')}</span></Link>
+              <Link to="?add=1&mode=transfer" state={{ modal: true }} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-[2.125rem] place-items-center rounded-full bg-blue-tint text-blue hover:brightness-95 lg:size-[2.625rem]">
+                <Icon name="arrow-left-right" className="size-4" />
+              </Link>
               <button type="button" onClick={() => openWallet()} aria-label={tr('Add a wallet')} className="grid size-[2.125rem] place-items-center rounded-full bg-page hover:bg-pebble lg:flex lg:h-[2.625rem] lg:w-auto lg:gap-1.5 lg:px-4 lg:text-sm lg:font-extrabold">
                 <Icon name="plus" className="size-4" /><span className="hidden lg:inline">{tr('Add wallet')}</span></button>
             </div>
