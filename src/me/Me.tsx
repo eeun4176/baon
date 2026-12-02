@@ -310,9 +310,8 @@ export function Me() {
           <p className="mt-1 hidden font-bold text-muted md:block">{tr('Your account, money settings and data.')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="flex min-h-10 items-center gap-1.5 rounded-full bg-card px-3 text-sm font-black text-amber hover:bg-pebble">
-            <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-5" />
-            {streak.current}
+          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="flex min-h-11 items-center gap-1 rounded-full bg-card px-3.5 text-xl font-black">
+            <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-6" /> {streak.current}
           </Link>
           <SignOutButton compact />
         </div>
