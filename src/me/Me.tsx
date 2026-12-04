@@ -277,11 +277,13 @@ function SignOutButton({ compact = false }: { compact?: boolean }) {
   const shared = vault.shared()
   return (
     <button type="button" onClick={signOut}
+      aria-label={compact ? (shared ? tr('Lock') : tr('Sign out')) : undefined}
+      title={compact ? (shared ? tr('Lock') : tr('Sign out')) : undefined}
       className={compact
-        ? 'flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-[0.8125rem] font-extrabold md:hidden'
+        ? 'flex size-10 shrink-0 items-center justify-center rounded-full bg-card md:hidden'
         : 'hidden h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-pebble-2 px-[1.125rem] text-sm font-extrabold hover:bg-page md:flex'}>
       <Icon name={shared ? 'lock' : 'logout'} className="size-[1.125rem]" />
-      {compact ? (shared ? tr('Lock') : tr('Sign out')) : shared ? tr('Lock Baon') : tr('Sign out')}</button>
+      {!compact && (shared ? tr('Lock Baon') : tr('Sign out'))}</button>
   )
 }
 
@@ -338,7 +340,9 @@ export function Me() {
         <section aria-labelledby="your-baon" className="flex animate-rise flex-col gap-3 rounded-[26px] bg-hero p-[1.125rem] text-white lg:col-span-3 lg:gap-3.5 lg:rounded-[32px] xl:col-span-1 lg:px-[1.625rem] lg:py-6">
           <div className="flex items-center justify-between gap-3">
             <h2 id="your-baon" className="text-sm font-black text-white/75 lg:text-[0.9375rem]">{tr('Your baon')}</h2>
-            <button type="button" onClick={() => setDialog({ kind: 'allowance' })} className="flex h-[2.125rem] items-center rounded-full bg-blue px-3.5 text-[0.8125rem] font-extrabold text-white lg:hidden">{tr('Edit')}</button>
+            <button type="button" aria-label={tr('Edit')} title={tr('Edit')} onClick={() => setDialog({ kind: 'allowance' })} className="flex size-[2.125rem] items-center justify-center rounded-full bg-blue text-white lg:hidden">
+              <Icon name="pencil" className="size-[1.125rem]" />
+            </button>
           </div>
           <p className="flex flex-wrap items-baseline gap-x-2 tracking-[-0.04em]">
             {allowance.amountCentavos
