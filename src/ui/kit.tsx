@@ -10,7 +10,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
   ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Book, Bus, Calendar, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, CloudUpload, Coffee, Delete, Download,
-  Ellipsis, FileText, Flame, HardDrive, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PanelLeftClose, Pause, Pencil, PiggyBank, Plus, Printer,
+  Ellipsis, FileText, Flame, HandCoins, HardDrive, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PanelLeftClose, Pause, Pencil, Plus, Printer,
   Search, Share2, Shield, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, Users, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
@@ -240,7 +240,7 @@ const ICONS = {
   dots: Ellipsis,
   wallet: Wallet,
   bank: Landmark,
-  piggy: PiggyBank,
+  piggy: HandCoins,
   download: Download,
   drive: HardDrive,
   sun: Sun,
