@@ -19,6 +19,24 @@ const COLORS = ['var(--color-blue)', 'var(--color-map-2)', 'var(--color-ink)', '
 
 /** "50%", or "<1%" for a sliver that rounds to 0 (it's still there). */
 const pct = (n: number) => (n === 0 ? '<1%' : `${n}%`)
+const DONUT_CENTER = 60
+const DONUT_RADIUS = 48
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS
+const DONUT_GAP_DEGREES = (3 / DONUT_RADIUS) * (180 / Math.PI)
+const SEGMENT_MS = 320
+
+function donutPath(start: number, sweep: number): string {
+  const point = (degrees: number): [number, number] => {
+    const angle = (degrees - 90) * Math.PI / 180
+    return [DONUT_CENTER + DONUT_RADIUS * Math.cos(angle), DONUT_CENTER + DONUT_RADIUS * Math.sin(angle)]
+  }
+  const [sx, sy] = point(start)
+  if (sweep >= 359.999) {
+    return `M ${sx} ${sy} A ${DONUT_RADIUS} ${DONUT_RADIUS} 0 0 1 ${DONUT_CENTER * 2 - sx} ${DONUT_CENTER * 2 - sy} A ${DONUT_RADIUS} ${DONUT_RADIUS} 0 0 1 ${sx} ${sy}`
+  }
+  const [ex, ey] = point(start + sweep)
+  return `M ${sx} ${sy} A ${DONUT_RADIUS} ${DONUT_RADIUS} 0 ${sweep > 180 ? 1 : 0} 1 ${ex} ${ey}`
+}
 
 /** The Usual expenses card, with the tip inside. */
 export function UsualExpenses() {
@@ -30,11 +48,21 @@ export function UsualExpenses() {
   const picked = choice !== null && choice < rows.length ? choice : null // a new entry can shrink the list
   const top = topSpending(transactions, today)
   const color = (i: number) => (rows[i].label === tr('Others') ? COLORS[4] : COLORS[i])
-
-  // Conic gradient: each slice from where the last ended. A picked category stays colored, the rest go gray.
-  const ends = rows.map((_, i) => (rows.slice(0, i + 1).reduce((s, r) => s + r.spent, 0) / total) * 360)
-  const slices = rows.map((_, i) =>
-    `${picked === null || picked === i ? color(i) : 'var(--color-pebble)'} ${(i ? ends[i - 1] : 0).toFixed(2)}deg ${ends[i].toFixed(2)}deg`)
+  const segments = rows.map((row, i) => {
+    const sweep = (row.spent / total) * 360
+    const start = rows.slice(0, i).reduce((sum, previous) => sum + (previous.spent / total) * 360, 0)
+    const gap = rows.length > 1 ? Math.min(DONUT_GAP_DEGREES, sweep * 2 / 3) : 0
+    const visibleSweep = sweep - gap
+    const segment = {
+      row,
+      index: i,
+      path: donutPath(start + gap / 2, visibleSweep),
+      length: DONUT_RADIUS * visibleSweep * Math.PI / 180,
+      color: picked === null || picked === i ? color(i) : 'var(--color-pebble)',
+    }
+    return segment
+  })
+  const animationKey = rows.map((row) => `${row.label}:${row.spent}`).join('|')
   const sel = picked !== null ? rows[picked] : null
 
   return (
@@ -49,15 +77,30 @@ export function UsualExpenses() {
       {rows.length ? (
         <>
           <div className="flex items-center gap-3.5 lg:gap-4">
-            <div role="img" aria-label={tr('{0} spent in the last 7 days', formatPeso(total))} className="grid size-[7.375rem] shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${slices.join(', ')})` }}>
-              <span className="flex size-[64%] flex-col items-center justify-center rounded-full bg-card text-center">
+            <div role="img" aria-label={tr('{0} spent in the last 7 days', formatPeso(total))} className="relative grid size-[7.375rem] shrink-0 place-items-center rounded-full">
+              <svg key={animationKey} viewBox="0 0 120 120" className="absolute inset-0 size-full" aria-hidden="true">
+                {segments.map((segment) => (
+                  <path
+                    key={segment.row.label}
+                    d={segment.path}
+                    fill="none"
+                    stroke={segment.color}
+                    strokeWidth="20"
+                    strokeDasharray={`${segment.length} ${DONUT_CIRCUMFERENCE}`}
+                    strokeDashoffset={segment.length}
+                    className="usual-donut-segment"
+                    style={{ animationDelay: `${segment.index * SEGMENT_MS}ms`, animationDuration: `${SEGMENT_MS}ms` }}
+                  />
+                ))}
+              </svg>
+              <span className="relative z-10 flex size-[64%] flex-col items-center justify-center rounded-full bg-card text-center">
                 <span className="text-[0.8125rem] font-black tracking-[-0.02em] lg:text-[0.9375rem]" title={formatPeso(sel ? sel.spent : total)}>{formatPesoShort(sel ? sel.spent : total)}</span>
                 <span className="max-w-full truncate px-1.5 text-[0.625rem] leading-tight font-extrabold text-muted lg:text-[0.6875rem]">{sel ? `${pct(sel.percent)} · ${sel.label}` : tr('last 7 days')}</span>
               </span>
             </div>
-            <ul className="flex min-w-0 flex-1 flex-col gap-px">
+            <ul key={animationKey} className="flex min-w-0 flex-1 flex-col gap-px">
               {rows.map((r, i) => (
-                <li key={r.label}>
+                <li key={r.label} className="usual-expense-legend-row" style={{ animationDelay: `${(i + 1) * SEGMENT_MS}ms` }}>
                   <button type="button" aria-pressed={picked === i} onClick={() => setPicked(picked === i ? null : i)}
                     className={`flex h-7 w-full items-center gap-2 rounded-xl px-1.5 text-left lg:h-8 lg:px-2 ${picked === i ? 'bg-page' : 'hover:bg-page'}`}>
                     <span className="size-3 shrink-0 rounded-[4px]" style={{ background: color(i) }} />
