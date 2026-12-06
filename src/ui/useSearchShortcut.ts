@@ -1,10 +1,10 @@
 import { useEffect, type RefObject } from 'react'
 
-/** Focuses a visible search field on Alt+K, unless the user is already typing. */
+/** Focuses a visible search field on `/`, unless the user is already typing. */
 export function useSearchShortcut(input: RefObject<HTMLInputElement | null>) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.key !== '/') return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return
       const search = input.current

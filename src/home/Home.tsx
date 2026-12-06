@@ -284,14 +284,14 @@ function HomeSearch() {
         <input
           ref={searchInput}
           type="search"
-          aria-keyshortcuts="Alt+K"
+          aria-keyshortcuts="/"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
           placeholder={tr('Search entries')}
           className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
         />
-        <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">Alt K</kbd>
+        <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">/</kbd>
       </label>
       {q && (
         <div className="absolute top-full right-0 mt-2 w-96 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">
