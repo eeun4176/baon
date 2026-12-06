@@ -208,7 +208,6 @@ export const FIL: Record<string, string> = {
   "Today · {0}": "Ngayon · {0}",
   "Yesterday · {0}": "Kahapon · {0}",
   "Search entries": "Mag-search ng entry",
-  "Search jeep, lunch, print…": "I-search ang jeep, lunch, print…",
   "Nothing matches that search.": "Walang tumugma sa search mo.",
   "Nothing logged yet.": "Wala pang naka-log.",
   "Try another word or category.": "Try ng ibang word o category.",
