@@ -52,10 +52,10 @@ function Search({ value, onChange, className = '' }: { value: string; onChange: 
         aria-keyshortcuts="Alt+K"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={tr('Search jeep, lunch, print…')}
+        placeholder={tr('Search entries')}
         className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
       />
-      <kbd aria-hidden="true" className="shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted">Alt K</kbd>
+      <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">Alt K</kbd>
     </label>
   )
 }
