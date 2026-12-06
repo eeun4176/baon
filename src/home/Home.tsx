@@ -12,7 +12,7 @@
  *   This week (with a green ↓ / red ↑ against last week), and a split bar of "left to spend"
  *   vs "held back" (school, utang, money for later), drawn like Plan's.
  */
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import logoIcon from '../assets/logo-icon.png'
 import { addDays, manilaDate, weekday } from '../budget/days.ts'
@@ -33,6 +33,7 @@ import { randomGreeting } from './greetings.ts'
 import { LimitsCard } from './LimitsCard.tsx'
 import { EntriesCard, SetAsideCard, SpentPerDayCard, WalletsCard } from './MoneyCards.tsx'
 import { OneTapAdd } from './OneTapAdd.tsx'
+import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { SavingsCard } from './SavingsCard.tsx'
 import { UpdateNotice } from './UpdateNotice.tsx'
 import { UsualExpenses } from './UsualExpenses.tsx'
@@ -263,6 +264,8 @@ function StreakCard({ today, streak }: { today: string; streak: Streak }) {
 function HomeSearch() {
   const { transactions, wallets } = useSession()
   const navigate = useNavigate()
+  const searchInput = useRef<HTMLInputElement>(null)
+  useSearchShortcut(searchInput)
   const [query, setQuery] = useState('')
   const q = query.trim()
   const matches = q ? filterEntries(transactions, wallets, q, null).reverse() : [] // newest first
@@ -279,13 +282,16 @@ function HomeSearch() {
         <Icon name="search" className="size-5 shrink-0 text-muted" />
         <span className="sr-only">{tr('Search entries')}</span>
         <input
+          ref={searchInput}
           type="search"
+          aria-keyshortcuts="/"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
           placeholder={tr('Search entries')}
           className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
         />
+        <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">/</kbd>
       </label>
       {q && (
         <div className="absolute top-full right-0 mt-2 w-96 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">

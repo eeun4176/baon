@@ -17,6 +17,7 @@ import { formatPeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { useAddDialog } from '../shell/useAddDialog.ts'
 import { Card, Icon, Page, PageHeader, Segmented } from '../ui/kit.tsx'
+import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { CategoryBars, SpentPerDay } from './Charts.tsx'
 import { ShareSpendingDialog } from './ShareSpendingDialog.tsx'
 import { filterEntries, groupByDay, rangeDays, spentBetween, spentByCategory, spentPerDay, type Range } from './history.ts'
@@ -39,17 +40,22 @@ function dayTitle(day: string, today: string): string {
 
 /** Search box (pill). */
 function Search({ value, onChange, className = '' }: { value: string; onChange: (v: string) => void; className?: string }) {
+  const searchInput = useRef<HTMLInputElement>(null)
+  useSearchShortcut(searchInput)
   return (
     <label className={`flex min-h-12 items-center gap-2.5 rounded-full bg-card px-5 focus-within:ring-2 focus-within:ring-blue/40 ${className}`}>
       <Icon name="search" className="size-5 shrink-0 text-muted" />
       <span className="sr-only">{tr('Search entries')}</span>
       <input
+        ref={searchInput}
         type="search"
+        aria-keyshortcuts="/"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={tr('Search jeep, lunch, print…')}
+        placeholder={tr('Search entries')}
         className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
       />
+      <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">/</kbd>
     </label>
   )
 }
