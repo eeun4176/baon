@@ -9,9 +9,9 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Book, Bus, Calendar, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, CloudUpload, Coffee, Delete, Download,
-  Ellipsis, FileText, Flame, HandCoins, HardDrive, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PanelLeftClose, Pause, Pencil, Plus, Printer,
-  Search, Share2, Shield, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, Users, Utensils, Wallet, X,
+  ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
+  Ellipsis, FileText, Flame, Gift, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PartyPopper, PanelLeftClose, Pause, Pencil, Plus, Printer,
+  Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
 
@@ -209,12 +209,17 @@ const ICONS = {
   'chevron-down': ChevronDown,
   phone: Smartphone,
   users: Users,
+  'users-round': UsersRound,
   shield: Shield,
+  'shield-check': ShieldCheck,
+  database: Database,
   mail: Mail,
   home: House,
   history: History,
   calendar: Calendar,
+  'calendar-days': CalendarDays,
   user: User,
+  'user-round': UserRound,
   plus: Plus,
   sidebar: PanelLeftClose,
   check: Check,
@@ -238,7 +243,12 @@ const ICONS = {
   book: Book,
   cup: Coffee,
   dots: Ellipsis,
+  'circle-ellipsis': CircleEllipsis,
   wallet: Wallet,
+  'shopping-bag': ShoppingBag,
+  gift: Gift,
+  'heart-pulse': HeartPulse,
+  'party-popper': PartyPopper,
   bank: Landmark,
   piggy: HandCoins,
   download: Download,

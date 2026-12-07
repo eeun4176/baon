@@ -28,9 +28,9 @@ import { tr } from '../i18n/i18n.ts'
 const MAIN: { to: string; label: string; icon: IconName; phone: boolean }[] = [
   { to: '/', label: tr('Home'), icon: 'home', phone: true },
   { to: '/history', label: tr('History'), icon: 'history', phone: true },
-  { to: '/plan', label: tr('Plan'), icon: 'calendar', phone: true },
+  { to: '/plan', label: tr('Plan'), icon: 'calendar-days', phone: true },
   { to: '/streak', label: tr('Streak'), icon: 'flame', phone: false },
-  { to: '/me', label: tr('Me'), icon: 'user', phone: true },
+  { to: '/me', label: tr('Me'), icon: 'user-round', phone: true },
 ]
 const MORE: { to: string; label: string; icon: IconName }[] = [
   { to: '/backup', label: tr('Backup'), icon: 'cloud' },

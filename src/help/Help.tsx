@@ -22,7 +22,7 @@ const PRIVACY: { icon: IconName; title: string; text: string; warn?: boolean }[]
     text: tr('Your records are scrambled (encrypted) on this device. A scrambled copy online follows you to every device you sign in on.'),
   },
   {
-    icon: 'user',
+    icon: 'user-round',
     title: tr('What we receive'),
     text: tr('Your email, name and Google photo for sign-in, plus the scrambled copy of your records. We never look at, sell or share them.'),
   },
@@ -153,7 +153,7 @@ export function Help() {
           <h2 id="policies-title" className="pt-2.5 pb-2 text-[1.0625rem] font-black lg:pt-0 lg:text-lg">{tr('Policies')}</h2>
           {(['privacy', 'terms', 'storage'] as DocId[]).map((id) => (
             <button key={id} type="button" onClick={() => setPolicy(id)} className="flex min-h-[3.25rem] w-full items-center gap-2.5 border-t border-pebble text-left text-[0.9375rem] font-extrabold lg:min-h-14 lg:gap-3 lg:rounded-[18px] lg:border-0 lg:bg-page lg:pr-3 lg:pl-3.5 lg:font-black lg:hover:bg-pebble">
-              <Icon name="file" className="hidden size-5 shrink-0 text-blue lg:block" />
+              <Icon name={id === 'privacy' ? 'shield-check' : id === 'storage' ? 'database' : 'file'} className="hidden size-5 shrink-0 text-blue lg:block" />
               <span className="flex-1">{DOCS[id].title}</span>
               <Icon name="chevron-right" className="size-[1.125rem] shrink-0 text-muted" />
             </button>

@@ -24,11 +24,11 @@ export const CATEGORIES: Category[] = [
   { id: 'load', icon: 'phone', label: tr('Load') },
   { id: 'school', icon: 'book', label: tr('School') },
   { id: 'snacks', icon: 'cup', label: tr('Snacks') },
-  { id: 'shopping', icon: 'wallet', label: tr('Shopping') },
-  { id: 'health', icon: 'help', label: tr('Health') },
-  { id: 'gifts', icon: 'piggy', label: tr('Gifts') },
-  { id: 'fun', icon: 'flame', label: tr('Fun') },
-  { id: 'other', icon: 'dots', label: tr('Other') },
+  { id: 'shopping', icon: 'shopping-bag', label: tr('Shopping') },
+  { id: 'health', icon: 'heart-pulse', label: tr('Health') },
+  { id: 'gifts', icon: 'gift', label: tr('Gifts') },
+  { id: 'fun', icon: 'party-popper', label: tr('Fun') },
+  { id: 'other', icon: 'circle-ellipsis', label: tr('Other') },
 ]
 
 export const MAX_OWN = 10
