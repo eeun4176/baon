@@ -80,7 +80,7 @@ export function DeviceModeItems() {
             </span>
           </li>
           <li className={item}>
-            <Icon name="users" className="mt-0.5 size-5 shrink-0 text-muted" />
+            <Icon name="users-round" className="mt-0.5 size-5 shrink-0 text-muted" />
             <span className="block font-semibold text-muted">{tr('Your Google or email sign-in can also open your records, so sign out of Google here too.')}</span>
           </li>
         </>
@@ -94,7 +94,7 @@ export function DeviceModeItems() {
             </span>
           </li>
           <li className={item}>
-            <Icon name="users" className="mt-0.5 size-5 shrink-0 text-muted" />
+            <Icon name="users-round" className="mt-0.5 size-5 shrink-0 text-muted" />
             <span>
               <span className="block font-black">{tr('Shared device mode')}</span>
               <span className="block font-semibold text-muted">{tr('Sharing this device? Baon will ask for a passphrase every time it opens.')}</span>

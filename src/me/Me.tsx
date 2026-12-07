@@ -110,7 +110,7 @@ function PhotoAvatar() {
           </label>
           {profile.photoFrom === 'custom' && (
             <button type="button" className={item} onClick={() => change({ ...profile, photoFrom: undefined, googlePhotoUrl: undefined }, tr('Using your Google photo when you’re online'))}>
-              <Icon name="user" className="size-5" /> {tr('Use Google photo')}</button>
+              <Icon name="user-round" className="size-5" /> {tr('Use Google photo')}</button>
           )}
           {profile.photo && (
             <button type="button" className={item} onClick={() => change({ ...profile, photo: undefined, photoFrom: 'custom' }, tr('Photo removed'))}>
@@ -327,7 +327,7 @@ export function Me() {
             <p className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-xl leading-tight font-black md:text-2xl md:tracking-[-0.02em]">{name}</span>
               <span role="img" title={device} aria-label={device} className="grid size-7 shrink-0 place-items-center rounded-full bg-blue-tint text-blue">
-                <Icon name={vault.shared() ? 'users' : 'phone'} className="size-4" />
+                <Icon name={vault.shared() ? 'users-round' : 'phone'} className="size-4" />
               </span>
             </p>
             {profile.email && <p className="truncate text-sm font-bold text-muted">{profile.email}</p>}
