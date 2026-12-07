@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 /*
  * api/auth.ts — Vercel function: forwards sign-in requests from baon's own address to Neon's
  * sign-in service, so the sign-in cookie belongs to baon itself. A cookie from Neon's address
