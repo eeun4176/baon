@@ -335,7 +335,11 @@ function PlanLimitsCard({ onEdit, className = '' }: { onEdit: () => void; classN
           <span className="hidden size-10 place-items-center rounded-[14px] bg-blue-tint text-blue lg:grid" aria-hidden="true"><Icon name="pie" className="size-5" /></span>
           <h2 id="plan-limits-title" className={cardTitle}>{tr('Category limits')}</h2>
         </span>
-        {rows.length > 0 && <button type="button" onClick={onEdit} className="min-h-8 rounded-full bg-page px-3 text-[0.8125rem] font-extrabold hover:bg-pebble lg:min-h-9 lg:px-3.5 lg:text-sm">{tr('Edit')}</button>}
+        {rows.length > 0 && (
+          <button type="button" onClick={onEdit} aria-label={tr('Edit')} title={tr('Edit')} className="grid size-10 shrink-0 place-items-center rounded-xl text-blue hover:bg-page">
+            <Icon name="pencil-line" className="size-5" />
+          </button>
+        )}
       </div>
       <p className="hidden text-sm font-bold text-muted lg:block">
         {rows.length ? tr('{0} {1} a cap this allowance cycle.', rows.length, rows.length === 1 ? tr('category has') : tr('categories have')) : tr('Cap a category, like snacks under ₱200.')}</p>

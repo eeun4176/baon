@@ -57,8 +57,8 @@ export function OneTapAdd() {
     <section aria-labelledby="onetap-title" className="animate-rise rounded-[26px] bg-card p-[1.125rem] lg:rounded-[32px] lg:px-[1.625rem] lg:py-[1.375rem]">
       <div className="flex items-center justify-between gap-3">
         <h2 id="onetap-title" className="text-base font-black lg:text-lg">{tr('One-tap add')}</h2>
-        <button type="button" onClick={() => setEditor('list')} aria-label={tr('Edit')} title={tr('Edit')} className="-mr-2 grid size-9 place-items-center rounded-full bg-blue-tint text-blue hover:brightness-95">
-          <Icon name="pencil" className="size-4" />
+        <button type="button" onClick={() => setEditor('list')} aria-label={tr('Edit')} title={tr('Edit')} className="-mr-2 grid size-9 place-items-center rounded-xl text-blue hover:bg-page">
+          <Icon name="pencil-line" className="size-5" />
         </button>
       </div>
 

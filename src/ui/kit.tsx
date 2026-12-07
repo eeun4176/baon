@@ -10,8 +10,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
   ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
-  Ellipsis, FileText, Flame, Gift, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PartyPopper, PanelLeftClose, Pause, Pencil, Plus, Printer,
-  Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, Users, UsersRound, Utensils, Wallet, X,
+  Ellipsis, FileText, Flame, Gift, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Plus, Printer,
+  Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
 
@@ -220,6 +220,7 @@ const ICONS = {
   'calendar-days': CalendarDays,
   user: User,
   'user-round': UserRound,
+  'user-round-pen': UserRoundPen,
   plus: Plus,
   sidebar: PanelLeftClose,
   check: Check,
@@ -240,6 +241,7 @@ const ICONS = {
   x: X,
   trash: Trash2,
   pencil: Pencil,
+  'pencil-line': PencilLine,
   book: Book,
   cup: Coffee,
   dots: Ellipsis,

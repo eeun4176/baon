@@ -100,7 +100,7 @@ function PhotoAvatar() {
         title={tr('Change profile photo')}
         className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-blue text-white ring-[3px] ring-card after:absolute after:-inset-2.5 hover:bg-[#1a52e0]"
       >
-        <Icon name="pencil" className="size-4" />
+        <Icon name="user-round-pen" className="size-4" />
       </button>
       {open && (
         <div id="photo-menu" className="absolute top-full left-0 z-30 mt-3 w-60 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">
@@ -373,8 +373,8 @@ export function Me() {
               <p className="hidden text-[0.8125rem] font-bold text-muted lg:block">{tr('Ready to spend · Savings kept apart')}</p>
             </div>
             <div className="flex gap-1.5 lg:gap-2">
-              <Link to="?add=1&mode=transfer" state={{ modal: true }} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-[2.125rem] place-items-center rounded-full bg-blue-tint text-blue hover:brightness-95 lg:size-[2.625rem]">
-                <Icon name="arrow-left-right" className="size-4" />
+              <Link to="?add=1&mode=transfer" state={{ modal: true }} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-[2.125rem] place-items-center rounded-xl text-blue hover:bg-page lg:size-[2.625rem]">
+                <Icon name="arrow-left-right" className="size-5" />
               </Link>
               <button type="button" onClick={() => openWallet()} aria-label={tr('Add a wallet')} className="grid size-[2.125rem] place-items-center rounded-full bg-page hover:bg-pebble lg:flex lg:h-[2.625rem] lg:w-auto lg:gap-1.5 lg:px-4 lg:text-sm lg:font-extrabold">
                 <Icon name="plus" className="size-4" /><span className="hidden lg:inline">{tr('Add wallet')}</span></button>
