@@ -765,6 +765,7 @@ export const FIL: Record<string, string> = {
   "Synced · {0}": "Naka-sync · {0}",
   "Not synced yet": "Hindi pa naka-sync",
   "Sync across devices": "Sync sa lahat ng device",
+  "Cloud sync is disabled in development. Local changes stay on this device.": "Naka-off ang cloud sync habang nagde-develop. Sa device lang na ’to mananatili ang mga pagbabago.",
   "Your records follow you to every device you sign in on.": "Kasama mo ang records mo sa bawat device na pag-sign in-an mo.",
   "Sign in again": "Mag-sign in ulit",
   "Sync now": "I-sync ngayon",

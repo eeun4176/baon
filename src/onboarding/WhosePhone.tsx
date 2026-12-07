@@ -32,7 +32,7 @@ export function WhosePhone({ mode, onMode, onContinue, onRestore }: { mode: Devi
         </label>
 
         <label className={option('shared')}>
-          <span className={badge('shared')}><Icon name="users" /></span>
+          <span className={badge('shared')}><Icon name="users-round" /></span>
           <span className="flex-1">
             <span className="block text-lg font-black">{tr('Shared with others')}</span>
             <span className="block font-semibold text-muted">{tr('A passphrase keeps your records hidden.')}</span>

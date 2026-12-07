@@ -26,6 +26,17 @@ function problem(error: unknown, status?: number): SyncError {
 
 type Request<T> = () => PromiseLike<{ data: T; error: unknown; status: number }>
 
+const developmentSyncDisabled = () => new SyncError('offline', 'Cloud sync is disabled in development.')
+
+const localOnlyRemote: Remote = {
+  async signedInAs() { return null },
+  async push() { throw developmentSyncDisabled() },
+  async pull() { throw developmentSyncDisabled() },
+  async getKey() { return null },
+  async claimKey() { throw developmentSyncDisabled() },
+  async deleteAll() { throw developmentSyncDisabled() },
+}
+
 /** Sends one Data API request; throws SyncError on failure. */
 async function once<T>(request: Request<T>): Promise<T> {
   let result: { data: T; error: unknown; status: number }
@@ -62,6 +73,8 @@ async function run<T>(request: Request<T>): Promise<T> {
 
 /** The cloud for one signed-in user. */
 export function neonRemote(userId: string): Remote {
+  if (import.meta.env.MODE === 'development') return localOnlyRemote
+
   /** The account key online, or null. */
   const getKey = async () => (await run(() => neon.from('sync_keys').select(KEY_COLUMNS).eq('user_id', userId).maybeSingle())) as CloudKey | null
   return {

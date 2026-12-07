@@ -86,10 +86,9 @@ function WeekTile({ today }: { today: string }) {
         </span>
       }
       sub={w.diff === null ? <span className="text-muted">{tr('Nothing to compare yet')}</span> : (
-        // Phones say "than last" (the tile is narrow); larger screens say "than last week".
-        <span className={tone}>
-          <span className="lg:hidden">{up ? tr('{0} more than last', formatPeso(w.diff!)) : down ? tr('{0} less than last', formatPeso(-w.diff!)) : tr('Same as last week')}</span>
-          <span className="hidden lg:inline">{up ? tr('{0} more than last week', formatPeso(w.diff!)) : down ? tr('{0} less than last week', formatPeso(-w.diff!)) : tr('Same as last week')}</span>
+        <span className={`inline-flex items-center rounded-full px-2.5 py-1 ${tone} ${up ? 'bg-trend-up/10' : down ? 'bg-trend-down/10' : ''}`}>
+          <span className="lg:hidden">{up ? tr('{0} more than last', formatPeso(w.diff)) : down ? tr('{0} less than last', formatPeso(-w.diff)) : tr('Same as last week')}</span>
+          <span className="hidden lg:inline">{up ? tr('{0} more than last week', formatPeso(w.diff)) : down ? tr('{0} less than last week', formatPeso(-w.diff)) : tr('Same as last week')}</span>
         </span>
       )}
     />

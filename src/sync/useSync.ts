@@ -1,6 +1,6 @@
 /*
- * useSync.ts — Runs sync while the app is open (always on) and shares its status with the
- * screens (Me → Backup shows it).
+ * useSync.ts — Runs sync while the production app is open and shares its status with the screens
+ * (Me → Backup shows it). Development builds stay local.
  * When: on open, when the internet comes back, when the app comes back to the front,
  * every 5 minutes while it's in front, and 2 seconds after any change made here.
  * (5, not 1: every check is ~3 server requests even when nothing changed, and a busy class
@@ -48,6 +48,7 @@ let again = false
  * `onChanged` runs when records on this device changed, so the screens can reload them.
  */
 export async function runSync(vault: Vault, onChanged: () => void): Promise<void> {
+  if (import.meta.env.MODE === 'development') return
   if (running) {
     again = true
     return running
@@ -80,6 +81,7 @@ export async function runSync(vault: Vault, onChanged: () => void): Promise<void
 export function useAutoSync() {
   const { vault, reload } = useSession()
   useEffect(() => {
+    if (import.meta.env.MODE === 'development') return
     let timer = 0
     const run = (evenIfSignedOut = false) => {
       if ((evenIfSignedOut || (status.problem !== 'signin' && status.problem !== 'deleted')) && navigator.onLine && document.visibilityState === 'visible') runSync(vault, reload).catch(() => {})

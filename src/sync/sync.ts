@@ -1,5 +1,5 @@
 /*
- * sync.ts — Sync across devices: always on for every signed-in account (no switch, no code).
+ * sync.ts — Sync across devices: always on in production; development builds stay local.
  *
  * What goes online: each record exactly as the phone stores it (scrambled with the account key,
  * tied to the account, id, type and version), plus the account key itself, so any device the

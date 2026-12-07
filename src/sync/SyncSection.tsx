@@ -1,7 +1,7 @@
 /*
  * SyncSection.tsx — "Sync across devices" on Me → Backup and the Backup page.
- * Sync is always on (sync.ts, run by useSync.ts); this shows when it last worked, what's wrong
- * if it can't run (no internet, signed out) and a Sync now / Sign in again button.
+ * Production sync is always on; this shows when it last worked, what's wrong if it can't run
+ * (no internet, signed out) and a Sync now / Sign in again button. Development stays local.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -32,6 +32,7 @@ export function SyncSection() {
   // Back from "Sign in again" with Google (?sync=on): the address also carries Neon's one-time
   // sign-in pass, so the sign-in code must read it (it then removes it) before ?sync is cleared.
   useEffect(() => {
+    if (import.meta.env.MODE === 'development') return
     if (resumed.current || !new URLSearchParams(search).has('sync')) return
     resumed.current = true
     import('../auth/auth.ts')
@@ -42,6 +43,15 @@ export function SyncSection() {
         runSync(vault, reload)
       })
   })
+
+  if (import.meta.env.MODE === 'development') {
+    return (
+      <section aria-labelledby="sync-title">
+        <h2 id="sync-title" className="text-xl font-black">{tr('Sync across devices')}</h2>
+        <p className="mt-1 font-semibold text-muted">{tr('Cloud sync is disabled in development. Local changes stay on this device.')}</p>
+      </section>
+    )
+  }
 
   const line = status.syncing
     ? tr('Syncing…')

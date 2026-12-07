@@ -40,4 +40,21 @@ describe('neonRemote', () => {
     await expect(neonRemote('u1').getKey()).rejects.toMatchObject({ problem: 'server' })
     expect(getSession).not.toHaveBeenCalled()
   })
+
+  it('does not contact the cloud in development', async () => {
+    vi.stubEnv('MODE', 'development')
+    try {
+      const remote = neonRemote('u1')
+      await expect(remote.getKey()).resolves.toBeNull()
+      await expect(remote.signedInAs()).resolves.toBeNull()
+      await expect(remote.push([])).rejects.toMatchObject({ problem: 'offline' })
+      await expect(remote.pull(null, 10)).rejects.toMatchObject({ problem: 'offline' })
+      await expect(remote.claimKey({ dek: 'key' })).rejects.toMatchObject({ problem: 'offline' })
+      await expect(remote.deleteAll()).rejects.toMatchObject({ problem: 'offline' })
+      expect(getSession).not.toHaveBeenCalled()
+      expect(answers).toHaveLength(0)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
