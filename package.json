@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run --dir src",
+    "test": "vitest run --dir src && vitest run --dir api-tests",
     "e2e": "playwright test",
     "backup:db": "node --env-file=.env.local scripts/backup-db.js"
   },

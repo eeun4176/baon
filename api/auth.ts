@@ -7,12 +7,13 @@
  * whose answers leave out the pass sync needs for the database.
  */
 import { handleAuthRequest, parseSetCookies, serializeSetCookie } from '@neon/auth/server'
+import { env } from 'node:process'
 
 const PASS_HEADERS = ['content-type', 'date', 'set-auth-jwt', 'set-auth-token', 'x-neon-ret-request-id']
 const SAFE_PATH = /^[\w-]+(\/[\w-]+)*$/ // e.g. get-session, sign-in/social — never "..", "//" or another host
 
 /** Forwards one request to Neon (the address in VITE_NEON_AUTH_URL) and returns its answer with baon-owned cookies. */
-export async function forward(request: Request, upstream = process.env.VITE_NEON_AUTH_URL): Promise<Response> {
+export async function forward(request: Request, upstream = env.VITE_NEON_AUTH_URL): Promise<Response> {
   const url = new URL(request.url)
   const path = url.searchParams.get('path') ?? ''
   if (!upstream || !SAFE_PATH.test(path)) return Response.json({ error: 'Not found' }, { status: 404 })

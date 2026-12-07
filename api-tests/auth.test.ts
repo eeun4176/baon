@@ -3,7 +3,7 @@
  * auth.test.ts — The sign-in forwarder: right Neon address, safe paths only, cookies made baon's own.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { forward } from './auth.ts'
+import { forward } from '../api/auth.ts'
 
 const NEON = 'https://example.neonauth.test/neondb/auth'
 
