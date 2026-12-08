@@ -70,14 +70,14 @@ const FAQ: { topic: Topic; q: string; a: string; more?: ReactNode }[] = [
 function Question({ f, open, onToggle }: { f: (typeof FAQ)[number]; open: boolean; onToggle: () => void }) {
   return (
     <div className="border-t border-pebble">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-14 w-full items-center gap-2.5 py-2.5 text-left text-sm font-black lg:min-h-[3.75rem] lg:gap-3 lg:text-[0.9375rem]">
-        <span className={`hidden h-6 shrink-0 items-center rounded-full px-2.5 text-[11px] font-black lg:inline-flex ${TAG_CLASS[f.topic]}`}>{TOPIC_LABEL[f.topic]}</span>
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-14 w-full items-center gap-2.5 py-2.5 text-left text-sm font-extrabold lg:min-h-[3.75rem] lg:gap-3 lg:text-[0.9375rem]">
+        <span className={`hidden h-6 shrink-0 items-center rounded-full px-2.5 text-[11px] font-extrabold lg:inline-flex ${TAG_CLASS[f.topic]}`}>{TOPIC_LABEL[f.topic]}</span>
         <span className="flex-1">{f.q}</span>
         <span className={`grid size-[1.875rem] shrink-0 place-items-center rounded-full text-muted transition-transform lg:size-8 ${open ? 'rotate-180 bg-page' : ''}`}>
           <Icon name="chevron-down" className="size-4" />
         </span>
       </button>
-      {open && <p className="mb-3 animate-fade rounded-[14px] bg-page p-3 text-[0.8125rem] leading-[1.55] font-bold text-ink/80 lg:mb-4 lg:rounded-2xl lg:px-3.5 lg:text-sm">{f.a}{f.more}</p>}
+      {open && <p className="mb-3 animate-fade rounded-[14px] bg-page p-3 text-[0.8125rem] leading-[1.55] font-semibold text-ink/80 lg:mb-4 lg:rounded-2xl lg:px-3.5 lg:text-sm">{f.a}{f.more}</p>}
     </div>
   )
 }
@@ -98,7 +98,7 @@ export function Help() {
         <Link to="/me" aria-label={tr('Back to Me')} className="-ml-2 grid size-11 shrink-0 place-items-center md:hidden"><Icon name="chevron-left" /></Link>
         <div>
           <h1 className="text-[1.75rem] leading-tight font-black tracking-[-0.03em] md:text-[2.125rem]">{tr('Help & privacy')}</h1>
-          <p className="mt-1 hidden font-bold text-muted md:block">{tr('How Baon keeps your records private, plus common questions.')}</p>
+          <p className="mt-1 hidden font-semibold text-muted md:block">{tr('How Baon keeps your records private, plus common questions.')}</p>
         </div>
       </header>
 
@@ -107,7 +107,7 @@ export function Help() {
         <section aria-labelledby="privacy-title" className="flex animate-rise flex-col gap-1 rounded-[26px] bg-card p-[1.125rem] lg:col-span-2 lg:row-span-2 lg:row-start-1 lg:gap-[1.125rem] lg:rounded-[32px] lg:px-7 lg:py-[1.625rem]">
           <div className="pb-1.5 lg:pb-0">
             <h2 id="privacy-title" className="text-[1.0625rem] font-black lg:text-xl">{tr('Your privacy, in plain words')}</h2>
-            <p className="hidden text-sm font-bold text-muted lg:block">{tr('No fine print. Here’s exactly what happens to your records.')}</p>
+            <p className="hidden text-sm font-semibold text-muted lg:block">{tr('No fine print. Here’s exactly what happens to your records.')}</p>
           </div>
           <ul className="grid lg:grid-cols-2 lg:gap-3">
             {PRIVACY.map((p, i) => (
@@ -117,12 +117,12 @@ export function Help() {
                 </span>
                 <span className="flex flex-col gap-0.5 lg:gap-2">
                   <span className="text-[0.9375rem] font-black lg:text-base">{p.title}</span>
-                  <span className="text-[0.8125rem] leading-normal font-bold text-muted lg:text-sm">{p.text}</span>
+                  <span className="text-[0.8125rem] leading-normal font-semibold text-muted lg:text-sm">{p.text}</span>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-1 flex gap-2.5 rounded-2xl bg-page px-3 py-2.5 text-xs leading-normal font-bold text-muted lg:mt-auto lg:rounded-none lg:border-t lg:border-pebble lg:bg-transparent lg:px-0 lg:pt-3.5 lg:pb-0 lg:text-[0.8125rem]">
+          <p className="mt-1 flex gap-2.5 rounded-2xl bg-page px-3 py-2.5 text-xs leading-normal font-semibold text-muted lg:mt-auto lg:rounded-none lg:border-t lg:border-pebble lg:bg-transparent lg:px-0 lg:pt-3.5 lg:pb-0 lg:text-[0.8125rem]">
             <Icon name="info" className="hidden size-[1.125rem] shrink-0 lg:block" />
             {tr('Baon follows the Data Privacy Act of 2012 (RA 10173): it collects only what sign-in needs, and you can delete your data anytime. Under 18? Read this with a parent or guardian.')}</p>
         </section>
@@ -132,7 +132,7 @@ export function Help() {
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
             <div className="flex flex-1 items-baseline justify-between gap-2 lg:flex-none lg:flex-col lg:items-start lg:gap-0">
               <h2 id="faq-title" className="text-[1.0625rem] font-black lg:text-xl">{tr('Common questions')}</h2>
-              <p className="text-xs font-extrabold text-muted lg:text-sm lg:font-bold" aria-live="polite">{tr('{0} of {1} questions', list.length, FAQ.length)}</p>
+              <p className="text-xs font-semibold text-muted lg:text-sm" aria-live="polite">{tr('{0} of {1} questions', list.length, FAQ.length)}</p>
             </div>
             <div role="tablist" aria-label={tr('Topics')} className="-mx-[1.125rem] flex w-[calc(100%+2.25rem)] gap-1.5 overflow-x-auto px-[1.125rem] pb-0.5 [scrollbar-width:none] lg:mx-0 lg:w-auto lg:flex-wrap lg:overflow-visible lg:p-0">
               {TOPICS.map(([id, label]) => (
@@ -152,7 +152,7 @@ export function Help() {
         <section aria-labelledby="policies-title" className="flex animate-rise flex-col rounded-[26px] bg-card px-[1.125rem] py-2 lg:col-start-3 lg:row-start-1 lg:gap-1.5 lg:rounded-[32px] lg:p-6">
           <h2 id="policies-title" className="pt-2.5 pb-2 text-[1.0625rem] font-black lg:pt-0 lg:text-lg">{tr('Policies')}</h2>
           {(['privacy', 'terms', 'storage'] as DocId[]).map((id) => (
-            <button key={id} type="button" onClick={() => setPolicy(id)} className="flex min-h-[3.25rem] w-full items-center gap-2.5 border-t border-pebble text-left text-[0.9375rem] font-extrabold lg:min-h-14 lg:gap-3 lg:rounded-[18px] lg:border-0 lg:bg-page lg:pr-3 lg:pl-3.5 lg:font-black lg:hover:bg-pebble">
+            <button key={id} type="button" onClick={() => setPolicy(id)} className="flex min-h-[3.25rem] w-full items-center gap-2.5 border-t border-pebble text-left text-[0.9375rem] font-extrabold lg:min-h-14 lg:gap-3 lg:rounded-[18px] lg:border-0 lg:bg-page lg:pr-3 lg:pl-3.5 lg:font-extrabold lg:hover:bg-pebble">
               <Icon name={id === 'privacy' ? 'shield-check' : id === 'storage' ? 'database' : 'file'} className="hidden size-5 shrink-0 text-blue lg:block" />
               <span className="flex-1">{DOCS[id].title}</span>
               <Icon name="chevron-right" className="size-[1.125rem] shrink-0 text-muted" />
@@ -164,9 +164,9 @@ export function Help() {
         <section aria-labelledby="contact-title" className="flex animate-rise flex-col gap-2 rounded-[26px] bg-hero p-5 text-white lg:col-start-3 lg:row-start-2 lg:gap-2.5 lg:rounded-[32px] lg:p-6">
           <span aria-hidden="true" className="hidden size-11 place-items-center rounded-2xl bg-white/10 lg:grid"><Icon name="mail" className="size-[1.375rem]" /></span>
           <h2 id="contact-title" className="text-[1.0625rem] font-black lg:text-lg">{tr('Still stuck?')}</h2>
-          <p className="text-[0.8125rem] leading-normal font-bold text-white/75 lg:text-sm">{tr('Questions or problems? Send us an email and we’ll help you out.')}</p>
+          <p className="text-[0.8125rem] leading-normal font-semibold text-white/75 lg:text-sm">{tr('Questions or problems? Send us an email and we’ll help you out.')}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="mt-1 grid h-12 place-items-center rounded-full bg-blue font-extrabold text-white lg:mt-auto">{tr('Email us')}</a>
-          <span className="hidden text-center text-xs font-bold break-all text-white/75 lg:block">{CONTACT_EMAIL}</span>
+          <span className="hidden text-center text-xs font-semibold break-all text-white/75 lg:block">{CONTACT_EMAIL}</span>
         </section>
       </div>
 

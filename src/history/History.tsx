@@ -53,7 +53,7 @@ function Search({ value, onChange, className = '' }: { value: string; onChange: 
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={tr('Search entries')}
-        className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
+        className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:text-muted"
       />
       <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">/</kbd>
     </label>
@@ -87,7 +87,7 @@ function CategoryFilter({ value, options, onChange }: { value: string | null; op
       <button
         type="button"
         onClick={() => { onChange(id); setOpen(false) }}
-        className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left hover:bg-page ${value === id ? 'font-black' : 'font-bold'}`}
+        className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left hover:bg-page ${value === id ? 'font-black' : 'font-extrabold'}`}
       >
         <span className="min-w-0 flex-1 truncate">{text}</span>
         {value === id && <Icon name="check" className="size-5 shrink-0 text-blue" />}
@@ -150,7 +150,7 @@ export function History() {
         <p className="text-lg font-black">{!transactions.length ? tr('Nothing logged yet.') : query || categoryId ? tr('Nothing matches that search.') : tr('Nothing logged in these days.')}</p>
         <p className="mt-1 font-semibold text-muted">{!transactions.length ? tr('Your expenses show up here, newest first.') : query || categoryId ? tr('Try another word or category.') : tr('Pick All to see everything.')}</p>
         {!transactions.length && (
-          <button type="button" onClick={() => open()} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-blue px-6 font-black text-white">
+          <button type="button" onClick={() => open()} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-blue px-6 font-extrabold text-white">
             <Icon name="plus" className="size-5" /> {tr('Add your first expense')}</button>
         )}
       </Card>
@@ -218,7 +218,7 @@ export function History() {
             <Segmented options={[['list', tr('List')], ['charts', tr('Charts')]] as const} value={view} onChange={setView} label={tr('View')} className="flex-1 sm:flex-none lg:hidden" />
             <Search value={query} onChange={setQuery} className="hidden w-72 lg:flex" />
             {/* Phone: round icon button (like Streak). Larger screens: blue "Share" pill. ! beats dark mode's lighter .text-blue. */}
-            <button type="button" onClick={() => setSharing(true)} aria-label={tr('Share your spending')} className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-blue md:flex md:w-auto md:gap-2 md:bg-blue md:px-5 md:font-black md:text-white! lg:h-12">
+            <button type="button" onClick={() => setSharing(true)} aria-label={tr('Share your spending')} className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-blue md:flex md:w-auto md:gap-2 md:bg-blue md:px-5 md:font-extrabold md:text-white! lg:h-12">
               <Icon name="share" className="size-5" /><span className="sr-only md:not-sr-only">{tr('Share')}</span></button>
           </div>
         }
@@ -252,7 +252,7 @@ export function History() {
           </div>
           <aside className="sticky top-6 space-y-4">
             {summary}
-            <Link to="/backup" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card font-black hover:bg-pebble">
+            <Link to="/backup" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-card font-extrabold hover:bg-pebble">
               <Icon name="download" className="size-5" /> {tr('Export encrypted backup')}</Link>
           </aside>
         </div>

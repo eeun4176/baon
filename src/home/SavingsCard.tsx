@@ -31,7 +31,7 @@ export function SavingsCard({ t }: { t: Today }) {
       </div>
 
       {!ready ? (
-        <p className="text-sm font-bold text-muted">{tr('Log {0} more class days to see this.', MIN_DAYS - o.count)}</p>
+        <p className="text-sm font-semibold text-muted">{tr('Log {0} more class days to see this.', MIN_DAYS - o.count)}</p>
       ) : o.perDay > 0 ? (
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-extrabold text-muted lg:text-sm">
@@ -45,15 +45,15 @@ export function SavingsCard({ t }: { t: Today }) {
           </span>
         </div>
       ) : (
-        <p className="text-sm font-bold">
+        <p className="text-sm font-semibold">
           {o.over
             ? tr('Over budget lately. ₱20 less a day saves about {0} a month.', formatPeso(2000 * o.daysPerMonth))
             : tr('Right on budget. ₱20 less a day saves about {0} a month.', formatPeso(2000 * o.daysPerMonth))}</p>
       )}
-      <p className="mt-auto text-xs leading-snug font-bold text-ink/80 lg:mt-0 lg:text-sm">
+      <p className="mt-auto text-xs leading-snug font-semibold text-ink/80 lg:mt-0 lg:text-sm">
         {ready && o.perDay > 0 && <>{tr('{0} in 6 months', formatPeso(o.sixMonths))} · </>}
         {tr('In Savings now: {0}', formatPeso(inSavings))}</p>
-      {ready &&<p className="hidden text-xs font-bold text-muted lg:block">{tr('Based on your last 4 weeks.')}</p>}
+      {ready &&<p className="hidden text-xs font-semibold text-muted lg:block">{tr('Based on your last 4 weeks.')}</p>}
     </section>
   )
 }

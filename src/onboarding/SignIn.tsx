@@ -79,7 +79,7 @@ export function SignIn({ onBack, onSignedIn, returnTo = '/', inSetup = true }: {
   return (
     <Step n={inSetup ? 1 : undefined} onBack={onBack} title={tr('Sign in to get started')} sub={tr('No password needed. It’s just to know it’s you.')}>
       {!online && (
-        <p role="status" className="mb-4 rounded-2xl bg-pebble p-4 font-bold">
+        <p role="status" className="mb-4 rounded-2xl bg-pebble p-4 font-semibold">
           {tr('You’re offline. Connect once to set up.')}</p>
       )}
 
@@ -113,7 +113,7 @@ export function SignIn({ onBack, onSignedIn, returnTo = '/', inSetup = true }: {
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-2 block min-h-14 w-full rounded-full bg-pebble px-5 text-lg font-bold outline-blue"
+                className="mt-2 block min-h-14 w-full rounded-full bg-pebble px-5 text-lg font-semibold outline-blue"
               />
             </label>
             <Button type="submit" disabled={!online || busy || !email.includes('@')}>{busy ? tr('Sending…') : tr('Send code')}</Button>
@@ -141,12 +141,12 @@ export function SignIn({ onBack, onSignedIn, returnTo = '/', inSetup = true }: {
           </form>
         )}
 
-        {error && <p role="alert" className="rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
       </div>
 
       <div className="mt-4 flex items-center gap-3 rounded-3xl bg-card p-4">
         <Icon name="shield" className="size-6 shrink-0 text-blue" />
-        <p className="text-[0.9375rem] font-bold">{tr('Your records are scrambled and synced to your account.')}</p>
+        <p className="text-[0.9375rem] font-semibold">{tr('Your records are scrambled and synced to your account.')}</p>
       </div>
       <p className="mt-3 text-center text-sm font-semibold text-muted">
         {tr('By continuing, you agree to the')}{' '}<button type="button" onClick={() => setPolicy('terms')} className={policyLink}>{tr('Terms')}</button>,{' '}

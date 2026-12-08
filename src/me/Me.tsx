@@ -39,7 +39,7 @@ const TABS = [['profile', tr('Profile')], ['security', tr('Security')], ['backup
 const DAY_NAMES = [tr('Sun'), tr('Mon'), tr('Tue'), tr('Wed'), tr('Thu'), tr('Fri'), tr('Sat')]
 const nextDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
 const label = 'block font-extrabold text-muted'
 
 /**
@@ -50,7 +50,7 @@ function PhotoAvatar() {
   const { profile, saveProfile, showToast } = useSession()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-bold hover:bg-page'
+  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-extrabold hover:bg-page'
 
   // Close when clicking anywhere else or pressing Esc.
   useEffect(() => {
@@ -187,8 +187,8 @@ function ProfileTab() {
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 font-bold">{error}</p>}
-      <button type="submit" disabled={!changed || busy} className="mt-5 min-h-12 w-full rounded-full bg-blue px-6 font-black text-white disabled:opacity-40 sm:w-auto">
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 font-semibold">{error}</p>}
+      <button type="submit" disabled={!changed || busy} className="mt-5 min-h-12 w-full rounded-full bg-blue px-6 font-extrabold text-white disabled:opacity-40 sm:w-auto">
         {tr('Save profile')}</button>
     </form>
   )
@@ -220,7 +220,7 @@ function StorageItem() {
           {isStorageLow(storage) && tr(' Your device is almost full.')}
         </span>
         {!storage.persisted && (
-          <button type="button" onClick={keep} className="mt-3 min-h-11 rounded-full bg-blue px-5 font-black text-white">{tr('Keep my records')}</button>
+          <button type="button" onClick={keep} className="mt-3 min-h-11 rounded-full bg-blue px-5 font-extrabold text-white">{tr('Keep my records')}</button>
         )}
       </span>
     </li>
@@ -242,7 +242,7 @@ function SecurityTab() {
       <div className="mt-6 border-t border-pebble pt-5">
         <h3 className="font-black">{tr('Delete account')}</h3>
         <p className="mt-1 font-semibold text-muted">{tr('Deletes your account and your records, online and on this device. This can’t be undone.')}</p>
-        <button type="button" onClick={() => setDeleting(true)} className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-red px-5 font-black text-white hover:brightness-110">
+        <button type="button" onClick={() => setDeleting(true)} className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-red px-5 font-extrabold text-white hover:brightness-110">
           <Icon name="trash" className="size-5" /> {tr('Delete account')}</button>
       </div>
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
@@ -264,7 +264,7 @@ function PrefsTab() {
       {/* Choosing reloads Baon in that language (every screen, dates included). */}
       <Segmented options={LANGUAGES} value={language} onChange={setLanguage} label={tr('Language')} className="max-w-md" />
       {canInstall && (
-        <button type="button" onClick={() => promptInstall()} className="mt-4 flex min-h-12 items-center gap-2 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2">
+        <button type="button" onClick={() => promptInstall()} className="mt-4 flex min-h-12 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
           <Icon name="download" className="size-5" /> {tr('Install Baon on this device')}</button>
       )}
     </div>
@@ -309,10 +309,10 @@ export function Me() {
       <header className="mb-3.5 flex items-center justify-between gap-3 px-1 md:mb-5 md:px-0">
         <div>
           <h1 className="text-[1.875rem] leading-tight font-black tracking-[-0.03em] md:text-[2.125rem]">{tr('Me')}</h1>
-          <p className="mt-1 hidden font-bold text-muted md:block">{tr('Your account, money settings and data.')}</p>
+          <p className="mt-1 hidden font-semibold text-muted md:block">{tr('Your account, money settings and data.')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="flex min-h-11 items-center gap-1 rounded-full bg-card px-3.5 text-xl font-black">
+          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="flex min-h-11 items-center gap-1 rounded-full bg-card px-3.5 text-xl font-extrabold">
             <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-6" /> {streak.current}
           </Link>
           <SignOutButton compact />
@@ -330,7 +330,7 @@ export function Me() {
                 <Icon name={vault.shared() ? 'users-round' : 'phone'} className="size-4" />
               </span>
             </p>
-            {profile.email && <p className="truncate text-sm font-bold text-muted">{profile.email}</p>}
+            {profile.email && <p className="truncate text-sm font-semibold text-muted">{profile.email}</p>}
             {about && <p className="truncate text-[0.8125rem] font-extrabold text-ink/80">{about}</p>}
           </div>
           <SignOutButton />
@@ -370,7 +370,7 @@ export function Me() {
             <div className="flex flex-col lg:gap-0.5">
               <h2 id="wallets-title" className="text-sm font-black text-muted lg:text-[0.9375rem]">{tr('Wallets')}</h2>
               <p key={ready} className="animate-pop text-2xl font-black tracking-[-0.02em] lg:text-[2.125rem] lg:leading-tight lg:tracking-[-0.03em]">{formatPeso(ready)}</p>
-              <p className="hidden text-[0.8125rem] font-bold text-muted lg:block">{tr('Ready to spend · Savings kept apart')}</p>
+              <p className="hidden text-[0.8125rem] font-semibold text-muted lg:block">{tr('Ready to spend · Savings kept apart')}</p>
             </div>
             <div className="flex gap-1.5 lg:gap-2">
               <Link to="?add=1&mode=transfer" state={{ modal: true }} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-[2.125rem] place-items-center rounded-xl text-blue hover:bg-page lg:size-[2.625rem]">
@@ -405,7 +405,7 @@ export function Me() {
         </div>
 
         {/* Phones have no sidebar, so Help & privacy is linked here */}
-        <Link to="/help" className="flex min-h-[3.75rem] animate-rise items-center gap-3 rounded-[22px] bg-card px-4 font-black hover:bg-pebble md:hidden">
+        <Link to="/help" className="flex min-h-[3.75rem] animate-rise items-center gap-3 rounded-[22px] bg-card px-4 font-extrabold hover:bg-pebble md:hidden">
           <Icon name="help" className="size-5 shrink-0 text-blue" />
           <span className="flex-1 text-[0.9375rem]">{tr('Help & privacy')}</span>
           <Icon name="chevron-right" className="size-5 text-muted" />

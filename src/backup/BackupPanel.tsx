@@ -17,10 +17,10 @@ import { backupStatus, makeBackup, newRecoveryCode, readBackupFile, restoreBacku
 import { toCsv } from './csv.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
 const label = 'block font-extrabold text-muted'
-const primary = 'flex min-h-12 items-center justify-center gap-2 rounded-full bg-blue px-6 font-black text-white disabled:opacity-60'
-const secondary = 'flex min-h-12 items-center justify-center gap-2 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2 disabled:opacity-60'
+const primary = 'flex min-h-12 items-center justify-center gap-2 rounded-full bg-blue px-6 font-extrabold text-white disabled:opacity-60'
+const secondary = 'flex min-h-12 items-center justify-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2 disabled:opacity-60'
 const when = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 /** Saves a Blob as a download. */
@@ -103,7 +103,7 @@ export function BackupPanel() {
       )}
       {dialog === 'restore' && (
         <Modal title={tr('Restore from a file')} onClose={() => setDialog(null)}>
-          <p className="mb-4 rounded-2xl bg-pebble p-3 font-bold">{tr('This replaces the records on this device. Anything added after that backup will be gone.')}</p>
+          <p className="mb-4 rounded-2xl bg-pebble p-3 font-semibold">{tr('This replaces the records on this device. Anything added after that backup will be gone.')}</p>
           <RestoreForm userId={vault.userId} fallbackName={name} current={vault} onRestored={() => { vault.lock(); location.reload() }} />{/* lock: the old key must not write into the restored records */}
         </Modal>
       )}
@@ -157,7 +157,7 @@ export function RecoveryKitDialog({ replacing, onClose, onSaved }: { replacing: 
       {step === 'show' ? (
         <>
           {replacing && (
-            <p className="mb-3 rounded-2xl bg-blue-tint p-3 font-bold text-blue">
+            <p className="mb-3 rounded-2xl bg-blue-tint p-3 font-semibold text-blue">
               {tr('New backups open with this code. Old backups still need the old one, so a fresh backup is exported next.')}</p>
           )}
           <p className="font-semibold text-muted">{tr('Only this code opens your backup. Keep it outside this device, like in a notebook.')}</p>
@@ -172,8 +172,8 @@ export function RecoveryKitDialog({ replacing, onClose, onSaved }: { replacing: 
             <button type="button" onClick={copy} className={secondary}>{tr('Copy')}</button>
             <button type="button" onClick={save} className={secondary}><Icon name="download" className="size-5" /> {tr('Download')}</button>
           </div>
-          {error && <p role="status" className="mt-3 text-center font-bold">{error}</p>}
-          <p className="mt-4 rounded-2xl bg-pebble p-3 font-bold">{tr('If you lose this code, your backups can’t be opened — not even by us.')}</p>
+          {error && <p role="status" className="mt-3 text-center font-semibold">{error}</p>}
+          <p className="mt-4 rounded-2xl bg-pebble p-3 font-semibold">{tr('If you lose this code, your backups can’t be opened — not even by us.')}</p>
           <button type="button" onClick={() => { setStep('confirm'); setError('') }} className={`${primary} mt-5 w-full`}>{tr('I saved it')}</button>
         </>
       ) : (
@@ -181,7 +181,7 @@ export function RecoveryKitDialog({ replacing, onClose, onSaved }: { replacing: 
           <label className={label}>
             {tr('Type group 3 of your code, to check you saved it')}<input autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={4} placeholder="XXXX" value={typed} onChange={(e) => { setTyped(e.target.value); setError('') }} className={`${field} tracking-widest uppercase`} />
           </label>
-          {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
           <div className="mt-5 flex gap-2.5">
             <button type="button" onClick={() => setStep('show')} className={`${secondary} flex-1`}>{tr('Show code')}</button>
             <button type="submit" disabled={busy} className={`${primary} flex-1`}>{tr('Export backup')}</button>
@@ -217,7 +217,7 @@ export function RestoreForm({ userId, fallbackName, current, onRestored }: { use
   return (
     <form onSubmit={submit} noValidate>
       <p className={label}>{tr('Backup file')}</p>
-      <label className="mt-1.5 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-page px-4 font-bold focus-within:ring-2 focus-within:ring-blue/40">
+      <label className="mt-1.5 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-page px-4 font-extrabold focus-within:ring-2 focus-within:ring-blue/40">
         <Icon name="download" className="size-5 shrink-0 text-blue" />
         <span className="min-w-0 flex-1 truncate">{file ? file.name : tr('Choose your backup file')}</span>
         <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError('') }} />
@@ -225,7 +225,7 @@ export function RestoreForm({ userId, fallbackName, current, onRestored }: { use
       <label className={`${label} mt-4`}>
         {tr('Recovery code')}<input autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" value={code} onChange={(e) => { setCode(e.target.value); setError('') }} className={`${field} uppercase`} />
       </label>
-      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
       <button type="submit" disabled={busy} className={`${primary} mt-5 w-full`}>{busy ? tr('Restoring…') : tr('Restore my records')}</button>
     </form>
   )

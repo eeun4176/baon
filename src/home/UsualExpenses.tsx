@@ -117,12 +117,12 @@ export function UsualExpenses() {
           )}
         </>
       ) : (
-        <p className="text-sm font-bold text-muted">{tr('Nothing spent in the last 7 days.')}</p>
+        <p className="text-sm font-semibold text-muted">{tr('Nothing spent in the last 7 days.')}</p>
       )}
 
       <div className="mt-auto flex flex-col gap-1 rounded-[18px] bg-page px-3.5 py-3 lg:gap-1.5 lg:rounded-[20px] lg:px-4 lg:py-3.5">
         <h3 className="text-[0.6875rem] font-black tracking-[0.06em] text-blue uppercase lg:text-xs">{tr('Tipid tip')}</h3>
-        <p key={offset} className="animate-fade text-[0.8125rem] leading-snug font-bold lg:text-sm" aria-live="polite">{pickTip(transactions, today, offset)}</p>
+        <p key={offset} className="animate-fade text-[0.8125rem] leading-snug font-semibold lg:text-sm" aria-live="polite">{pickTip(transactions, today, offset)}</p>
         <button type="button" onClick={() => setOffset((n) => n + 1)} className="min-h-8 self-start text-[0.8125rem] font-extrabold text-blue hover:underline lg:text-sm">
           {tr('Another tip')}</button>
       </div>

@@ -10,7 +10,7 @@ import { useSession } from '../session.ts'
 import { runSync, useSyncStatus } from './useSync.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
-const pill = 'min-h-12 rounded-full px-5 font-black disabled:opacity-60'
+const pill = 'min-h-12 rounded-full px-5 font-extrabold disabled:opacity-60'
 const time = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' })
 const day = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
 
@@ -71,7 +71,7 @@ export function SyncSection() {
     <section aria-labelledby="sync-title">
       <h2 id="sync-title" className="text-xl font-black">{tr('Sync across devices')}</h2>
       <p className="mt-1 font-semibold text-muted">{tr('Your records follow you to every device you sign in on.')}</p>
-      <p role="status" className="mt-3 rounded-2xl bg-page p-3 font-bold">{line}</p>
+      <p role="status" className="mt-3 rounded-2xl bg-page p-3 font-semibold">{line}</p>
       <div className="mt-3">
         {status.problem === 'deleted' ? null : status.problem === 'signin' ? (
           <button type="button" onClick={() => setSigningIn(true)} className={`${pill} bg-blue text-white`}>{tr('Sign in again')}</button>

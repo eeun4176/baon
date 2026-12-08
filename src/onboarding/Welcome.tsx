@@ -17,7 +17,7 @@ export function Welcome({ onStart, onBack }: { onStart: () => void; onBack?: () 
       </div>
       <div className="px-3">
         <Button onClick={onStart}>{tr('Get started')}</Button>
-        <p className="mt-2.5 text-center text-sm font-bold text-muted">{tr('Set up online once, then it works offline.')}</p>
+        <p className="mt-2.5 text-center text-sm font-semibold text-muted">{tr('Set up online once, then it works offline.')}</p>
         {onBack && (
           <button type="button" onClick={onBack} className="mt-1 min-h-11 w-full font-extrabold text-blue hover:underline">{tr('Back to accounts')}</button>
         )}

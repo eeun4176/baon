@@ -22,7 +22,7 @@ import { tr } from '../i18n/i18n.ts'
 
 const RESET_FLAG = 'baon.reset' // this tab started "Sign in again" for this account
 const link = 'min-h-11 w-full font-extrabold text-blue hover:underline'
-const secondary = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2 disabled:opacity-60'
+const secondary = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2 disabled:opacity-60'
 
 type View = 'lock' | 'forgot' | 'code' | 'signin' | 'new'
 
@@ -154,7 +154,7 @@ export function LockScreen({ userId, name, onUnlocked, onSwitch }: { userId: str
 
   if (view === 'signin') return <SignIn inSetup={false} returnTo="/?reset=1" onBack={() => go('forgot')} onSignedIn={fromAccount} />
 
-  const alert = error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>
+  const alert = error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>
   return (
     <Screen>
       <header className="flex items-center gap-2.5 text-[2.125rem] font-black tracking-tight">

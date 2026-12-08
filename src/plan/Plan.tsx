@@ -85,7 +85,7 @@ function KeptHero() {
           <span className="text-[1.875rem] text-white/50 lg:text-[2.375rem]">₱</span>
           <span key={total} className="animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem]">{formatPeso(total).slice(1)}</span>
         </p>
-        <p className="max-w-[21rem] text-[0.8125rem] leading-snug font-bold text-white/70 lg:pb-2 lg:text-[0.9375rem]">
+        <p className="max-w-[21rem] text-[0.8125rem] leading-snug font-semibold text-white/70 lg:pb-2 lg:text-[0.9375rem]">
           {tr('Still in your wallets, but saved for school and utang.')}</p>
       </div>
 
@@ -99,12 +99,12 @@ function KeptHero() {
         <div className={tile}>
           <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]">{key('bg-blue')}{tr('School, set aside')}</span>
           <span className="text-xl font-black lg:text-2xl lg:tracking-tight">{formatPeso(school)}</span>
-          <span className="hidden text-xs font-bold text-white/70 lg:block">{tr('{0} set aside · {1} paid', counts.setAside, counts.paid)}</span>
+          <span className="hidden text-xs font-semibold text-white/70 lg:block">{tr('{0} set aside · {1} paid', counts.setAside, counts.paid)}</span>
         </div>
         <div className={tile}>
           <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]">{key('bg-map-2')}{tr('Utang you owe')}</span>
           <span className="text-xl font-black lg:text-2xl lg:tracking-tight">{formatPeso(owing)}</span>
-          <span className="hidden text-xs font-bold text-white/70 lg:block">{owe.length === 1 ? tr('1 to pay back') : tr('{0} to pay back', owe.length)}</span>
+          <span className="hidden text-xs font-semibold text-white/70 lg:block">{owe.length === 1 ? tr('1 to pay back') : tr('{0} to pay back', owe.length)}</span>
         </div>
         {/* Owed to you: dashed, because it isn't counted until it's back */}
         <div className="col-span-2 flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-white/25 px-3.5 py-2.5 lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:gap-0.5 lg:rounded-[20px] lg:py-3">
@@ -112,7 +112,7 @@ function KeptHero() {
             <span className="lg:hidden">{tr('Owed to you · counted once it’s back')}</span>
             <span className="hidden lg:inline">{tr('Owed to you')}</span></span>
           <span className="font-black lg:text-2xl lg:tracking-tight">{formatPeso(owed)}</span>
-          <span className="hidden text-xs font-bold text-white/70 lg:block">{tr('Counted once it’s back')}</span>
+          <span className="hidden text-xs font-semibold text-white/70 lg:block">{tr('Counted once it’s back')}</span>
         </div>
       </div>
     </section>
@@ -140,8 +140,8 @@ function ClassDaysCard({ className = '' }: { className?: string }) {
     <section aria-labelledby="days-title" className={`${card} gap-3 lg:gap-4 ${className}`}>
       <div className="flex flex-col">
         <h2 id="days-title" className={cardTitle}>{tr('Class days')}</h2>
-        <span className="text-xs font-bold text-muted lg:hidden">{summary}</span>
-        <span className="hidden text-sm font-bold text-muted lg:block">{tr('Your budget is split across these days.')}</span>
+        <span className="text-xs font-semibold text-muted lg:hidden">{summary}</span>
+        <span className="hidden text-sm font-semibold text-muted lg:block">{tr('Your budget is split across these days.')}</span>
       </div>
       <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={tr('Class days')}>
         {DAYS.map((label, d) => {
@@ -154,18 +154,18 @@ function ClassDaysCard({ className = '' }: { className?: string }) {
               aria-label={DAY_NAMES[d]}
               disabled={!allowance.countClassDays}
               onClick={() => toggle(d)}
-              className={`mx-auto aspect-square w-full max-w-12 rounded-full text-sm font-black transition-colors disabled:opacity-50 ${isOn ? 'bg-blue text-white' : 'bg-page text-muted hover:bg-pebble'}`}
+              className={`mx-auto aspect-square w-full max-w-12 rounded-full text-sm font-extrabold transition-colors disabled:opacity-50 ${isOn ? 'bg-blue text-white' : 'bg-page text-muted hover:bg-pebble'}`}
             >
               {label}
             </button>
           )
         })}
       </div>
-      <p className="hidden rounded-[14px] bg-blue-tint px-3 py-2.5 text-sm font-extrabold text-blue lg:block">{summary}</p>
+      <p className="hidden rounded-[14px] bg-blue-tint px-3 py-2.5 text-sm font-semibold text-blue lg:block">{summary}</p>
       <div className="flex items-center justify-between gap-3 border-t border-page pt-3 lg:pt-3.5">
         <span className="flex flex-col">
           <span className="text-sm font-black lg:text-[0.9375rem]">{tr('Count only class days')}</span>
-          <span className="hidden text-xs font-bold text-muted lg:block">{tr('Off: every day gets a budget')}</span>
+          <span className="hidden text-xs font-semibold text-muted lg:block">{tr('Off: every day gets a budget')}</span>
         </span>
         <Switch label={tr('Count only class days')} checked={allowance.countClassDays} onChange={(countClassDays) => save({ countClassDays })} />
       </div>
@@ -214,8 +214,8 @@ function BreakControl() {
   if (current) {
     return (
       <div className="mt-auto flex items-center justify-between gap-3 rounded-2xl bg-blue-tint py-2 pr-2 pl-4">
-        <p className="min-w-0 text-sm font-bold text-blue">{tr('{0} · Streak paused', untilText(current.to))}</p>
-        <button type="button" onClick={end} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-black">{tr('Classes are back')}</button>
+        <p className="min-w-0 text-sm font-semibold text-blue">{tr('{0} · Streak paused', untilText(current.to))}</p>
+        <button type="button" onClick={end} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-extrabold">{tr('Classes are back')}</button>
       </div>
     )
   }
@@ -226,11 +226,11 @@ function BreakControl() {
       {asking && (
         <Modal title={tr('No classes')} onClose={() => setAsking(false)}>
           <p className="font-semibold text-muted">{tr('Suspensions, holidays or sembreak. Streak is paused.')}</p>
-          <button type="button" onClick={() => start(today)} className="mt-4 min-h-12 w-full rounded-full bg-pebble px-5 font-black hover:bg-pebble-2">{tr('Just today')}</button>
+          <button type="button" onClick={() => start(today)} className="mt-4 min-h-12 w-full rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">{tr('Just today')}</button>
           <label className="mt-4 block font-extrabold text-muted">
-            {tr('Until')}<input type="date" min={today} value={until} onChange={(e) => setUntil(e.target.value)} className="mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40" />
+            {tr('Until')}<input type="date" min={today} value={until} onChange={(e) => setUntil(e.target.value)} className="mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40" />
           </label>
-          <button type="button" disabled={!until || until < today} onClick={() => start(until)} className="mt-4 min-h-12 w-full rounded-full bg-blue px-5 font-black text-white disabled:opacity-60">{tr('Save break')}</button>
+          <button type="button" disabled={!until || until < today} onClick={() => start(until)} className="mt-4 min-h-12 w-full rounded-full bg-blue px-5 font-extrabold text-white disabled:opacity-60">{tr('Save break')}</button>
         </Modal>
       )}
     </>
@@ -264,7 +264,7 @@ function SchoolRow({ item, onOpen }: { item: SchoolExpense; onOpen: (o: Open) =>
         </span>
         <span className={`flex min-w-0 flex-1 flex-col lg:gap-0.5 ${status === 'paid' ? 'text-ink/60' : ''}`}>
           <span className="truncate font-black lg:text-base">{item.title}</span>
-          <span className="text-xs font-bold text-muted lg:text-[0.8125rem]">
+          <span className="text-xs font-semibold text-muted lg:text-[0.8125rem]">
             {whenText(item, paid?.occurredAt, manilaDate())}
             {item.repeat && ` · ${item.repeat === 'weekly' ? tr('every week') : tr('every month')}`}</span>
         </span>
@@ -306,7 +306,7 @@ function SchoolCard({ onOpen, className = '' }: { onOpen: (o: Open) => void; cla
       {shown.length ? (
         <ul>{shown.map((item) => <SchoolRow key={item.id} item={item} onOpen={onOpen} />)}</ul>
       ) : (
-        <p className="border-t border-page py-5 text-sm font-bold text-muted">
+        <p className="border-t border-page py-5 text-sm font-semibold text-muted">
           {tab === 'paid' ? tr('Nothing paid yet.') : tr('Nothing planned yet.')}</p>
       )}
       <div className="mt-2 flex flex-col gap-2 rounded-[18px] bg-page p-3 lg:mt-auto lg:gap-2.5 lg:rounded-[20px] lg:px-4 lg:py-3.5">
@@ -341,11 +341,11 @@ function PlanLimitsCard({ onEdit, className = '' }: { onEdit: () => void; classN
           </button>
         )}
       </div>
-      <p className="hidden text-sm font-bold text-muted lg:block">
+      <p className="hidden text-sm font-semibold text-muted lg:block">
         {rows.length ? tr('{0} {1} a cap this allowance cycle.', rows.length, rows.length === 1 ? tr('category has') : tr('categories have')) : tr('Cap a category, like snacks under ₱200.')}</p>
-      {rows.length === 0 && <p className="text-sm font-bold text-muted lg:hidden">{tr('Cap a category, like snacks under ₱200.')}</p>}
+      {rows.length === 0 && <p className="text-sm font-semibold text-muted lg:hidden">{tr('Cap a category, like snacks under ₱200.')}</p>}
       {rows.map((s) => <LimitRow key={s.categoryId} s={s} />)}
-      <p className="text-xs leading-snug font-bold text-muted lg:text-[0.8125rem]">{tr('Just a reminder. You can still log anything.')}</p>
+      <p className="text-xs leading-snug font-semibold text-muted lg:text-[0.8125rem]">{tr('Just a reminder. You can still log anything.')}</p>
       <button type="button" onClick={onEdit} className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">
         <Icon name="plus" className="size-4" /> {tr('Add a limit')}</button>
     </section>
@@ -365,7 +365,7 @@ export function Plan() {
       <header className="mb-3.5 flex flex-wrap items-end justify-between gap-3 px-1 lg:mb-5 lg:px-0">
         <div>
           <h1 className="text-[1.875rem] leading-tight font-black tracking-tight lg:text-[2.125rem]">{tr('Plan')}</h1>
-          <p className="text-sm font-bold text-muted lg:text-base">{tr('Plan ahead so your budget stays honest.')}</p>
+          <p className="text-sm font-semibold text-muted lg:text-base">{tr('Plan ahead so your budget stays honest.')}</p>
         </div>
         <div className="hidden gap-2.5 lg:flex">
           <button type="button" onClick={addUtang} className={`${button} bg-card`}><Icon name="plus" className="size-[1.125rem]" /> {tr('Utang')}</button>

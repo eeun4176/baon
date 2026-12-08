@@ -88,7 +88,7 @@ export function UpdateNotice() {
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[#8fb0ff]" aria-hidden="true"><Icon name="star" className="size-4" /></span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[0.8125rem] font-black md:text-sm">{ready ? tr('New version ready') : tr('Baon just updated')}</span>
-              <span className="truncate text-[0.6875rem] font-bold text-white/75 md:text-xs">
+              <span className="truncate text-[0.6875rem] font-semibold text-white/75 md:text-xs">
                 {ready ? tr('Refresh to get the latest.') : tr('New: usual expenses, bill splits, savings goals.')}</span>
             </span>
             <button type="button" onClick={act}
@@ -113,7 +113,7 @@ export function UpdateNotice() {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setOpen(false)} className="mt-5 min-h-13 w-full rounded-full bg-blue text-lg font-black text-white">{tr('Got it')}</button>
+          <button type="button" onClick={() => setOpen(false)} className="mt-5 min-h-13 w-full rounded-full bg-blue text-lg font-extrabold text-white">{tr('Got it')}</button>
         </Modal>
       )}
     </>,

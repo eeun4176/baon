@@ -56,10 +56,10 @@ export function BackupReminder({ className = '' }: { className?: string }) {
             later(vault.userId, until)
             setHiddenUntil(until)
           }}
-          className="min-h-12 flex-1 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2 sm:flex-none"
+          className="min-h-12 flex-1 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2 sm:flex-none"
         >
           {tr('Later')}</button>
-        <Link to="/backup" className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-blue px-5 font-black whitespace-nowrap text-white sm:flex-none">
+        <Link to="/backup" className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-blue px-5 font-extrabold whitespace-nowrap text-white sm:flex-none">
           {tr('Back up now')}</Link>
       </div>
     </section>

@@ -14,11 +14,11 @@ import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { tr } from '../i18n/i18n.ts'
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40'
 const label = 'block font-extrabold text-muted'
 const pill = (on: boolean) => `min-h-11 rounded-full px-4 font-extrabold ${on ? 'bg-ink text-card' : 'bg-pebble hover:bg-pebble-2'}`
-const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white disabled:opacity-60'
-const grayButton = 'min-h-13 flex-1 rounded-full bg-pebble px-6 text-lg font-black hover:bg-pebble-2'
+const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
+const grayButton = 'min-h-13 flex-1 rounded-full bg-pebble px-6 text-lg font-extrabold hover:bg-pebble-2'
 const iconButton = 'grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-pebble hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent'
 
 /** Name/amount/category/wallet form for one button. */
@@ -90,7 +90,7 @@ function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone:
         </>
       )}
 
-      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
       <div className="mt-5 flex gap-2.5">
         <button type="button" onClick={onBack} className={grayButton}>{tr('Back')}</button>
         <button type="submit" className={mainButton}>{tr('Done')}</button>
@@ -171,7 +171,7 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
         type="button"
         onClick={() => setEditing('new')}
         disabled={draft.length >= MAX_PRESETS}
-        className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-pebble-2 font-black text-blue hover:bg-page disabled:text-muted disabled:opacity-60"
+        className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-pebble-2 font-extrabold text-blue hover:bg-page disabled:text-muted disabled:opacity-60"
       >
         <Icon name="plus" className="size-5" /> {draft.length >= MAX_PRESETS ? tr('All {0} buttons used', MAX_PRESETS) : tr('Add a button')}
       </button>

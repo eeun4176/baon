@@ -78,17 +78,17 @@ export function OneTapAdd() {
           </button>
         ))}
         {presets.items.length === 0 && (
-          <button type="button" onClick={() => setEditor('new')} className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-pebble-2 font-black text-blue lg:col-span-4">
+          <button type="button" onClick={() => setEditor('new')} className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-pebble-2 font-extrabold text-blue lg:col-span-4">
             <Icon name="plus" className="size-5" /> {tr('Add a one-tap button')}</button>
         )}
       </div>
 
       {suggestion && (
         <div className="mt-4 animate-rise rounded-[20px] bg-blue-tint p-4">
-          <p className="font-bold">
+          <p className="font-semibold">
             {tr('You logged')}{' '}<strong className="font-black">{suggestion.label} {formatPeso(suggestion.amountCentavos)}</strong> {suggestion.times} {tr('times. Make it a one-tap button?')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => answer(true)} className="min-h-11 rounded-full bg-blue px-5 font-black text-white">{tr('Add button')}</button>
+            <button type="button" onClick={() => answer(true)} className="min-h-11 rounded-full bg-blue px-5 font-extrabold text-white">{tr('Add button')}</button>
             <button type="button" onClick={() => answer(false)} className="min-h-11 rounded-full px-4 font-extrabold text-muted hover:bg-card">{tr('No thanks')}</button>
           </div>
         </div>

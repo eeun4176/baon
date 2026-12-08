@@ -22,7 +22,7 @@ export function PolicyDialog({ id, onClose }: { id: DocId; onClose: () => void }
           </div>
         ))}
       </dl>
-      <button type="button" onClick={onClose} className="mt-6 min-h-13 w-full rounded-full bg-pebble px-6 text-lg font-black hover:bg-pebble-2">{tr('Close')}</button>
+      <button type="button" onClick={onClose} className="mt-6 min-h-13 w-full rounded-full bg-pebble px-6 text-lg font-extrabold hover:bg-pebble-2">{tr('Close')}</button>
     </Modal>
   )
 }

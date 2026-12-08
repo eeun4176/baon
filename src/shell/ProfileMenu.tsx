@@ -31,7 +31,7 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
     }
   }, [open])
 
-  const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-bold hover:bg-page'
+  const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-extrabold hover:bg-page'
 
   return (
     <div ref={box} className="relative">

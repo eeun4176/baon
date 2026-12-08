@@ -29,7 +29,7 @@ export function LimitRow({ s }: { s: LimitStatus }) {
       <span className="block h-2.5 overflow-hidden rounded-full bg-pebble-2" aria-hidden="true">
         <span className={`block h-full origin-left animate-grow-x rounded-full ${reached ? 'bg-ink' : 'bg-blue'}`} style={{ width: `${Math.min(100, (s.spent / s.limit) * 100)}%` }} />
       </span>
-      <span className="text-[0.8125rem] font-bold text-muted">
+      <span className="text-[0.8125rem] font-semibold text-muted">
         {tr('{0} of {1} this cycle', formatPeso(s.spent), formatPeso(s.limit))} · {s.left >= 0 ? tr('{0} left', formatPeso(s.left)) : tr('{0} over', formatPeso(-s.left))}</span>
     </div>
   )
@@ -48,7 +48,7 @@ export function LimitsCard() {
       {rows.length ? rows.map((s) => <LimitRow key={s.categoryId} s={s} />) : (
         <p className="font-semibold text-muted">{tr('Cap a category, like snacks under ₱200.')}</p>
       )}
-      <p className="text-[0.8125rem] leading-snug font-bold text-muted">{tr('Just a reminder. You can still log anything.')}</p>
+      <p className="text-[0.8125rem] leading-snug font-semibold text-muted">{tr('Just a reminder. You can still log anything.')}</p>
       <Link to="/plan" className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">
         <Icon name="plus" className="size-4" /> {tr('Add a limit')}</Link>
     </section>

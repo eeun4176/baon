@@ -143,7 +143,7 @@ export function AppShell() {
             )}
             <div className={`shrink-0 whitespace-nowrap ${fade(collapsed)}`} aria-hidden={collapsed}>
               <p className="text-2xl leading-none font-black tracking-tight">{tr('Baon')}</p>
-              <p className="text-xs leading-tight font-bold text-muted">{tr('Your daily sakto baon')}</p>
+              <p className="text-xs leading-tight font-semibold text-muted">{tr('Your daily sakto baon')}</p>
             </div>
             {!collapsed && (
               <button
@@ -163,7 +163,7 @@ export function AppShell() {
             to="?add=1"
             state={{ modal: true }}
             title={collapsed ? tr('Add expense') : undefined}
-            className="mb-4 flex h-12 items-center justify-center overflow-hidden rounded-2xl bg-blue font-black whitespace-nowrap text-white shadow-[0_4px_10px_-4px_rgba(30,94,255,0.5)] hover:bg-[#1a52e0]"
+            className="mb-4 flex h-12 items-center justify-center overflow-hidden rounded-2xl bg-blue font-extrabold whitespace-nowrap text-white shadow-[0_4px_10px_-4px_rgba(30,94,255,0.5)] hover:bg-[#1a52e0]"
           >
             <Icon name="plus" className="size-5 shrink-0" />
             {/* the label's width animates too, so the + glides to the center instead of jumping */}
@@ -181,7 +181,7 @@ export function AppShell() {
 
           <div className="mt-auto space-y-3 pt-4">
             {storage && !collapsed && (
-              <p className="flex animate-fade items-center gap-2 overflow-hidden rounded-2xl border border-pebble px-3 py-2.5 text-sm font-bold whitespace-nowrap text-muted">
+              <p className="flex animate-fade items-center gap-2 overflow-hidden rounded-2xl border border-pebble px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-muted">
                 <Icon name="drive" className="size-4 shrink-0" />
                 {storage} {tr('· Saved on this device')}</p>
             )}

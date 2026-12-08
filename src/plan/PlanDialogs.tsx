@@ -18,7 +18,7 @@ import { LOCALE, tr } from '../i18n/i18n.ts'
 
 const paidDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric' })
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold outline-none focus:ring-2 focus:ring-blue/40'
 const label = 'block font-extrabold text-muted'
 
 /** Peso amount box (typed, centavos allowed). Also used by the utang dialogs. */
@@ -43,14 +43,14 @@ export function AmountInput({ value, onChange, autoFocus }: { value: string; onC
 
 /** Error line shown above the main button. */
 export function ErrorLine({ text }: { text: string }) {
-  return text ? <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{text}</p> : null
+  return text ? <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{text}</p> : null
 }
 
 /** "Repeats" choices in the item dialog. */
 const REPEATS: [SchoolExpense['repeat'], string][] = [[undefined, tr('Once')], ['weekly', tr('Every week')], ['monthly', tr('Every month')]]
 
-const mainButton ='min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white disabled:opacity-60'
-const grayButton = 'min-h-13 rounded-full bg-pebble px-6 text-lg font-black hover:bg-pebble-2'
+const mainButton ='min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
+const grayButton = 'min-h-13 rounded-full bg-pebble px-6 text-lg font-extrabold hover:bg-pebble-2'
 
 /** Add or edit a school expense. `template` pre-picks a template for a new item. */
 export function ItemDialog({ item, template, onClose }: { item?: SchoolExpense; template?: SchoolExpense['template']; onClose: () => void }) {
@@ -168,8 +168,8 @@ export function ItemDialog({ item, template, onClose }: { item?: SchoolExpense; 
 
         {paid ? (
           <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-blue-tint p-4">
-            <p className="font-bold text-blue">{tr('Paid {0} on {1}', formatPeso(paid.amountCentavos), paidDay.format(new Date(paid.occurredAt)))}</p>
-            <button type="button" onClick={unpay} className="shrink-0 font-black text-blue underline underline-offset-4">{tr('Not paid yet')}</button>
+            <p className="font-semibold text-blue">{tr('Paid {0} on {1}', formatPeso(paid.amountCentavos), paidDay.format(new Date(paid.occurredAt)))}</p>
+            <button type="button" onClick={unpay} className="shrink-0 font-extrabold text-blue underline underline-offset-4">{tr('Not paid yet')}</button>
           </div>
         ) : (
           <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-page p-4">

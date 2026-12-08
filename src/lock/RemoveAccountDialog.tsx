@@ -55,10 +55,10 @@ export function RemoveAccountDialog({ account, onClose, onRemoved }: { account: 
             {tr('{0}’s passphrase', name)}<input type="password" autoComplete="current-password" autoFocus value={passphrase} onChange={(e) => { setPassphrase(e.target.value); setError('') }} className={field} />
           </label>
         )}
-        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
         <div className="mt-5 flex gap-2.5">
-          <button type="button" disabled={busy} onClick={onClose} className="min-h-12 flex-1 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2 disabled:opacity-60">{tr('Cancel')}</button>
-          <button type="submit" disabled={busy || (shared && !passphrase)} className="min-h-12 flex-1 rounded-full bg-red px-5 font-black text-white hover:brightness-110 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={onClose} className="min-h-12 flex-1 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2 disabled:opacity-60">{tr('Cancel')}</button>
+          <button type="submit" disabled={busy || (shared && !passphrase)} className="min-h-12 flex-1 rounded-full bg-red px-5 font-extrabold text-white hover:brightness-110 disabled:opacity-60">
             {busy ? tr('Removing…') : tr('Remove')}</button>
         </div>
       </form>

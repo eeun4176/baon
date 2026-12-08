@@ -19,7 +19,7 @@ export function StorageWarning({ className = '' }: { className?: string }) {
         <h2 className="text-lg font-black">{tr('Your device is almost full')}</h2>
         <p className="font-semibold opacity-80">{tr('New entries may not save. Free up some space.')}</p>
       </div>
-      <Link to="/backup" className="flex min-h-12 w-full items-center justify-center rounded-full bg-blue px-5 font-black whitespace-nowrap text-white sm:w-auto">
+      <Link to="/backup" className="flex min-h-12 w-full items-center justify-center rounded-full bg-blue px-5 font-extrabold whitespace-nowrap text-white sm:w-auto">
         {tr('Back up now')}</Link>
     </section>
   )

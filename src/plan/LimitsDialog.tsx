@@ -93,7 +93,7 @@ export function LimitsDialog({ onClose }: { onClose: () => void }) {
                 <span className="block font-black break-words">{c.label}</span>
                 <span className="block text-sm font-semibold text-muted">{tr('{0} spent', formatPeso(Math.max(0, spent.get(c.id) ?? 0)))}</span>
               </label>
-              <span className="flex min-h-11 w-28 shrink-0 items-center gap-1 rounded-2xl bg-page px-3 font-bold focus-within:ring-2 focus-within:ring-blue/40">
+              <span className="flex min-h-11 w-28 shrink-0 items-center gap-1 rounded-2xl bg-page px-3 font-semibold focus-within:ring-2 focus-within:ring-blue/40">
                 <span className="text-muted" aria-hidden="true">₱</span>
                 <input
                   id={`limit-${c.id}`}
@@ -132,16 +132,16 @@ export function LimitsDialog({ onClose }: { onClose: () => void }) {
                 setNewName(e.target.value)
                 setError('')
               }}
-              className="min-h-11 min-w-0 flex-1 rounded-2xl bg-card px-3 font-bold text-ink outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-blue/40"
+              className="min-h-11 min-w-0 flex-1 rounded-2xl bg-card px-3 font-semibold text-ink outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-blue/40"
             />
-            <button type="button" onClick={addOwn} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-pebble px-4 font-black">
+            <button type="button" onClick={addOwn} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-pebble px-4 font-extrabold">
               <Icon name="plus" className="size-5" />
               {tr('Add')}</button>
           </div>
         </div>
 
-        {error && <p role="alert" className="mt-3 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
-        <button type="submit" disabled={busy} className="mt-4 min-h-13 w-full rounded-full bg-blue px-5 text-lg font-black text-white disabled:opacity-60">{tr('Save limits')}</button>
+        {error && <p role="alert" className="mt-3 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
+        <button type="submit" disabled={busy} className="mt-4 min-h-13 w-full rounded-full bg-blue px-5 text-lg font-extrabold text-white disabled:opacity-60">{tr('Save limits')}</button>
       </form>
     </Modal>
   )
