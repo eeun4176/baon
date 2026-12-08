@@ -223,7 +223,10 @@ function StreakCard({ today, streak }: { today: string; streak: Streak }) {
       <span className="flex items-center gap-2 lg:gap-3">
         <img src={streakFlame(n, streak.pending)} alt="" className="size-[2.125rem] shrink-0 lg:size-12" />
         <span className="flex min-w-0 flex-1 flex-col lg:gap-0.5">
-          <span className="text-[1.375rem] leading-none font-black lg:text-[1.75rem]">{n === 1 ? tr('{0} day', n) : tr('{0} days', n)}</span>
+          <span className="text-[1.375rem] leading-none font-black lg:text-[1.75rem]">
+            <span className="md:hidden">{n === 1 ? tr('{0} day', n) : tr('{0} days', n)}</span>
+            <span className="hidden md:inline">{tr('{0}-day streak', n)}</span>
+          </span>
           <span className="text-xs font-bold text-white/70 lg:text-sm">
             <span className="lg:hidden">{tr('in a row')}</span>
             <span className="hidden lg:inline">{n ? tr('in a row · keep logging!') : tr('Log today to start it.')}</span>

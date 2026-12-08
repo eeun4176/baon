@@ -165,7 +165,8 @@ export function Streak() {
               <img src={streakFlame(n, streak.pending)} alt="" className="size-[3.875rem] shrink-0 animate-pop lg:size-[4.75rem]" />
               <div className="min-w-0">
                 <h2 id="streak-now" className="text-[clamp(2.25rem,11vw,2.875rem)] leading-[0.95] font-black tracking-[-0.04em] lg:text-[4rem]">
-                  <span key={n} className="inline-block animate-pop">{n}</span> {n === 1 ? tr('day') : tr('days')}
+                  <span className="md:hidden"><span key={n} className="inline-block animate-pop">{n}</span> {n === 1 ? tr('day') : tr('days')}</span>
+                  <span key={n} className="hidden md:inline-block animate-pop">{tr('{0}-day streak', n)}</span>
                 </h2>
                 <p className="mt-1 text-sm font-extrabold text-white/75 lg:text-[1.0625rem]">
                   {breakUntil ? tr('in a row · Frozen during your break until {0}', shortDay.format(asDate(breakUntil))) : tr('logged in a row')}
