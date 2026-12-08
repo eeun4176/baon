@@ -36,7 +36,7 @@ export function YourBaon({ value, onChange, today, error, onBack, onContinue }: 
       sub={tr('We’ll spread it until your next allowance.')}
       footer={
         <>
-          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
           <Button onClick={onContinue}>{tr('Continue')}</Button>
         </>
       }
@@ -90,7 +90,7 @@ export function YourBaon({ value, onChange, today, error, onBack, onContinue }: 
                   aria-pressed={on}
                   aria-label={DAY_NAMES[d]}
                   onClick={() => toggleDay(d)}
-                  className={`aspect-square min-h-11 rounded-full text-[clamp(0.8rem,3.6vw,1.05rem)] font-black ${on ? 'bg-blue text-white' : 'bg-page text-muted'}`}
+                  className={`aspect-square min-h-11 rounded-full text-[clamp(0.8rem,3.6vw,1.05rem)] font-extrabold ${on ? 'bg-blue text-white' : 'bg-page text-muted'}`}
                 >
                   {label}
                 </button>

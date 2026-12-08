@@ -14,7 +14,7 @@ import { Modal } from '../ui/Modal.tsx'
 import { deleteAccountFromDevice } from '../vault/vault.ts'
 import { tr } from '../i18n/i18n.ts'
 
-const pill = 'min-h-13 flex-1 rounded-full px-5 text-lg font-black disabled:opacity-60'
+const pill = 'min-h-13 flex-1 rounded-full px-5 text-lg font-extrabold disabled:opacity-60'
 
 /** The confirm → result dialog. */
 export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
@@ -78,10 +78,10 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
             spellCheck={false}
             value={typed}
             onChange={(e) => { setTyped(e.target.value); setError('') }}
-            className="mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold tracking-widest text-ink uppercase outline-none focus:ring-2 focus:ring-blue/40"
+            className="mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold tracking-widest text-ink uppercase outline-none focus:ring-2 focus:ring-blue/40"
           />
         </label>
-        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
         <div className="mt-5 flex gap-2.5">
           <button type="button" onClick={onClose} className={`${pill} bg-pebble hover:bg-pebble-2`}>{tr('Cancel')}</button>
           <button type="submit" disabled={busy} className={`${pill} bg-red text-white`}>{busy ? tr('Deleting…') : tr('Delete')}</button>

@@ -17,7 +17,7 @@ import { AmountInput, ErrorLine } from './PlanDialogs.tsx'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
 const byDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40'
 
 /** The wallet with its goal fields taken off. */
 function withoutGoal(wallet: Wallet): Wallet {
@@ -73,7 +73,7 @@ function GoalDialog({ wallet, onClose }: { wallet: Wallet; onClose: () => void }
             <button type="button" onClick={remove} aria-label={tr('Remove goal')} className="grid min-h-13 place-items-center rounded-full bg-pebble px-4 hover:bg-pebble-2">
               <Icon name="trash" className="size-5" /></button>
           )}
-          <button type="submit" className="min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white">{tr('Save goal')}</button>
+          <button type="submit" className="min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white">{tr('Save goal')}</button>
         </div>
       </form>
     </Modal>
@@ -87,7 +87,7 @@ function GoalRow({ wallet, balance, onEdit }: { wallet: Wallet; balance: number;
       <li className="flex items-center justify-between gap-3 border-t border-page pt-3">
         <span className="min-w-0">
           <span className="block truncate font-black">{wallet.name}</span>
-          <span className="text-xs font-bold text-muted">{tr('{0} saved', formatPeso(balance))}</span>
+          <span className="text-xs font-semibold text-muted">{tr('{0} saved', formatPeso(balance))}</span>
         </span>
         <button type="button" onClick={onEdit} className="min-h-11 shrink-0 rounded-full bg-page px-4 text-sm font-extrabold hover:bg-pebble">{tr('Set a goal')}</button>
       </li>
@@ -109,7 +109,7 @@ function GoalRow({ wallet, balance, onEdit }: { wallet: Wallet; balance: number;
         <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-page" role="img" aria-label={tr('{0}% of the goal', p.percent)}>
           <span className="block h-full origin-left animate-grow-x rounded-full bg-blue" style={{ width: `${p.percent}%` }} />
         </span>
-        <span className={`mt-1.5 block text-xs font-bold ${p.late ? 'text-trend-up' : 'text-muted'}`}>{pace}</span>
+        <span className={`mt-1.5 block text-xs font-semibold ${p.late ? 'text-trend-up' : 'text-muted'}`}>{pace}</span>
       </button>
     </li>
   )
@@ -127,7 +127,7 @@ export function GoalsCard({ className = '' }: { className?: string }) {
         <span className="grid size-10 place-items-center rounded-[14px] bg-blue-tint text-blue" aria-hidden="true"><Icon name="piggy" className="size-5" /></span>
         <span>
           <h2 id="goals-title" className="text-base font-black lg:text-lg">{tr('Savings goals')}</h2>
-          <p className="text-xs font-bold text-muted lg:text-sm">{tr('Add → Save moves money toward it.')}</p>
+          <p className="text-xs font-semibold text-muted lg:text-sm">{tr('Add → Save moves money toward it.')}</p>
         </span>
       </div>
       {savings.length ? (
@@ -135,7 +135,7 @@ export function GoalsCard({ className = '' }: { className?: string }) {
           {savings.map((w) => <GoalRow key={w.id} wallet={w} balance={all.get(w.id) ?? 0} onEdit={() => setEditing(w)} />)}
         </ul>
       ) : (
-        <p className="text-sm font-bold text-muted">{tr('You don’t have a Savings wallet yet.')}</p>
+        <p className="text-sm font-semibold text-muted">{tr('You don’t have a Savings wallet yet.')}</p>
       )}
       {editing && <GoalDialog wallet={editing} onClose={() => setEditing(null)} />}
     </section>

@@ -41,7 +41,7 @@ export function YourMoney({ value, onChange, error, busy, onBack, onFinish }: {
             <span className="text-lg font-extrabold text-muted">{tr('Total')}</span>
             <span className="text-[clamp(1.75rem,8vw,2.25rem)] font-black">{formatPeso(moneyTotal(value))}</span>
           </p>
-          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
           <Button disabled={busy} onClick={onFinish}>{busy ? tr('Setting up…') : tr('See my budget')}</Button>
         </>
       }
@@ -61,7 +61,7 @@ export function YourMoney({ value, onChange, error, busy, onBack, onFinish }: {
                 aria-label={tr('Bank or e-wallet name')}
                 placeholder={tr('e.g. BPI, SeaBank')}
                 onChange={(e) => setWallet(w.id, { name: e.target.value })}
-                className="min-w-0 flex-1 rounded-full bg-card px-4 py-2.5 text-lg font-black outline-none placeholder:font-bold placeholder:text-muted/70 focus:ring-2 focus:ring-blue/40"
+                className="min-w-0 flex-1 rounded-full bg-card px-4 py-2.5 text-lg font-black outline-none placeholder:font-semibold placeholder:text-muted/70 focus:ring-2 focus:ring-blue/40"
               />
             ) : (
               <span className="flex-1 text-lg font-black">{w.name}</span>
@@ -89,7 +89,7 @@ export function YourMoney({ value, onChange, error, busy, onBack, onFinish }: {
             )}
           </div>
         ))}
-        <button type="button" onClick={addWallet} className="flex min-h-14 w-full items-center gap-2 font-black text-blue">
+        <button type="button" onClick={addWallet} className="flex min-h-14 w-full items-center gap-2 font-extrabold text-blue">
           <Icon name="plus" className="size-5" /> {tr('Add a bank or e-wallet')}</button>
       </div>
     </Step>

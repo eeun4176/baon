@@ -20,10 +20,10 @@ import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { tr } from '../i18n/i18n.ts'
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40'
 const label = 'block font-extrabold text-muted'
 const pill = (on: boolean) => `min-h-11 rounded-full px-4 font-extrabold ${on ? 'bg-ink text-card' : 'bg-pebble hover:bg-pebble-2'}`
-const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white disabled:opacity-60'
+const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
 
 /** Peso amount box (typed, centavos allowed). */
 function PesoInput({ text, value, onChange, placeholder = '0' }: { text: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
@@ -46,7 +46,7 @@ function PesoInput({ text, value, onChange, placeholder = '0' }: { text: string;
 }
 
 /** Error line above the main button. */
-const ErrorLine = ({ text }: { text: string }) => (text ? <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{text}</p> : null)
+const ErrorLine = ({ text }: { text: string }) => (text ? <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{text}</p> : null)
 
 /** Edit allowance: amount, frequency, next date. */
 export function AllowanceDialog({ onClose }: { onClose: () => void }) {
@@ -215,7 +215,7 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
         <ErrorLine text={error} />
         <div className="mt-5 flex gap-2.5">
           {matching && (
-            <button type="button" onClick={() => { setMatching(false); setActual(''); setError('') }} className="min-h-13 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2">
+            <button type="button" onClick={() => { setMatching(false); setActual(''); setError('') }} className="min-h-13 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
               {tr('Back')}</button>
           )}
           {removable && !matching && (

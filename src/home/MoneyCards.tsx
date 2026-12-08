@@ -38,7 +38,7 @@ export function EntriesCard({ today, result }: { today: string; result: SafeToSp
         <h2 id="entries-title" className={title}>{tr('Today’s entries')}</h2>
         {list.length > 5 && <Link to="/history" className={`${link} lg:hidden`}>{tr('See all {0}', list.length)}</Link>}
       </div>
-      {list.length > 0 && <p className="pb-1 text-sm font-extrabold text-muted">{daySummary(result, transactions)}</p>}
+      {list.length > 0 && <p className="pb-1 text-sm font-semibold text-muted">{daySummary(result, transactions)}</p>}
       {list.length ? (
         <ul className="-mx-2 divide-y divide-page">
           {list.slice(0, 5).map((tx, i) => <TxRow key={tx.id} tx={tx} wallets={wallets} index={i} />)}
@@ -107,7 +107,7 @@ export function WalletsCard() {
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="text-lg font-black">{tr('Wallets')}</h2>
             <p key={sum(shown)} className="animate-pop text-[1.625rem] leading-tight font-black tracking-[-0.03em]">{formatPeso(sum(shown))}</p>
-            <p className="text-[0.8125rem] font-bold text-muted">{tr('{0} wallets · {1} spendable', shown.length, formatPeso(spendable))}</p>
+            <p className="text-[0.8125rem] font-semibold text-muted">{tr('{0} wallets · {1} spendable', shown.length, formatPeso(spendable))}</p>
           </div>
           <div className="flex gap-2">
             <Link {...move} aria-label={tr('Move money')} title={tr('Move money')} className="grid size-10 place-items-center rounded-xl text-blue hover:bg-page">
@@ -157,7 +157,7 @@ export function SetAsideCard({ className = '' }: { className?: string }) {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-black">{i.title}</span>
-                <span className="text-xs font-bold text-muted">{tr('Due {0}', dueDay.format(new Date(`${i.dueDate}T00:00:00Z`)))}</span>
+                <span className="text-xs font-semibold text-muted">{tr('Due {0}', dueDay.format(new Date(`${i.dueDate}T00:00:00Z`)))}</span>
               </span>
               <span className="flex flex-col items-end gap-1">
                 <span className="hidden font-black lg:inline">{formatPeso(i.estimatedCentavos)}</span>

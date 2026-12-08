@@ -42,10 +42,10 @@ export function AccountPicker({ accounts, onPick, onAdd, onRemoved }: { accounts
             </li>
           ))}
         </ul>
-        <button type="button" onClick={onAdd} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2">
+        <button type="button" onClick={onAdd} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
           <Icon name="plus" className="size-5" /> {tr('Add another account')}</button>
         {someOpen && (
-          <p className="mt-4 rounded-2xl bg-pebble p-3 font-bold">
+          <p className="mt-4 rounded-2xl bg-pebble p-3 font-semibold">
             {tr('Accounts that open right away aren’t locked. Lock yours in Me → Security.')}</p>
         )}
       </div>

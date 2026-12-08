@@ -63,13 +63,13 @@ export function ShareSpendingDialog({ onClose }: { onClose: () => void }) {
       <Segmented options={[['today', tr('Today')], ['week', tr('This week|share tab')], ['month', tr('This month')]] as const} value={period} onChange={setPeriod} label={tr('Period')} />
       <div className="mt-3 grid aspect-[9/16] max-h-[50vh] w-full place-items-center justify-self-center overflow-hidden rounded-2xl bg-hero mx-auto" style={{ maxWidth: 'calc(50vh * 9 / 16)' }}>
         {empty ? (
-          <p className="px-6 text-center font-bold text-white/80">{tr('Nothing spent yet in this period.')}</p>
+          <p className="px-6 text-center font-semibold text-white/80">{tr('Nothing spent yet in this period.')}</p>
         ) : ready ? (
           <img src={picture.url} alt={tr('Picture of your spending')} className="size-full object-contain" />
         ) : null}
       </div>
       <p className="mt-3 text-sm font-semibold text-muted">{tr('The picture shows your amounts and notes.')}</p>
-      <button type="button" disabled={!ready || busy} onClick={share} className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-blue px-5 text-lg font-black text-white disabled:opacity-60">
+      <button type="button" disabled={!ready || busy} onClick={share} className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-blue px-5 text-lg font-extrabold text-white disabled:opacity-60">
         <Icon name="share" className="size-5" /> {tr('Share')}</button>
     </Modal>
   )

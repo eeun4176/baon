@@ -75,7 +75,7 @@ export function Breakdown() {
     <Page>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-[clamp(1.5rem,7vw,2rem)] font-black">{tr('How it’s counted')}</h1>
-        <Link to="/" className="grid min-h-11 place-items-center rounded-full bg-card px-5 font-black">{tr('Done')}</Link>
+        <Link to="/" className="grid min-h-11 place-items-center rounded-full bg-card px-5 font-extrabold">{tr('Done')}</Link>
       </div>
 
       <div className="mx-auto mt-6 max-w-xl space-y-3">
@@ -84,7 +84,7 @@ export function Breakdown() {
           <section className="rounded-3xl bg-hero p-4 sm:rounded-[30px] sm:p-6 text-center text-white">
             <p className="font-extrabold text-white/70">{tr('Allowance day')}</p>
             <p className="mt-2 text-2xl font-black">{tr('Your new daily budget starts once your baon is in.')}</p>
-            <Link to="/" className="mt-5 inline-grid min-h-12 place-items-center rounded-full bg-blue px-6 font-black text-white">{tr('Did it arrive?')}</Link>
+            <Link to="/" className="mt-5 inline-grid min-h-12 place-items-center rounded-full bg-blue px-6 font-extrabold text-white">{tr('Did it arrive?')}</Link>
           </section>
         ) : (
           <section className="rounded-3xl bg-hero p-4 sm:rounded-[30px] sm:p-6 text-center text-white">

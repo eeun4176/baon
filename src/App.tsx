@@ -255,7 +255,7 @@ export default function App() {
     case 'error':
       return (
         <Screen>
-          <p role="alert" className="mt-10 text-lg font-bold">
+          <p role="alert" className="mt-10 text-lg font-semibold">
             {tr('Baon couldn’t open its storage on this device. Close the app and open it again.')}</p>
         </Screen>
       )

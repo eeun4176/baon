@@ -272,7 +272,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         {/* Title row: centered "Add" + Close pill (phone) / left "Add" + round × (desktop) */}
         <div className="relative flex min-h-12 items-center justify-center md:justify-start">
           <h2 className="text-xl font-black md:text-2xl">{editing ? tr('Edit entry') : tr('Add')}</h2>
-          <button type="button" onClick={onClose} className="absolute right-0 min-h-11 rounded-full bg-card px-5 font-black md:hidden">
+          <button type="button" onClick={onClose} className="absolute right-0 min-h-11 rounded-full bg-card px-5 font-extrabold md:hidden">
             {tr('Close')}</button>
           <button type="button" onClick={onClose} aria-label={tr('Close')} className="absolute right-0 hidden size-11 place-items-center rounded-full bg-pebble hover:bg-pebble-2 md:grid">
             <Icon name="x" className="size-5" />
@@ -280,12 +280,12 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         </div>
 
         {utang
-          ? <p className="mt-3 text-center font-extrabold text-muted md:text-left">{describeUtang(utang.kind, utang.person ?? '')}</p>
+          ? <p className="mt-3 text-center font-semibold text-muted md:text-left">{describeUtang(utang.kind, utang.person ?? '')}</p>
           : <Segmented options={MODES} value={mode} onChange={(m) => { setMode(m); setError(''); setShort(null) }} label={tr('What are you adding?')} className="mt-3" />}
 
         {/* Amount */}
         <section className="mt-3 rounded-3xl bg-card px-4 py-5 sm:rounded-[28px] text-center md:bg-page md:px-5 md:text-left">
-          <p className="font-extrabold text-muted">{copy.question}</p>
+          <p className="font-semibold text-muted">{copy.question}</p>
           {/* Phone: shows what the keypad typed */}
           <p className="mt-1 text-[clamp(3rem,16vw,4.5rem)] leading-tight font-black md:hidden" aria-live="polite">
             <span className="text-[0.55em] text-muted">₱</span>
@@ -333,13 +333,13 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
               <div className="mt-3 rounded-3xl bg-card p-4 md:bg-page">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="font-black">{tr('Make it last until')}</p>
+                    <p className="font-extrabold">{tr('Make it last until')}</p>
                     <p className="text-sm font-semibold text-muted">{tr('Spreads it over the coming weeks.')}</p>
                   </div>
                   <Switch label={tr('Make it last until')} checked={spread} onChange={setSpread} />
                 </div>
                 {spread && (
-                  <input type="date" aria-label={tr('Last until')} min={day} value={until} onChange={(e) => e.target.value && setUntil(e.target.value)} className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 text-lg font-bold md:bg-card" />
+                  <input type="date" aria-label={tr('Last until')} min={day} value={until} onChange={(e) => e.target.value && setUntil(e.target.value)} className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 text-lg font-semibold md:bg-card" />
                 )}
               </div>
             )}
@@ -375,7 +375,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
               )}
             </div>
             {limit && (
-              <p aria-live="polite" className="mt-2 text-sm font-bold text-muted">
+              <p aria-live="polite" className="mt-2 text-sm font-semibold text-muted">
                 {categoryLabel(categoryId)}: {limitLeft >= 0 ? tr('{0} left of {1} this cycle', formatPeso(limitLeft), formatPeso(limit)) : tr('{0} over this cycle’s {1} limit', formatPeso(-limitLeft), formatPeso(limit))}
               </p>
             )}
@@ -387,7 +387,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           <div className="mt-3 rounded-3xl bg-card p-4 md:bg-page">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-black">{tr('Split the bill')}</p>
+                <p className="font-extrabold">{tr('Split the bill')}</p>
                 <p className="text-sm font-semibold text-muted">{tr('Paid for friends? They’ll owe you their share.')}</p>
               </div>
               <Switch label={tr('Split the bill')} checked={splitOn} onChange={(on) => { setSplitOn(on); setError('') }} />
@@ -400,10 +400,10 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
                   aria-label={tr('Who are you splitting with?')}
                   value={splitText}
                   onChange={(e) => { setSplitText(e.target.value); setError('') }}
-                  className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 font-bold outline-blue placeholder:text-muted md:bg-card"
+                  className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 font-semibold outline-blue placeholder:text-muted md:bg-card"
                 />
                 {shares && (
-                  <p aria-live="polite" className="mt-2 text-sm font-bold text-muted">
+                  <p aria-live="polite" className="mt-2 text-sm font-semibold text-muted">
                     {tr('Your share {0} · {1} each for {2}', formatPeso(shares.own), formatPeso(shares.each), friends.join(', '))}</p>
                 )}
               </>
@@ -445,7 +445,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
             aria-label={tr('Note')}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="min-h-11 min-w-40 flex-1 rounded-full bg-pebble px-4 font-bold outline-blue placeholder:text-muted"
+            className="min-h-11 min-w-40 flex-1 rounded-full bg-pebble px-4 font-semibold outline-blue placeholder:text-muted"
           />
         </div>
 
@@ -464,34 +464,34 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           ))}
         </div>
 
-        {error && <p role="alert" className="mt-3 animate-rise rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="mt-3 animate-rise rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
 
         {/* Wallet short: usually money in that was never logged, so offer to add it first */}
         {short && !error && (
           <div role="alert" className="mt-3 animate-rise rounded-3xl bg-card p-4 text-center md:bg-page">
-            <p className="font-bold">
+            <p className="font-semibold">
               {short.has > 0
                 ? tr('{0} only has {1} ({2} short).', short.name, formatPeso(short.has), formatPeso(short.missing))
                 : short.has === 0 ? tr('{0} is empty.', short.name) : tr('{0} is {1} below zero.', short.name, formatPeso(-short.has))}</p>
-            <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 font-black text-white disabled:opacity-40">
+            <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 font-extrabold text-white disabled:opacity-40">
               {tr('Add the missing {0} as money in, then save', formatPeso(short.missing))}</button>
-            <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-black hover:bg-pebble-2 disabled:opacity-40">
+            <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2 disabled:opacity-40">
               {tr('Save anyway')}</button>
           </div>
         )}
 
         <div className="mt-3 flex gap-2 md:mt-5">
           {editing && (
-            <button type="button" onClick={remove} className="flex min-h-14 items-center gap-2 rounded-full bg-pebble px-5 font-black hover:bg-pebble-2">
+            <button type="button" onClick={remove} className="flex min-h-14 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
               <Icon name="trash" className="size-5" />
               <span className="sr-only md:not-sr-only">{tr('Delete')}</span>
             </button>
           )}
           {!editing && (
-            <button type="button" onClick={onClose} className="hidden min-h-14 flex-1 rounded-full bg-pebble text-lg font-black hover:bg-pebble-2 md:block">
+            <button type="button" onClick={onClose} className="hidden min-h-14 flex-1 rounded-full bg-pebble text-lg font-extrabold hover:bg-pebble-2 md:block">
               {tr('Cancel')}</button>
           )}
-          <button ref={saveButton} type="button" onClick={() => save()} disabled={busy} className="min-h-14 flex-[2] rounded-full bg-blue text-lg font-black text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40">
+          <button ref={saveButton} type="button" onClick={() => save()} disabled={busy} className="min-h-14 flex-[2] rounded-full bg-blue text-lg font-extrabold text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40">
             {busy ? tr('Saving…') : editing ? tr('Save changes') : copy.action}
           </button>
         </div>

@@ -12,7 +12,7 @@ import { NewPassphrase } from './NewPassphrase.tsx'
 import { field, label, primary } from './passphrase.ts'
 import { tr } from '../i18n/i18n.ts'
 
-const pill = 'mt-3 min-h-11 rounded-full px-5 font-black'
+const pill = 'mt-3 min-h-11 rounded-full px-5 font-extrabold'
 const item = 'flex items-start gap-3 rounded-2xl bg-page p-3 sm:p-4'
 
 /** Asks for the current passphrase; calls onOk once it's right. */
@@ -41,7 +41,7 @@ function CurrentPassphrase({ submitLabel, onOk }: { submitLabel: string; onOk: (
       <label className={label}>
         {tr('Your passphrase now')}<input type="password" autoComplete="current-password" autoFocus value={passphrase} onChange={(e) => { setPassphrase(e.target.value); setError('') }} className={field} />
       </label>
-      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
       <button type="submit" disabled={busy || !passphrase} className={`${primary} mt-5`}>{busy ? tr('Checking…') : submitLabel}</button>
     </form>
   )
@@ -71,7 +71,7 @@ export function DeviceModeItems() {
           <li className={item}>
             <Icon name="lock" className="mt-0.5 size-5 shrink-0 text-blue" />
             <span>
-              <span className="block font-black">{tr('Shared device mode · On')}</span>
+              <span className="block font-extrabold">{tr('Shared device mode · On')}</span>
               <span className="block font-semibold text-muted">{tr('Baon asks for your passphrase every time it opens.')}</span>
               <span className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setDialog('change')} className={`${pill} bg-blue text-white`}>{tr('Change passphrase')}</button>
@@ -89,14 +89,14 @@ export function DeviceModeItems() {
           <li className={item}>
             <Icon name="phone" className="mt-0.5 size-5 shrink-0 text-blue" />
             <span>
-              <span className="block font-black">{tr('My device mode · On')}</span>
+              <span className="block font-extrabold">{tr('My device mode · On')}</span>
               <span className="block font-semibold text-muted">{tr('Baon opens right away, so keep your device’s screen lock on.')}</span>
             </span>
           </li>
           <li className={item}>
             <Icon name="users-round" className="mt-0.5 size-5 shrink-0 text-muted" />
             <span>
-              <span className="block font-black">{tr('Shared device mode')}</span>
+              <span className="block font-extrabold">{tr('Shared device mode')}</span>
               <span className="block font-semibold text-muted">{tr('Sharing this device? Baon will ask for a passphrase every time it opens.')}</span>
               <button type="button" onClick={() => setDialog('on')} className={`${pill} bg-blue text-white`}>{tr('Turn on')}</button>
             </span>

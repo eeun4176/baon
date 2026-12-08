@@ -149,7 +149,7 @@ export function Streak() {
           <Link to="/" aria-label={tr('Back to Home')} className="-ml-2 grid size-11 shrink-0 place-items-center md:hidden"><Icon name="chevron-left" /></Link>
           <div>
             <h1 className="text-[1.875rem] leading-tight font-black tracking-[-0.03em] md:text-[2.125rem]">{tr('Streak')}</h1>
-            <p className="mt-1 hidden font-bold text-muted md:block">{tr('Log your spending every class day — that’s a streak day.')}</p>
+            <p className="mt-1 hidden font-semibold text-muted md:block">{tr('Log your spending every class day — that’s a streak day.')}</p>
           </div>
         </div>
         {/* Phone: round icon button. Larger screens: blue "Share" pill. ! beats dark mode's lighter .text-blue (index.css). */}
@@ -240,7 +240,7 @@ export function Streak() {
           <div className="flex items-center justify-between gap-2 lg:gap-3">
             <div>
               <h2 id="map-title" className="font-black lg:text-lg">{tr('Spending map')}</h2>
-              <p className="hidden text-sm font-bold text-muted lg:block">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
+              <p className="hidden text-sm font-semibold text-muted lg:block">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
             </div>
             <div role="tablist" aria-label={tr('Range')} className="flex shrink-0 gap-0.5 rounded-full bg-page p-[3px] lg:gap-1 lg:p-1">
               {(['3m', '6m'] as const).map((r) => (
@@ -250,7 +250,7 @@ export function Streak() {
               ))}
             </div>
           </div>
-          <p className="-mt-1.5 text-xs font-bold text-muted lg:hidden">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
+          <p className="-mt-1.5 text-xs font-semibold text-muted lg:hidden">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
 
           <div
             className={`grid grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] lg:gap-[5px] ${range === '3m' ? 'lg:max-w-[38rem]' : ''}`}
@@ -294,7 +294,7 @@ export function Streak() {
             <span className={`size-3.5 shrink-0 rounded-[4px] lg:size-4 lg:rounded-[5px] ${picked > today ? 'bg-map-0' : LEVEL_CLASS[mapLevel(streak.days.get(picked))]}`} />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-black lg:text-[0.9375rem]">{picked === today ? tr('{0} · Today', niceDay.format(asDate(picked))) : niceDay.format(asDate(picked))}</span>
-              <span className="text-xs leading-snug font-bold text-ink/80 lg:text-[0.8125rem]">{detail.text}</span>
+              <span className="text-xs leading-snug font-semibold text-ink/80 lg:text-[0.8125rem]">{detail.text}</span>
             </span>
             {detail.amount && <span className="font-black lg:text-lg">{detail.amount}</span>}
           </div>
@@ -305,7 +305,7 @@ export function Streak() {
           <div className="flex items-baseline justify-between gap-2">
             <div>
               <h2 id="month-title" className="font-black lg:text-lg">{tr('{0} so far', monthLong.format(asDate(today)))}</h2>
-              <p className="hidden text-sm font-bold text-muted lg:block">{shortDay.format(asDate(monthStart))} – {Number(today.slice(8))}</p>
+              <p className="hidden text-sm font-semibold text-muted lg:block">{shortDay.format(asDate(monthStart))} – {Number(today.slice(8))}</p>
             </div>
             <span className="text-[13px] font-extrabold text-blue lg:hidden">{mLogged ? tr('{0} of {1} on budget', mOn, mLogged) : tr('Nothing logged yet')}</span>
           </div>
@@ -340,7 +340,7 @@ export function Streak() {
                 <span aria-hidden="true" className="hidden size-10 place-items-center rounded-[14px] bg-card text-blue lg:grid"><Icon name={r.icon} className="size-5" /></span>
                 <div className="flex flex-col gap-0.5 lg:gap-2.5">
                   <h3 className="text-sm font-black lg:text-base">{r.title}</h3>
-                  <p className="text-xs leading-[1.45] font-bold text-muted lg:text-sm">{r.text}</p>
+                  <p className="text-xs leading-[1.45] font-semibold text-muted lg:text-sm">{r.text}</p>
                 </div>
               </li>
             ))}

@@ -83,7 +83,7 @@ export function SignedOut({ userId, name, onContinue, onSwitch }: { userId: stri
     <Screen
       footer={
         <>
-          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+          {error && <p role="alert" className="mb-3 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
           <Button disabled={busy} onClick={start}>{tr('Continue as {0}', firstName(name))}</Button>
           {offline && <button type="button" onClick={onContinue} className="mt-2 min-h-11 w-full font-extrabold text-blue hover:underline">{tr('Continue without syncing')}</button>}
           <button type="button" onClick={onSwitch} className="mt-2 min-h-11 w-full font-extrabold text-blue hover:underline">{tr('Use another account')}</button>

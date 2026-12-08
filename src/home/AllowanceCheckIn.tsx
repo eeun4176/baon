@@ -21,7 +21,7 @@ import { Modal } from '../ui/Modal.tsx'
 import type { Today } from './useToday.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40'
 const label = 'block font-extrabold text-muted'
 // "Left from last week ₱95", worded for each allowance frequency.
 const LEFT_FROM = { daily: tr('yesterday'), weekly: tr('last week'), biweekly: tr('the last 2 weeks'), monthly: tr('last month'), irregular: tr('your last baon') } as const
@@ -112,10 +112,10 @@ export function AllowanceCheckIn({ t, onCancel }: { t: Today; onCancel?: () => v
           {usual ? tr(' · Usually {0}', formatPeso(usual)) : ''}
         </p>
         <div className="mt-5 grid grid-cols-2 gap-2.5 lg:max-w-md">
-          <button type="button" disabled={busy} onClick={yes} className="min-h-14 rounded-full bg-blue px-3 text-lg font-black whitespace-nowrap text-white disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={yes} className="min-h-14 rounded-full bg-blue px-3 text-lg font-extrabold whitespace-nowrap text-white disabled:opacity-60">
             {usual ? tr('Yes, {0}', formatPeso(usual)) : tr('Yes')}
           </button>
-          <button type="button" disabled={busy} onClick={onCancel ?? (() => setWaiting(true))} className="min-h-14 rounded-full bg-pebble px-3 text-lg font-black hover:bg-pebble-2 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={onCancel ?? (() => setWaiting(true))} className="min-h-14 rounded-full bg-pebble px-3 text-lg font-extrabold hover:bg-pebble-2 disabled:opacity-60">
             {tr('Not yet')}</button>
         </div>
         <button type="button" onClick={() => setAsking(true)} className="mt-3 min-h-11 font-extrabold text-blue hover:underline">
@@ -133,8 +133,8 @@ export function AllowanceCheckIn({ t, onCancel }: { t: Today; onCancel?: () => v
           <p className="font-semibold text-muted">{tr('What’s left is split over those days.')}</p>
           <div className="mt-5 grid gap-2.5">
             {WAIT.map(([text, days]) => (
-              <button key={days} type="button" disabled={busy} onClick={() => wait(days)} className="flex min-h-13 items-center justify-between rounded-full bg-pebble px-5 text-lg font-black hover:bg-pebble-2 disabled:opacity-60">
-                {text} <span className="text-base font-bold text-muted">{dayText(addDays(today, days))}</span>
+              <button key={days} type="button" disabled={busy} onClick={() => wait(days)} className="flex min-h-13 items-center justify-between rounded-full bg-pebble px-5 text-lg font-extrabold hover:bg-pebble-2 disabled:opacity-60">
+                {text} <span className="text-base font-semibold text-muted">{dayText(addDays(today, days))}</span>
               </button>
             ))}
           </div>
@@ -218,9 +218,9 @@ function ReceivedDialog({ today, defaultWallet, suggestedNext, onReceive, onClos
           {irregular ? tr('Make it last until') : tr('Next baon')}
           <input type="date" min={addDays(today, 1)} value={nextDate} onChange={(e) => { setNextDate(e.target.value); setError('') }} className={field} />
         </label>
-        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
         <div className="mt-5 flex">
-          <button type="submit" disabled={busy} className="min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white disabled:opacity-60">
+          <button type="submit" disabled={busy} className="min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60">
             {tr('Add to my money')}</button>
         </div>
       </form>

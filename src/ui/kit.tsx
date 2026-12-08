@@ -101,7 +101,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full px-6 text-lg font-black disabled:opacity-40 ${variants[variant]} ${className}`}
+      className={`flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full px-6 text-lg font-extrabold disabled:opacity-40 ${variants[variant]} ${className}`}
     />
   )
 }
@@ -177,7 +177,7 @@ export function SplitBar({ parts, label, className = 'h-3' }: { parts: { amount:
 /** Small heads-up chip: amber for "Limit reached", "Due today", "2 days late"; gray for the rest. */
 export function Pill({ children, tone = 'gray', className = '' }:{ children: ReactNode; tone?: 'gray' | 'amber' | 'dark' | 'blue'; className?: string }) {
   const color = { gray: 'bg-page text-ink/80', amber: 'bg-amber-tint text-amber', dark: 'bg-ink text-card', blue: 'bg-blue-tint text-blue' }[tone]
-  return <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-black whitespace-nowrap ${color} ${className}`}>{children}</span>
+  return <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-extrabold whitespace-nowrap ${color} ${className}`}>{children}</span>
 }
 
 /** Big centered money field: gray ₱ + Nunito 900 digits. Shrinks on narrow phones. */

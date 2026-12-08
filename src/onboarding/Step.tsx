@@ -80,12 +80,12 @@ export function Step({ n, title, sub, onBack, footer, children }: {
       {(footer || onBack) && (
         <div className="sticky bottom-0 bg-page pt-4 pb-[max(env(safe-area-inset-bottom),0.5rem)] lg:static lg:mt-3 lg:flex lg:items-end lg:gap-2.5 lg:pb-0">
           {onBack && (
-            <button type="button" onClick={onBack} className="hidden min-h-14 shrink-0 rounded-full bg-card px-7 text-lg font-black hover:bg-pebble lg:block">{tr('Back')}</button>
+            <button type="button" onClick={onBack} className="hidden min-h-14 shrink-0 rounded-full bg-card px-7 text-lg font-extrabold hover:bg-pebble lg:block">{tr('Back')}</button>
           )}
           <div className="lg:flex-1">{footer}</div>
         </div>
       )}
-      {n && <p className="mt-7 hidden text-center text-sm font-bold text-muted lg:block">{tr('Set up online once, then it works offline.')}</p>}
+      {n && <p className="mt-7 hidden text-center text-sm font-semibold text-muted lg:block">{tr('Set up online once, then it works offline.')}</p>}
     </div>
   )
 }

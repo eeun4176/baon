@@ -28,12 +28,12 @@ export function Snackbar() {
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue" aria-hidden="true">
             <Icon name="check" className="size-5" />
           </span>
-          <p className="min-w-0 flex-1 truncate font-extrabold">{toast.message}</p>
+          <p className="min-w-0 flex-1 truncate font-semibold">{toast.message}</p>
           {toast.undo ? (
             <button
               type="button"
               onClick={() => { toast.undo?.(); dismissToast() }}
-              className="min-h-11 shrink-0 rounded-full bg-blue px-5 font-black text-white hover:bg-[#3d74ff]"
+              className="min-h-11 shrink-0 rounded-full bg-blue px-5 font-extrabold text-white hover:bg-[#3d74ff]"
             >
               {tr('Undo')}</button>
           ) : (

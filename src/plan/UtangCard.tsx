@@ -22,9 +22,9 @@ import { AmountInput, ErrorLine } from './PlanDialogs.tsx'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
 const dueDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
-const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40'
+const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40'
 const label = 'block font-extrabold text-muted'
-const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-black text-white disabled:opacity-60'
+const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
 
 /** Wallet picker shown when the student has more than one spending wallet. */
 function WalletPick({ value, onChange, title }: { value: string; onChange: (id: string) => void; title: string }) {
@@ -176,7 +176,7 @@ function Row({ u, onSettle }: { u: Utang; onSettle: () => void }) {
             <span className="truncate font-black">{u.tx.person}</span>
             <DueChip due={due} />
           </span>
-          <span className="text-xs font-bold text-muted">{meta}</span>
+          <span className="text-xs font-semibold text-muted">{meta}</span>
           {u.paid > 0 && (
             <span className="block h-1.5 w-full max-w-36 overflow-hidden rounded-full bg-pebble" aria-hidden="true">
               <span className="block h-full rounded-full bg-blue" style={{ width: `${(u.paid / u.tx.amountCentavos) * 100}%` }} />
@@ -199,17 +199,17 @@ function Group({ list, owe, onSettle }: { list: Utang[]; owe: boolean; onSettle:
       <div className="flex items-start justify-between gap-2.5 pb-2.5">
         <span className="flex flex-col">
           <h3 className="font-black">{owe ? tr('You owe') : tr('Owed to you')}</h3>
-          <span className="text-[0.8125rem] font-bold text-muted">{owe ? tr('Held back from your daily budget') : tr('Counted once it’s back')}</span>
+          <span className="text-[0.8125rem] font-semibold text-muted">{owe ? tr('Held back from your daily budget') : tr('Counted once it’s back')}</span>
         </span>
         <span className={`text-2xl font-black tracking-tight ${owe ? '' : 'text-blue'}`}>{formatPeso(total)}</span>
       </div>
       {list.length ? (
         <ul>{list.map((u) => <Row key={u.tx.id} u={u} onSettle={() => onSettle(u)} />)}</ul>
       ) : (
-        <p className="border-t border-page py-5 text-sm font-bold text-muted">{owe ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</p>
+        <p className="border-t border-page py-5 text-sm font-semibold text-muted">{owe ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</p>
       )}
       {!owe && (
-        <p className="mt-auto mb-2.5 flex items-start gap-2.5 rounded-[18px] bg-page px-3.5 py-3 text-[0.8125rem] leading-snug font-bold text-ink/80">
+        <p className="mt-auto mb-2.5 flex items-start gap-2.5 rounded-[18px] bg-page px-3.5 py-3 text-[0.8125rem] leading-snug font-semibold text-ink/80">
           <Icon name="info" className="mt-0.5 size-[1.125rem] shrink-0 text-muted" />
           {tr('Not in your budget until it’s back.')}</p>
       )}
@@ -233,7 +233,7 @@ export function UtangCard({ onAdd, className = '' }: { onAdd: () => void; classN
       <div className="flex items-center justify-between gap-3">
         <span className="flex flex-col">
           <h2 id="utang-title" className="text-base font-black lg:text-lg">{tr('Utang')}</h2>
-          <span className="hidden text-sm font-bold text-muted lg:block">{tr('Kept separate from your spending.')}</span>
+          <span className="hidden text-sm font-semibold text-muted lg:block">{tr('Kept separate from your spending.')}</span>
         </span>
         <button type="button" onClick={onAdd} className="flex min-h-10 items-center gap-1.5 rounded-full bg-page px-4 text-sm font-extrabold hover:bg-pebble">
           <Icon name="plus" className="size-4" /> {tr('Add')}</button>
@@ -252,10 +252,10 @@ export function UtangCard({ onAdd, className = '' }: { onAdd: () => void; classN
               </button>
             ))}
           </div>
-          <p className="text-xs font-bold text-muted lg:hidden">{tab === 'owe' ? tr('Held back until you pay it.') : tr('Counted once it’s back.')}</p>
+          <p className="text-xs font-semibold text-muted lg:hidden">{tab === 'owe' ? tr('Held back until you pay it.') : tr('Counted once it’s back.')}</p>
           <ul className="lg:hidden">
             {shown.length ? shown.map((u) => <Row key={u.tx.id} u={u} onSettle={() => setSettling(u)} />) : (
-              <li className="border-t border-page py-4 text-sm font-bold text-muted">{tab === 'owe' ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</li>
+              <li className="border-t border-page py-4 text-sm font-semibold text-muted">{tab === 'owe' ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</li>
             )}
           </ul>
           {/* Desktop: both boxes side by side */}

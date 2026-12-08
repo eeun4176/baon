@@ -150,7 +150,7 @@ export function Onboarding({ adding = false, onDone, onCancel, onExisting }: {
     restore: user && (
       <StepFrame n={2} onBack={() => go('phone')} title={tr('Restore your backup')} sub={tr('Pick your backup file and type your recovery code.')}>
         <RestoreForm userId={user.id} fallbackName={user.name} onRestored={(name) => openVault(user.id).then((vault) => done(vault, name), () => setError(tr('Restored, but couldn’t open it. Close Baon and open it again.')))} />
-        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-bold">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
       </StepFrame>
     ),
     baon: <YourBaon value={baon} onChange={setBaon} today={today} error={error} onBack={() => go('phone')} onContinue={continueFromBaon} />,

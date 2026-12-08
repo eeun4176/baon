@@ -13,6 +13,6 @@ export function passphraseProblem(passphrase: string, again: string): string | n
   return null
 }
 
-export const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
+export const field = 'mt-1.5 block min-h-12 w-full rounded-2xl bg-page px-4 text-lg font-semibold text-ink outline-none focus:ring-2 focus:ring-blue/40 placeholder:text-muted/60'
 export const label = 'block font-extrabold text-muted'
-export const primary = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-blue px-6 font-black text-white disabled:opacity-60'
+export const primary = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-blue px-6 font-extrabold text-white disabled:opacity-60'

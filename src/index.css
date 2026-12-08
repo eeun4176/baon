@@ -5,10 +5,12 @@
  */
 @import "tailwindcss";
 
-/* Nunito weights used by the design (600 body, 800 labels, 900 titles/money).
+/* Nunito weights used by the design (400 regular, 600 body/supporting, 700 Home greeting, 800 labels/actions, 900 headings/key figures).
    Each file loads only the character subsets a page actually uses;
    ₱ (U+20B1) lives in the latin-ext subset. */
+@import "@fontsource/nunito/400.css";
 @import "@fontsource/nunito/600.css";
+@import "@fontsource/nunito/700.css";
 @import "@fontsource/nunito/800.css";
 @import "@fontsource/nunito/900.css";
 
@@ -193,6 +195,7 @@ html {
     background-color: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 600;
     -webkit-font-smoothing: antialiased;
   }
 

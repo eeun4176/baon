@@ -29,7 +29,7 @@ import { Pill, Icon, Page, SplitBar, type IconName } from '../ui/kit.tsx'
 import { BackupReminder } from '../backup/BackupReminder.tsx'
 import { AllowanceCheckIn } from './AllowanceCheckIn.tsx'
 import { DueSoon } from './DueSoon.tsx'
-import { randomGreeting } from './greetings.ts'
+import { firstName, randomGreeting } from './greetings.ts'
 import { LimitsCard } from './LimitsCard.tsx'
 import { EntriesCard, SetAsideCard, SpentPerDayCard, WalletsCard } from './MoneyCards.tsx'
 import { OneTapAdd } from './OneTapAdd.tsx'
@@ -100,7 +100,7 @@ function Note({ children, to }: { children: ReactNode; to?: string }) {
   const body = (
     <>
       <Icon name="info" className="mt-0.5 size-[1.125rem] shrink-0" />
-      <span className="text-[0.8125rem] leading-snug font-bold lg:text-sm">{children}</span>
+      <span className="text-[0.8125rem] leading-snug font-semibold lg:text-sm">{children}</span>
     </>
   )
   // No flex-basis here: notes sit in a column, where a basis would set their height, not width.
@@ -188,11 +188,11 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
           {tr('How it’s counted')}</button>
       </div>
       {showHow && (
-        <p className="hidden animate-rise flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[20px] bg-page px-4 py-3.5 text-sm font-extrabold lg:flex">
+        <p className="hidden animate-rise flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[20px] bg-page px-4 py-3.5 text-sm font-semibold lg:flex">
           <span>{tr('{0} in wallets', formatPeso(r.inWallets))}</span><span className="text-muted">−</span>
           <span>{tr('{0} held back', formatPeso(held))}</span><span className="text-muted">=</span>
           <span className="font-black text-blue">{tr('{0} for {1}', formatPeso(left), daysText(t))}</span>
-          <Link to="/breakdown" className="ml-auto text-blue hover:underline">{tr('Details')}</Link>
+          <Link to="/breakdown" className="ml-auto font-extrabold text-blue hover:underline">{tr('Details')}</Link>
         </p>
       )}
 
@@ -227,7 +227,7 @@ function StreakCard({ today, streak }: { today: string; streak: Streak }) {
             <span className="md:hidden">{n === 1 ? tr('{0} day', n) : tr('{0} days', n)}</span>
             <span className="hidden md:inline">{tr('{0}-day streak', n)}</span>
           </span>
-          <span className="text-xs font-bold text-white/70 lg:text-sm">
+          <span className="text-xs font-semibold text-white/70 lg:text-sm">
             <span className="lg:hidden">{tr('in a row')}</span>
             <span className="hidden lg:inline">{n ? tr('in a row · keep logging!') : tr('Log today to start it.')}</span>
           </span>
@@ -291,7 +291,7 @@ function HomeSearch() {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
           placeholder={tr('Search entries')}
-          className="min-w-0 flex-1 bg-transparent font-bold outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:text-muted"
         />
         <kbd aria-hidden="true" className="hidden shrink-0 rounded-full bg-page px-2 py-1 text-[10px] font-black text-muted lg:inline-flex">/</kbd>
       </label>
@@ -323,6 +323,8 @@ export function Home() {
   const [pick] = useState(Math.random) // same greeting all visit; the name updates if it syncs
   const [checkingIn, setCheckingIn] = useState(false) // "It came" while waiting after "Not yet"
   const greeting = randomGreeting(name, pick)
+  const greetingName = firstName(name)
+  const greetingNameStart = greetingName ? greeting.lastIndexOf(greetingName) : -1
   const today = t.result.today
 
   return (
@@ -333,7 +335,7 @@ export function Home() {
           <img src={logoIcon} alt="" className="size-[2.375rem]" />
           {tr('Baon')}</span>
         <span className="flex items-center gap-2">
-          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} className="flex min-h-11 items-center gap-1 rounded-full bg-card px-3.5 text-xl font-black">
+          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} className="flex min-h-11 items-center gap-1 rounded-full bg-card px-3.5 text-xl font-extrabold">
             <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-6" /> {streak.current}
           </Link>
           <Link to="/me" aria-label={tr('Me')} className="rounded-full"><Avatar className="size-10 bg-card" /></Link>
@@ -342,8 +344,16 @@ export function Home() {
 
       <div className="flex flex-wrap items-end justify-between gap-4 px-1 lg:px-0">
         <div className="min-w-0 max-w-full">
-          <p className="text-xs font-black tracking-[0.08em] text-muted uppercase lg:text-[0.8125rem]">{dateLine.format(new Date())}</p>
-          <h1 className="mt-0.5 truncate text-[1.75rem] leading-tight font-black tracking-tight lg:mt-1 lg:text-[2.125rem]" title={greeting}>{greeting}</h1>
+          <p className="text-xs font-extrabold tracking-[0.08em] text-muted uppercase lg:text-[0.8125rem]">{dateLine.format(new Date())}</p>
+          <h1 className="mt-0.5 truncate text-[1.75rem] leading-tight font-bold tracking-tight lg:mt-1 lg:text-[2.125rem]" title={greeting}>
+            {greetingNameStart < 0 ? greeting : (
+              <>
+                {greeting.slice(0, greetingNameStart)}
+                <strong className="font-black">{greetingName}</strong>
+                {greeting.slice(greetingNameStart + greetingName.length)}
+              </>
+            )}
+          </h1>
         </div>
         <HomeSearch />
       </div>
