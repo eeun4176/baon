@@ -100,7 +100,7 @@ function PhotoAvatar() {
         title={tr('Change profile photo')}
         className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-blue text-white ring-[3px] ring-card after:absolute after:-inset-2.5 hover:bg-[#1a52e0]"
       >
-        <Icon name="user-round-pen" className="size-4" />
+        <Icon name="pencil-line" className="size-4" />
       </button>
       {open && (
         <div id="photo-menu" className="absolute top-full left-0 z-30 mt-3 w-60 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">
@@ -361,7 +361,7 @@ export function Me() {
             </p>
           </div>
           <button type="button" onClick={() => setDialog({ kind: 'allowance' })} className="mt-auto hidden h-[2.875rem] items-center gap-2 self-start rounded-full bg-blue px-[1.375rem] font-extrabold text-white lg:flex">
-            <Icon name="pencil" className="size-[1.125rem]" />{tr('Edit allowance')}</button>
+            <Icon name="pencil-line" className="size-[1.125rem]" />{tr('Edit allowance')}</button>
         </section>
 
         {/* Wallets: phone = sideways row of chips; desktop = tiles. Both open the wallet. */}
