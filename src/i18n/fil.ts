@@ -921,7 +921,7 @@ export const FIL: Record<string, string> = {
   "No expenses": "Walang gastos",
 
   // Ipon outlook + tipid tips (home/SavingsCard.tsx, savings.ts)
-  "Ipon outlook": "Ipon outlook",
+  "Ipon cast": "Ipon cast",
   "Log {0} more class days to see this.": "Mag-log pa ng {0} class days para makita ’to.",
   "{0} in 6 months": "{0} sa loob ng 6 na buwan",
   "Based on your last 4 weeks.": "Base sa huling 4 na linggo mo.",
