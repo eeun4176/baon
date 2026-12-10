@@ -141,7 +141,6 @@ export function Streak() {
     { icon: 'check-circle', tile: 'bg-trend-down/10 text-trend-down', label: tr('On budget'), wide: tr('On-budget days'), value: onDays },
   ]
   const tab = (on: boolean) => `h-7 rounded-full px-3 text-xs font-extrabold lg:h-[34px] lg:px-3.5 lg:text-[13px] ${on ? 'bg-card shadow-[0_1px_3px_rgba(29,31,30,0.12)]' : 'text-muted'}`
-
   return (
     <Page>
       <header className="mb-3.5 flex items-center justify-between gap-2 md:mb-5 md:items-end">
@@ -242,10 +241,10 @@ export function Streak() {
               <h2 id="map-title" className="font-black lg:text-lg">{tr('Spending map')}</h2>
               <p className="hidden text-sm font-semibold text-muted lg:block">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
             </div>
-            <div role="tablist" aria-label={tr('Range')} className="flex shrink-0 gap-0.5 rounded-full bg-page p-[3px] lg:gap-1 lg:p-1">
+            <div role="tablist" aria-label={tr('Range')} className="hidden shrink-0 gap-0.5 rounded-full bg-page p-[3px] lg:flex lg:gap-1 lg:p-1">
               {(['3m', '6m'] as const).map((r) => (
                 <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={tab(range === r)}>
-                  <span className="lg:hidden">{r.toUpperCase()}</span><span className="hidden lg:inline">{r === '3m' ? tr('3 months') : tr('6 months')}</span>
+                  {r === '3m' ? tr('3 months') : tr('6 months')}
                 </button>
               ))}
             </div>

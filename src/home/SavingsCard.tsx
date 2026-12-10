@@ -27,7 +27,7 @@ export function SavingsCard({ t }: { t: Today }) {
         <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-xl bg-blue-tint text-blue lg:size-10 lg:rounded-[14px]" aria-hidden="true">
           <Icon name="piggy" className="size-5 lg:size-[1.375rem]" />
         </span>
-        <h2 id="ipon-title" className="font-black lg:text-lg">{tr('Ipon outlook')}</h2>
+        <h2 id="ipon-title" className="font-black lg:text-lg">{tr('Ipon cast')}</h2>
       </div>
 
       {!ready ? (
