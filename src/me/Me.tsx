@@ -341,7 +341,7 @@ export function Me() {
           <div className="flex items-center justify-between gap-3">
             <h2 id="your-baon" className="text-sm font-black text-white/75 lg:text-[0.9375rem]">{tr('Your baon')}</h2>
             <button type="button" aria-label={tr('Edit')} title={tr('Edit')} onClick={() => setDialog({ kind: 'allowance' })} className="flex size-[2.125rem] items-center justify-center rounded-full bg-blue text-white lg:hidden">
-              <Icon name="pencil" className="size-[1.125rem]" />
+              <Icon name="pencil-line" className="size-[1.125rem]" />
             </button>
           </div>
           <p className="flex flex-wrap items-baseline gap-x-2 tracking-[-0.04em]">
