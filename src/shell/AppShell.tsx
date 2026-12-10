@@ -10,7 +10,7 @@
  * Also hosts the Add dialog (opened by "?add=1" in the URL) and the Undo toast.
  */
 import { Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import logoIcon from '../assets/logo-icon.png'
 import { QuickAdd } from '../add/QuickAdd.tsx'
 import { Icon, type IconName } from '../ui/kit.tsx'
@@ -25,16 +25,16 @@ import { useAddDialog } from './useAddDialog.ts'
 import { useSession } from '../session.ts'
 import { tr } from '../i18n/i18n.ts'
 
-const MAIN: { to: string; label: string; icon: IconName; phone: boolean }[] = [
-  { to: '/', label: tr('Home'), icon: 'home', phone: true },
-  { to: '/history', label: tr('History'), icon: 'history', phone: true },
-  { to: '/plan', label: tr('Plan'), icon: 'calendar-days', phone: true },
-  { to: '/streak', label: tr('Streak'), icon: 'flame', phone: false },
-  { to: '/me', label: tr('Me'), icon: 'user-round', phone: true },
+const MAIN: { to: string; label: string; icon: IconName; phone: boolean; shortcut: string }[] = [
+  { to: '/', label: tr('Home'), icon: 'home', phone: true, shortcut: 'q' },
+  { to: '/history', label: tr('History'), icon: 'history', phone: true, shortcut: 'w' },
+  { to: '/plan', label: tr('Plan'), icon: 'calendar-days', phone: true, shortcut: 'e' },
+  { to: '/streak', label: tr('Streak'), icon: 'flame', phone: false, shortcut: 'a' },
+  { to: '/me', label: tr('Me'), icon: 'user-round', phone: true, shortcut: 's' },
 ]
-const MORE: { to: string; label: string; icon: IconName }[] = [
-  { to: '/backup', label: tr('Backup'), icon: 'cloud' },
-  { to: '/help', label: tr('Help & privacy'), icon: 'help' },
+const MORE: { to: string; label: string; icon: IconName; shortcut: string }[] = [
+  { to: '/backup', label: tr('Backup'), icon: 'cloud', shortcut: 'd' },
+  { to: '/help', label: tr('Help & privacy'), icon: 'help', shortcut: 'f' },
 ]
 
 const STORAGE_KEY = 'baon.sidebar'
@@ -55,12 +55,13 @@ function initialCollapsed(): boolean {
 const fade = (collapsed: boolean) => `transition-opacity duration-200 ${collapsed ? 'opacity-0' : 'opacity-100 delay-75'}`
 
 /** One sidebar link: icon at a fixed spot + label that fades (still read by screen readers when collapsed). */
-function SideLink({ to, label, icon, collapsed }: { to: string; label: string; icon: IconName; collapsed: boolean }) {
+function SideLink({ to, label, icon, shortcut, collapsed }: { to: string; label: string; icon: IconName; shortcut: string; collapsed: boolean }) {
   return (
     <NavLink
       to={to}
       end
-      title={collapsed ? label : undefined}
+      aria-keyshortcuts={shortcut}
+      title={collapsed ? `${label} (${shortcut})` : undefined}
       className={({ isActive }) =>
         `flex min-h-12 items-center gap-3 overflow-hidden rounded-2xl pl-[0.875rem] font-extrabold whitespace-nowrap ${
           isActive ? 'bg-blue-tint text-blue' : 'text-ink/80 hover:bg-page hover:text-ink'
@@ -69,6 +70,7 @@ function SideLink({ to, label, icon, collapsed }: { to: string; label: string; i
     >
       <Icon name={icon} className="size-5 shrink-0" />
       <span className={fade(collapsed)}>{label}</span>
+      {!collapsed && <kbd aria-hidden="true" className="ml-auto mr-2 shrink-0 rounded-lg bg-page px-2 py-1 text-[10px] font-black text-muted">{shortcut}</kbd>}
     </NavLink>
   )
 }
@@ -78,11 +80,30 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(initialCollapsed)
   const [params] = useSearchParams()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const addDialog = useAddDialog()
   const [storageState] = useStorage()
   const storage = storageState?.usage ? formatBytes(storageState.usage) : null
   const addOpen = params.has('add')
   useKeepTodaySnapshot()
+
+  // Single-letter sidebar shortcuts are desktop-only and never steal keys from editable controls.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (!window.matchMedia('(min-width: 1024px)').matches || addOpen || document.querySelector('[role="dialog"]')) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select, [role="textbox"]'))) return
+      if (document.getElementById('profile-menu')?.contains(document.activeElement)) return
+      const link = [...MAIN, ...MORE].find((item) => item.shortcut === event.key.toLowerCase())
+      if (!link) return
+      event.preventDefault()
+      navigate(link.to)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [addOpen, navigate])
 
   // Browser tab title follows the page ("Plan | Baon Student Budget Tracker").
   useEffect(() => {
