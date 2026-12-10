@@ -5,7 +5,7 @@
  * Saving shows a toast with Undo.
  */
 import { useState, type FormEvent } from 'react'
-import { MAX_OWN, OWN_NAME_MAX, pickableCategories } from '../add/categories.ts'
+import { LEGACY_CATEGORIES, MAX_OWN, OWN_NAME_MAX, pickableCategories } from '../add/categories.ts'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
@@ -22,7 +22,10 @@ export function LimitsDialog({ onClose }: { onClose: () => void }) {
   const spent = spentThisCycle(transactions)
   const start = cycleStart(transactions)
   const [own, setOwn] = useState(ownCategories)
-  const rows = pickableCategories(own).filter((c) => c.id !== 'other')
+  const rows = [
+    ...pickableCategories(own).filter((c) => c.id !== 'other'),
+    ...LEGACY_CATEGORIES.filter((c) => c.id in limits),
+  ]
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(limits).map(([id, c]) => [id, centavosToText(c)])),
   )

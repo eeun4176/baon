@@ -5,7 +5,7 @@
  * Kind wording: a limit is a gentle reminder, never a block — the daily budget already accounts for it.
  */
 import { Link } from 'react-router'
-import { categoryLabel, pickableCategories } from '../add/categories.ts'
+import { categoryIcon, categoryLabel } from '../add/categories.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { limitStatuses, type LimitStatus } from '../plan/limits.ts'
 import { useSession } from '../session.ts'
@@ -15,7 +15,7 @@ import { tr } from '../i18n/i18n.ts'
 /** One limit: name, chip, bar, numbers. */
 export function LimitRow({ s }: { s: LimitStatus }) {
   const reached = s.spent >= s.limit
-  const icon = pickableCategories().find((c) => c.id === s.categoryId)?.icon ?? 'tag'
+  const icon = categoryIcon(s.categoryId) ?? 'tag'
   const chip = s.level === 'over' && s.spent > s.limit ? tr('Over limit') : reached ? tr('Limit reached') : s.level === 'close' ? tr('Almost there') : null
   return (
     <div className="flex flex-col gap-2 rounded-[20px] bg-page p-4">
@@ -46,7 +46,7 @@ export function LimitsCard() {
         {rows.length > 0 && <Link to="/plan" className="text-[0.8125rem] font-extrabold text-blue hover:underline lg:text-sm">{tr('See all')}</Link>}
       </div>
       {rows.length ? rows.map((s) => <LimitRow key={s.categoryId} s={s} />) : (
-        <p className="font-semibold text-muted">{tr('Cap a category, like snacks under ₱200.')}</p>
+        <p className="font-semibold text-muted">{tr('Cap a category, like food under ₱200.')}</p>
       )}
       <p className="text-[0.8125rem] leading-snug font-semibold text-muted">{tr('Just a reminder. You can still log anything.')}</p>
       <Link to="/plan" className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">

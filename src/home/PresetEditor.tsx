@@ -6,7 +6,7 @@
  */
 import { useState, type FormEvent } from 'react'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
-import { categoryLabel, pickableCategories } from '../add/categories.ts'
+import { categoryLabel, LEGACY_CATEGORIES, pickableCategories } from '../add/categories.ts'
 import { MAX_PRESETS, presetIcon, type Preset } from '../add/presets.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
@@ -30,6 +30,7 @@ function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone:
   const [categoryId, setCategoryId] = useState(preset?.categoryId ?? 'fare')
   const [walletId, setWalletId] = useState(preset?.walletId ?? '')
   const [error, setError] = useState('')
+  const categories = [...pickableCategories(), ...LEGACY_CATEGORIES.filter((c) => c.id === preset?.categoryId)]
 
   /** Validates and hands the button back to the list. */
   function done(e: FormEvent) {
@@ -71,7 +72,7 @@ function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone:
 
       <p className={`${label} mt-4`}>{tr('Category')}</p>
       <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Category')}>
-        {pickableCategories().map((c) => (
+        {categories.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={`${pill(categoryId === c.id)} flex items-center gap-1.5`}>
             <Icon name={c.icon} className="size-4" /> {c.label}
           </button>

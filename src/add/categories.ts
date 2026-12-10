@@ -1,7 +1,7 @@
 /*
  * categories.ts — Expense categories and the starter one-tap presets.
  * Quick Add shows the 5 most-used categories plus "More" (design: Fare, Food,
- * Load, School, Snacks, More). One-tap buttons live in presets.ts.
+ * Load, School, Shopping, More). One-tap buttons live in presets.ts.
  * Students can add their own categories (e.g. "Milk tea", from Plan → Category limits). They're
  * one encrypted 'settings' record, so they sync; a removed one is kept (marked removed) so old
  * entries still show its name.
@@ -23,12 +23,16 @@ export const CATEGORIES: Category[] = [
   { id: 'food', icon: 'utensils', label: tr('Food') },
   { id: 'load', icon: 'phone', label: tr('Load') },
   { id: 'school', icon: 'book', label: tr('School') },
-  { id: 'snacks', icon: 'cup', label: tr('Snacks') },
   { id: 'shopping', icon: 'shopping-bag', label: tr('Shopping') },
   { id: 'health', icon: 'heart-pulse', label: tr('Health') },
   { id: 'gifts', icon: 'gift', label: tr('Gifts') },
   { id: 'fun', icon: 'party-popper', label: tr('Fun') },
   { id: 'other', icon: 'circle-ellipsis', label: tr('Other') },
+]
+
+/** Retired built-in categories kept for existing transactions, limits, and presets. */
+export const LEGACY_CATEGORIES: Category[] = [
+  { id: 'snacks', icon: 'cup', label: tr('Snacks') },
 ]
 
 export const MAX_OWN = 10
@@ -67,7 +71,12 @@ export function pickableCategories(list = own): Category[] {
 
 /** Category label for an id (falls back to "Other" for unknown ids). */
 export function categoryLabel(id: string | undefined): string {
-  return CATEGORIES.find((c) => c.id === id)?.label ?? own.find((c) => c.id === id)?.label ?? tr('Other')
+  return CATEGORIES.find((c) => c.id === id)?.label ?? LEGACY_CATEGORIES.find((c) => c.id === id)?.label ?? own.find((c) => c.id === id)?.label ?? tr('Other')
+}
+
+/** Icon for a category id, including retired built-ins and the student's own. */
+export function categoryIcon(id: string | undefined): IconName | undefined {
+  return CATEGORIES.find((c) => c.id === id)?.icon ?? LEGACY_CATEGORIES.find((c) => c.id === id)?.icon ?? (own.some((c) => c.id === id) ? 'tag' : undefined)
 }
 
 /** Categories ordered by how often the student used them; ties keep the default order. */
