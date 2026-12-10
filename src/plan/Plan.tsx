@@ -342,8 +342,8 @@ function PlanLimitsCard({ onEdit, className = '' }: { onEdit: () => void; classN
         )}
       </div>
       <p className="hidden text-sm font-semibold text-muted lg:block">
-        {rows.length ? tr('{0} {1} a cap this allowance cycle.', rows.length, rows.length === 1 ? tr('category has') : tr('categories have')) : tr('Cap a category, like snacks under ₱200.')}</p>
-      {rows.length === 0 && <p className="text-sm font-semibold text-muted lg:hidden">{tr('Cap a category, like snacks under ₱200.')}</p>}
+        {rows.length ? tr('{0} {1} a cap this allowance cycle.', rows.length, rows.length === 1 ? tr('category has') : tr('categories have')) : tr('Cap a category, like food under ₱200.')}</p>
+      {rows.length === 0 && <p className="text-sm font-semibold text-muted lg:hidden">{tr('Cap a category, like food under ₱200.')}</p>}
       {rows.map((s) => <LimitRow key={s.categoryId} s={s} />)}
       <p className="text-xs leading-snug font-semibold text-muted lg:text-[0.8125rem]">{tr('Just a reminder. You can still log anything.')}</p>
       <button type="button" onClick={onEdit} className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">

@@ -629,7 +629,7 @@ export const FIL: Record<string, string> = {
   "{0} {1} a cap this allowance cycle.": "{0} {1} limit ngayong baon cycle.",
   "category has": "category ang may",
   "categories have": "category ang may",
-  "Cap a category, like snacks under ₱200.": "Lagyan ng limit ang category, gaya ng snacks na ₱200.",
+  "Cap a category, like food under ₱200.": "Lagyan ng limit ang category, gaya ng pagkain na ₱200.",
   "On break": "Naka-break",
   "School expenses": "School expenses",
   "Org fee": "Org fee",

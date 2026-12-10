@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../ledger/ledger.ts'
 import { parsePeso } from '../ledger/money.ts'
-import { byMostUsed, categoryLabel, lastUsedWalletId, pickableCategories, setOwnCategories } from './categories.ts'
+import { byMostUsed, categoryIcon, categoryLabel, lastUsedWalletId, pickableCategories, setOwnCategories } from './categories.ts'
 import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from './keypad.ts'
 
 /** Presses keys in order from an empty amount. */
@@ -54,7 +54,13 @@ describe('categories', () => {
   })
 
   it('keeps the design order when nothing is logged yet', () => {
-    expect(byMostUsed([]).slice(0, 5).map((c) => c.label)).toEqual(['Fare', 'Food', 'Load', 'School', 'Snacks'])
+    expect(byMostUsed([]).slice(0, 5).map((c) => c.label)).toEqual(['Fare', 'Food', 'Load', 'School', 'Shopping'])
+  })
+
+  it('removes Snacks from new category choices but keeps its legacy label and icon', () => {
+    expect(pickableCategories().map((c) => c.id)).not.toContain('snacks')
+    expect(categoryLabel('snacks')).toBe('Snacks')
+    expect(categoryIcon('snacks')).toBe('cup')
   })
 
   it('moves the most-used categories to the front', () => {
