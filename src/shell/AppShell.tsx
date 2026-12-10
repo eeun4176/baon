@@ -9,7 +9,7 @@
  *   just fade and are clipped while the width animates (no jumping or re-wrapping).
  * Also hosts the Add dialog (opened by "?add=1" in the URL) and the Undo toast.
  */
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import logoIcon from '../assets/logo-icon.png'
 import { QuickAdd } from '../add/QuickAdd.tsx'
@@ -87,14 +87,32 @@ export function AppShell() {
   const addOpen = params.has('add')
   useKeepTodaySnapshot()
 
-  // Single-letter sidebar shortcuts are desktop-only and never steal keys from editable controls.
+  /** Collapses/expands the sidebar and remembers it. */
+  const toggle = useCallback(() => {
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, c ? 'expanded' : 'collapsed')
+      } catch {
+        // not remembered — fine
+      }
+      return !c
+    })
+  }, [])
+
+  // Sidebar shortcuts are desktop-only and never steal keys from editable controls.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (event.defaultPrevented || event.repeat || event.isComposing) return
       if (!window.matchMedia('(min-width: 1024px)').matches || addOpen || document.querySelector('[role="dialog"]')) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select, [role="textbox"]'))) return
       if (document.getElementById('profile-menu')?.contains(document.activeElement)) return
+      if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === 'i') {
+        event.preventDefault()
+        toggle()
+        return
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       const link = [...MAIN, ...MORE].find((item) => item.shortcut === event.key.toLowerCase())
       if (!link) return
       event.preventDefault()
@@ -103,7 +121,7 @@ export function AppShell() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [addOpen, navigate])
+  }, [addOpen, navigate, toggle])
 
   // Browser tab title follows the page ("Plan | Baon Student Budget Tracker").
   useEffect(() => {
@@ -129,18 +147,6 @@ export function AppShell() {
       })
   }, [demo]) // eslint-disable-line react-hooks/exhaustive-deps -- runs once per "?demo=" visit
 
-  /** Collapses/expands the sidebar and remembers it. */
-  function toggle() {
-    setCollapsed((c) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, c ? 'expanded' : 'collapsed')
-      } catch {
-        // not remembered — fine
-      }
-      return !c
-    })
-  }
-
   return (
     <div className="flex min-h-dvh">
       {/* ── Sidebar: desktop ───────────────────────────── */}
@@ -154,7 +160,8 @@ export function AppShell() {
                 onClick={toggle}
                 aria-expanded={false}
                 aria-label={tr('Expand sidebar')}
-                title={tr('Expand sidebar')}
+                aria-keyshortcuts="Control+I"
+                title={`${tr('Expand sidebar')} (Ctrl+I)`}
                 className="ml-[0.125rem] shrink-0 rounded-xl ring-blue/40 hover:ring-2"
               >
                 <img src={logoIcon} alt="" className="size-11" />
@@ -172,7 +179,8 @@ export function AppShell() {
                 onClick={toggle}
                 aria-expanded={true}
                 aria-label={tr('Collapse sidebar')}
-                title={tr('Collapse sidebar')}
+                aria-keyshortcuts="Control+I"
+                title={`${tr('Collapse sidebar')} (Ctrl+I)`}
                 className="ml-auto grid size-10 shrink-0 animate-fade place-items-center rounded-xl text-muted hover:bg-page hover:text-ink"
               >
                 <Icon name="sidebar" className="size-5" />
