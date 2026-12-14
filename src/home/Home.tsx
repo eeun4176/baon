@@ -82,12 +82,12 @@ function WeekTile({ today }: { today: string }) {
       value={formatPeso(w.now)}
       sub={w.diff === null ? <span className="text-muted">{tr('Nothing to compare yet')}</span> : (
         up || down ? (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <span key={w.diff} className={`inline-flex animate-pop items-center gap-1 rounded-full px-2 py-1 text-[0.6875rem] ${up ? 'bg-trend-up/10 text-trend-up' : 'bg-trend-down/10 text-trend-down'}`}>
-              <Icon name={up ? 'arrow-up-right' : 'arrow-down-right'} className="size-3.5 stroke-[2.5]" />
+          <span className="inline-flex items-center gap-0.5 whitespace-nowrap lg:gap-1">
+            <span key={w.diff} className={`inline-flex animate-pop items-center gap-0.5 rounded-full px-1.5 py-1 text-[0.6875rem] lg:gap-1 lg:px-2 ${up ? 'bg-trend-up/10 text-trend-up' : 'bg-trend-down/10 text-trend-down'}`}>
+              <Icon name={up ? 'arrow-up-right' : 'arrow-down-right'} className="size-3 stroke-[2.5] lg:size-3.5" />
               <span>{up ? '+' : '−'}{formatPeso(Math.abs(w.diff))}</span>
             </span>
-            <span className={tone}>{tr('vs last week')}</span>
+            <span className={`${tone} text-[0.625rem] lg:text-xs`}>{tr('vs last week')}</span>
           </span>
         ) : <span className={tone}>{tr('Same as last week')}</span>
       )}
