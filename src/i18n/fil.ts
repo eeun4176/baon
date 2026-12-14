@@ -911,8 +911,7 @@ export const FIL: Record<string, string> = {
   "Not logged before": "Hindi na-log dati",
 
   // Week trend (Home.tsx)
-  "{0} more than last week": "{0} mas marami kaysa last week",
-  "{0} less than last week": "{0} mas kaunti kaysa last week",
+  "vs last week": "vs nakaraang linggo",
   "Same as last week": "Pareho lang sa last week",
 
   // Spending map hover (Streak.tsx)
@@ -1142,8 +1141,6 @@ export const FIL: Record<string, string> = {
 
   // home: Home v2 (usual expenses, short phone labels, update notice)
   "{0}-day streak": "{0}-day streak",
-  "{0} more than last": "{0} mas marami kaysa last",
-  "{0} less than last": "{0} mas kaunti kaysa last",
   "Others": "Iba pa",
   "Usual expenses": "Madalas na gastos",
   "Last 7 days": "Huling 7 araw",

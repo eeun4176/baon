@@ -9,7 +9,7 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
+  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
   Ellipsis, FileText, Flame, Gift, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Plus, Printer,
   Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
@@ -231,6 +231,8 @@ const ICONS = {
   arrow: ArrowRight,
   'arrow-up': ArrowUp,
   'arrow-down': ArrowDown,
+  'arrow-up-right': ArrowUpRight,
+  'arrow-down-right': ArrowDownRight,
   'arrow-left-right': ArrowLeftRight,
   info: Info,
   pause: Pause,

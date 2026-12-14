@@ -9,7 +9,7 @@
  *   Set aside; then reminders and "Activity & plans": today's entries beside category limits.
  * UpdateNotice: "New version ready" / what's new, at the bottom.
  * The "Today" card: what's safe to spend (or "over" / "spent"), Left until · Class days left ·
- *   This week (with a green ↓ / red ↑ against last week), and a split bar of "left to spend"
+ *   This week (with an animated change badge against last week), and a split bar of "left to spend"
  *   vs "held back" (school, utang, money for later), drawn like Plan's.
  */
 import { useRef, useState, type ReactNode } from 'react'
@@ -67,8 +67,8 @@ function Stat({ title, value, sub, className = '' }: { title: ReactNode; value: 
 }
 
 /**
- * "This week" tile: spent Sunday → today, with an arrow beside the amount and the peso difference
- * against the same days last week (red ↑ more, green ↓ less). The words say it too.
+ * "This week" tile: spent Sunday → today, with the peso difference against the same days last week
+ * in an animated badge (red ↑ more, green ↓ less).
  */
 function WeekTile({ today }: { today: string }) {
   const { transactions } = useSession()
@@ -79,17 +79,17 @@ function WeekTile({ today }: { today: string }) {
   return (
     <Stat
       title={tr('This week')}
-      value={
-        <span className="flex items-center gap-1">
-          {formatPeso(w.now)}
-          {(up || down) && <Icon name={up ? 'arrow-up' : 'arrow-down'} className={`size-5 ${tone}`} />}
-        </span>
-      }
+      value={formatPeso(w.now)}
       sub={w.diff === null ? <span className="text-muted">{tr('Nothing to compare yet')}</span> : (
-        <span className={`inline-flex items-center rounded-full px-2.5 py-1 ${tone} ${up ? 'bg-trend-up/10' : down ? 'bg-trend-down/10' : ''}`}>
-          <span className="lg:hidden">{up ? tr('{0} more than last', formatPeso(w.diff)) : down ? tr('{0} less than last', formatPeso(-w.diff)) : tr('Same as last week')}</span>
-          <span className="hidden lg:inline">{up ? tr('{0} more than last week', formatPeso(w.diff)) : down ? tr('{0} less than last week', formatPeso(-w.diff)) : tr('Same as last week')}</span>
-        </span>
+        up || down ? (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <span key={w.diff} className={`inline-flex animate-pop items-center gap-1 rounded-full px-2 py-1 text-[0.6875rem] ${up ? 'bg-trend-up/10 text-trend-up' : 'bg-trend-down/10 text-trend-down'}`}>
+              <Icon name={up ? 'arrow-up-right' : 'arrow-down-right'} className="size-3.5 stroke-[2.5]" />
+              <span>{up ? '+' : '−'}{formatPeso(Math.abs(w.diff))}</span>
+            </span>
+            <span className={tone}>{tr('vs last week')}</span>
+          </span>
+        ) : <span className={tone}>{tr('Same as last week')}</span>
       )}
     />
   )
