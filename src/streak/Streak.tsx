@@ -95,10 +95,37 @@ export function Streak() {
     return { text, amount }
   }
 
-  // Map: whole Sun–Sat weeks ending this week.
-  const weekCount = 26
-  const firstSunday = addDays(today, -weekday(today) - (weekCount - 1) * 7)
-  const weeks = Array.from({ length: weekCount }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(firstSunday, w * 7 + d)))
+  // Map: whole Sun–Sat weeks ending this week; phones show 3 months, larger screens 6.
+  const firstSunday = addDays(today, -weekday(today) - 25 * 7)
+  const weeks = Array.from({ length: 26 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(firstSunday, w * 7 + d)))
+  const renderWeeks = (mapWeeks: string[][], cellClass: string) => (
+    <>
+      {[['', ''], ...ROW_LABELS].map(([phone, wide], i) => (
+        <span key={`label-${i}`} aria-hidden="true" className="flex w-3.5 items-center text-[10px] font-extrabold text-muted lg:w-6 lg:text-[11px]">
+          <span className="lg:hidden">{phone}</span><span className="hidden lg:inline">{wide}</span>
+        </span>
+      ))}
+      {mapWeeks.map((week, w) => {
+        const firstOfMonth = week.find((d) => d.endsWith('-01'))
+        const label = firstOfMonth ?? (w === 0 ? week[0] : null) // month name where a month starts, and on the first column
+        return [
+          <span key={`m-${w}`} aria-hidden="true" className="h-4 overflow-visible text-[10px] font-extrabold whitespace-nowrap text-muted lg:h-[1.125rem] lg:text-[11px]">
+            {label && month.format(asDate(label))}
+          </span>,
+          ...week.map((day) => (
+            <button
+              key={day}
+              type="button"
+              aria-label={day > today ? niceDay.format(asDate(day)) : dayTitle(day)}
+              aria-pressed={day === picked}
+              onClick={() => setPicked(day)}
+              className={`aspect-square w-full ${cellClass} ${day > today ? 'bg-page' : LEVEL_CLASS[mapLevel(streak.days.get(day))]} ${day === picked ? 'outline-2 outline-offset-1 outline-ink lg:outline-offset-2' : ''}`}
+            />
+          )),
+        ]
+      })}
+    </>
+  )
   const started = streak.days.keys().next().value
   const detail = dayDetail(picked)
 
@@ -241,33 +268,16 @@ export function Streak() {
           <p className="-mt-1.5 text-xs font-semibold text-muted lg:hidden">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
 
           <div
-            className="grid grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] lg:gap-[5px]"
-            style={{ gridTemplateColumns: `auto repeat(${weekCount}, minmax(0, 1fr))` }}
+            className="grid grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] lg:hidden"
+            style={{ gridTemplateColumns: 'auto repeat(13, minmax(0, 1fr))' }}
           >
-            {[['', ''], ...ROW_LABELS].map(([phone, wide], i) => (
-              <span key={`label-${i}`} aria-hidden="true" className="flex w-3.5 items-center text-[10px] font-extrabold text-muted lg:w-6 lg:text-[11px]">
-                <span className="lg:hidden">{phone}</span><span className="hidden lg:inline">{wide}</span>
-              </span>
-            ))}
-            {weeks.map((week, w) => {
-              const firstOfMonth = week.find((d) => d.endsWith('-01'))
-              const label = firstOfMonth ?? (w === 0 ? week[0] : null) // month name where a month starts, and on the first column
-              return [
-                <span key={`m-${w}`} aria-hidden="true" className="h-4 overflow-visible text-[10px] font-extrabold whitespace-nowrap text-muted lg:h-[1.125rem] lg:text-[11px]">
-                  {label && month.format(asDate(label))}
-                </span>,
-                ...week.map((day) => (
-                  <button
-                    key={day}
-                    type="button"
-                    aria-label={day > today ? niceDay.format(asDate(day)) : dayTitle(day)}
-                    aria-pressed={day === picked}
-                    onClick={() => setPicked(day)}
-                    className={`aspect-square w-full rounded-[3px] lg:rounded-[5px] ${day > today ? 'bg-page' : LEVEL_CLASS[mapLevel(streak.days.get(day))]} ${day === picked ? 'outline-2 outline-offset-1 outline-ink lg:outline-offset-2' : ''}`}
-                  />
-                )),
-              ]
-            })}
+            {renderWeeks(weeks.slice(-13), 'rounded-[5px]')}
+          </div>
+          <div
+            className="hidden grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[5px] lg:grid"
+            style={{ gridTemplateColumns: 'auto repeat(26, minmax(0, 1fr))' }}
+          >
+            {renderWeeks(weeks, 'rounded-[3px] lg:rounded-[5px]')}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-extrabold text-muted lg:text-xs">
