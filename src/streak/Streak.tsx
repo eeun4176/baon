@@ -3,7 +3,7 @@
  *   Hero (dark): flame + current streak, "Best!" when it's the best, progress to the next goal,
  *     and this week's Su–Sa circles (✓ logged, dashed = no class).
  *   Stats: best streak, free passes saved, on-budget days (tiles on phones, a list on desktop).
- *   Spending map: 3 or 6 months, one square per day (darker blue = more of that day's budget used,
+ *   Spending map: 6 months, one square per day (darker blue = more of that day's budget used,
  *     ink = over). Tap a day to see what happened that day.
  *   This month so far: logged / spent / on budget / over budget.
  *   How streaks work: the four rules.
@@ -61,7 +61,6 @@ export function Streak() {
   const { result, breakUntil } = useToday()
   const { transactions, allowance, showToast } = useSession()
   const [sharing, setSharing] = useState(false)
-  const [range, setRange] = useState<'3m' | '6m'>('3m')
   const today = result.today
   const [picked, setPicked] = useState(today)
   const n = streak.current
@@ -97,7 +96,7 @@ export function Streak() {
   }
 
   // Map: whole Sun–Sat weeks ending this week.
-  const weekCount = range === '3m' ? 13 : 26
+  const weekCount = 26
   const firstSunday = addDays(today, -weekday(today) - (weekCount - 1) * 7)
   const weeks = Array.from({ length: weekCount }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(firstSunday, w * 7 + d)))
   const started = streak.days.keys().next().value
@@ -140,7 +139,6 @@ export function Streak() {
     { icon: 'ticket', tile: 'bg-blue-tint text-blue', label: tr('Free pass'), value: streak.passLeft, suffix: tr('saved'), blue: streak.passLeft > 0 },
     { icon: 'check-circle', tile: 'bg-trend-down/10 text-trend-down', label: tr('On budget'), wide: tr('On-budget days'), value: onDays },
   ]
-  const tab = (on: boolean) => `h-7 rounded-full px-3 text-xs font-extrabold lg:h-[34px] lg:px-3.5 lg:text-[13px] ${on ? 'bg-card shadow-[0_1px_3px_rgba(29,31,30,0.12)]' : 'text-muted'}`
   return (
     <Page>
       <header className="mb-3.5 flex items-center justify-between gap-2 md:mb-5 md:items-end">
@@ -236,23 +234,14 @@ export function Streak() {
 
         {/* Spending map */}
         <section aria-labelledby="map-title" className="flex min-w-0 animate-rise flex-col gap-3 rounded-[26px] bg-card p-[1.125rem] lg:col-span-2 lg:gap-4 lg:rounded-[32px] lg:px-7 lg:py-6">
-          <div className="flex items-center justify-between gap-2 lg:gap-3">
-            <div>
-              <h2 id="map-title" className="font-black lg:text-lg">{tr('Spending map')}</h2>
-              <p className="hidden text-sm font-semibold text-muted lg:block">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
-            </div>
-            <div role="tablist" aria-label={tr('Range')} className="hidden shrink-0 gap-0.5 rounded-full bg-page p-[3px] lg:flex lg:gap-1 lg:p-1">
-              {(['3m', '6m'] as const).map((r) => (
-                <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={tab(range === r)}>
-                  {r === '3m' ? tr('3 months') : tr('6 months')}
-                </button>
-              ))}
-            </div>
+          <div>
+            <h2 id="map-title" className="font-black lg:text-lg">{tr('Spending map')}</h2>
+            <p className="hidden text-sm font-semibold text-muted lg:block">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
           </div>
           <p className="-mt-1.5 text-xs font-semibold text-muted lg:hidden">{tr('Darker blue = more of that day’s budget used. Tap a day.')}</p>
 
           <div
-            className={`grid grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] lg:gap-[5px] ${range === '3m' ? 'lg:max-w-[38rem]' : ''}`}
+            className="grid grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] lg:gap-[5px]"
             style={{ gridTemplateColumns: `auto repeat(${weekCount}, minmax(0, 1fr))` }}
           >
             {[['', ''], ...ROW_LABELS].map(([phone, wide], i) => (
@@ -274,7 +263,7 @@ export function Streak() {
                     aria-label={day > today ? niceDay.format(asDate(day)) : dayTitle(day)}
                     aria-pressed={day === picked}
                     onClick={() => setPicked(day)}
-                    className={`aspect-square w-full ${range === '3m' ? 'rounded-[5px] lg:rounded-[7px]' : 'rounded-[3px] lg:rounded-[5px]'} ${day > today ? 'bg-page' : LEVEL_CLASS[mapLevel(streak.days.get(day))]} ${day === picked ? 'outline-2 outline-offset-1 outline-ink lg:outline-offset-2' : ''}`}
+                    className={`aspect-square w-full rounded-[3px] lg:rounded-[5px] ${day > today ? 'bg-page' : LEVEL_CLASS[mapLevel(streak.days.get(day))]} ${day === picked ? 'outline-2 outline-offset-1 outline-ink lg:outline-offset-2' : ''}`}
                   />
                 )),
               ]
