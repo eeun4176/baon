@@ -29,7 +29,7 @@ function continueFlag(value?: string | null): string | null {
 }
 
 /** The signed-out screen for one account. `onContinue` opens its records. */
-export function SignedOut({ userId, name, onContinue, onSwitch }: { userId: string; name: string; onContinue: () => void; onSwitch: () => void }) {
+export function SignedOut({ userId, name, photo, onContinue, onSwitch }: { userId: string; name: string; photo?: string; onContinue: () => void; onSwitch: () => void }) {
   const [signingIn, setSigningIn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -97,9 +97,11 @@ export function SignedOut({ userId, name, onContinue, onSwitch }: { userId: stri
         <h1 className="text-[2rem] leading-tight font-black">{tr('You’re signed out')}</h1>
         <p className="mt-2 text-lg font-semibold text-muted">{tr('Your records are still here, encrypted on this device.')}</p>
         <div className="mt-6 flex items-center gap-3 rounded-[28px] bg-card p-4">
-          <span className="grid size-12 place-items-center rounded-full bg-blue-tint text-lg font-black text-blue" aria-hidden="true">
-            {firstName(name).charAt(0).toUpperCase()}
-          </span>
+          {photo
+            ? <img src={photo} alt="" className="size-12 shrink-0 rounded-full object-cover" />
+            : <span className="grid size-12 shrink-0 place-items-center rounded-full bg-blue-tint text-lg font-black text-blue" aria-hidden="true">
+                {firstName(name).charAt(0).toUpperCase()}
+              </span>}
           <span className="font-black">{name}</span>
         </div>
       </div>

@@ -43,7 +43,7 @@ async function loadRecords(vault: Vault): Promise<Records> {
 const byTime = (a: Transaction, b: Transaction) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt)
 
 /** Provides the unlocked session to everything inside it. */
-export function SessionProvider({ vault, name: initialName, onSignOut, children }: { vault: Vault; name: string; onSignOut: (name: string) => void; children: ReactNode }) {
+export function SessionProvider({ vault, name: initialName, onSignOut, children }: { vault: Vault; name: string; onSignOut: (name: string, photo?: string) => void; children: ReactNode }) {
   const [name, setName] = useState(initialName)
   const [records, setRecords] = useState<Records | null | undefined>(undefined)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -174,8 +174,8 @@ export function SessionProvider({ vault, name: initialName, onSignOut, children 
     // Shared phone mode only locks: the passphrase is the lock, and sync keeps its sign-in for next time.
     if (!vault.shared()) import('../auth/auth.ts').then((auth) => auth.signOut()).catch(() => {})
     vault.lock()
-    onSignOut(name)
-  }, [vault, onSignOut, name])
+    onSignOut(name, records?.profile.photo)
+  }, [vault, onSignOut, name, records])
 
   const session = useMemo<Session | null>(
     () => records ? { vault, name, ...records, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, updateAllowance, saveSnapshot, savePresets, saveLimits, saveOwnCategories, rename, saveProfile, saveWallet, toast, showToast: setToast, dismissToast, signOut, reload } : null,

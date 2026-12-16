@@ -18,6 +18,7 @@ import { Button, Card, Page, PageHeader, Screen } from './ui/kit.tsx'
 import { LockScreen } from './lock/LockScreen.tsx'
 import { SignedOut } from './lock/SignedOut.tsx'
 import { AccountPicker } from './lock/AccountPicker.tsx'
+import { loadProfile } from './me/profile.ts'
 import type { DeviceAccount } from './db/db.ts'
 import { listDeviceAccounts, openVault, PassphraseNeeded, type Vault } from './vault/vault.ts'
 import { tr } from './i18n/i18n.ts'
@@ -40,7 +41,7 @@ type State =
   | { kind: 'onboarding'; adding: boolean } // adding: another account on a phone that already has one
   | { kind: 'picker'; accounts: DeviceAccount[] }
   | { kind: 'app'; vault: Vault; name: string }
-  | { kind: 'signedOut'; userId: string; name: string }
+  | { kind: 'signedOut'; userId: string; name: string; photo?: string }
   | { kind: 'locked'; userId: string; name: string }
   | { kind: 'error' }
 
@@ -84,7 +85,20 @@ async function boot(): Promise<State> {
 /** One account: its app (My phone mode), its lock screen (Shared), or "signed out" if it was. */
 async function openAccount(account: DeviceAccount, picked = false): Promise<State> {
   if (picked) signedOutFlag(null)
-  else if (signedOutFlag() === account.userId && account.deviceMode !== 'shared') return { kind: 'signedOut', userId: account.userId, name: account.label }
+  else if (signedOutFlag() === account.userId && account.deviceMode !== 'shared') {
+    let photo: string | undefined
+    try {
+      const vault = await openVault(account.userId)
+      try {
+        photo = (await loadProfile(vault)).photo
+      } finally {
+        vault.lock()
+      }
+    } catch {
+      // Keep the signed-out screen available if the saved photo can't be read.
+    }
+    return { kind: 'signedOut', userId: account.userId, name: account.label, photo }
+  }
   try {
     return { kind: 'app', vault: await openVault(account.userId), name: account.label }
   } catch (e) {
@@ -126,7 +140,7 @@ function BackupPage() {
 }
 
 /** Signed-in routes. */
-function SignedInApp({ vault, name, onSignOut }: { vault: Vault; name: string; onSignOut: (name: string) => void }) {
+function SignedInApp({ vault, name, onSignOut }: { vault: Vault; name: string; onSignOut: (name: string, photo?: string) => void }) {
   return (
     <SessionProvider vault={vault} name={name} onSignOut={onSignOut}>
       <BrowserRouter>
@@ -225,11 +239,11 @@ export default function App() {
         <SignedInApp
           vault={vault}
           name={name}
-          onSignOut={(current) => {
+          onSignOut={(current, photo) => {
             window.history.replaceState(null, '', '/') // next sign-in starts on Home
             if (vault.shared()) return setState({ kind: 'locked', userId: vault.userId, name: current })
             signedOutFlag(vault.userId)
-            setState({ kind: 'signedOut', userId: vault.userId, name: current }) // the name may have changed on Me
+            setState({ kind: 'signedOut', userId: vault.userId, name: current, photo }) // the name may have changed on Me
           }}
         />
       )
@@ -240,6 +254,7 @@ export default function App() {
         <SignedOut
           userId={userId}
           name={name}
+          photo={state.photo}
           onContinue={() => {
             signedOutFlag(null)
             openVault(userId).then((vault) => setState({ kind: 'app', vault, name }), () => setState({ kind: 'error' }))
