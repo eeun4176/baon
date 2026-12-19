@@ -1,5 +1,5 @@
 /*
- * pageTitle.ts — Browser tab titles: "Baon | Student Budget Tracker" on Home (and before
+ * pageTitle.ts · Browser tab titles: "Baon | Student Budget Tracker" on Home (and before
  * sign-in), "<Page> | Baon Student Budget Tracker" everywhere else.
  */
 import { tr } from './i18n/i18n.ts'

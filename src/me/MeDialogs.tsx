@@ -1,5 +1,5 @@
 /*
- * MeDialogs.tsx — Pop-ups on the Me tab:
+ * MeDialogs.tsx · Pop-ups on the Me tab:
  *   AllowanceDialog  edit usual amount, how often and the next allowance date
  *                    (class days and breaks are edited on Plan)
  *   WalletDialog     add an e-wallet (with what's in it now), rename, remove an empty one

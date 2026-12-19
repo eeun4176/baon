@@ -1,5 +1,5 @@
 /*
- * OneTapAdd.tsx — Home's "One-tap add" card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
+ * OneTapAdd.tsx · Home's "One-tap add" card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
  * Load ₱50). One tap logs the expense right away (the button's wallet, else the
  * last-used one), then shows Undo for 5 seconds (plan criterion C1: ≤ 2 taps).
  * The edit icon opens the button editor; after the same expense is logged 3 times the card

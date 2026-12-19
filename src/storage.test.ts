@@ -1,5 +1,5 @@
 /*
- * storage.test.ts — Low-storage rule and size labels (storage.ts).
+ * storage.test.ts · Low-storage rule and size labels (storage.ts).
  * Run: npm test
  */
 import { describe, expect, it } from 'vitest'

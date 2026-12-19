@@ -1,5 +1,5 @@
 /*
- * useSync.ts — Runs sync while the production app is open and shares its status with the screens
+ * useSync.ts · Runs sync while the production app is open and shares its status with the screens
  * (Me → Backup shows it). Development builds stay local.
  * When: on open, when the internet comes back, when the app comes back to the front,
  * every 5 minutes while it's in front, and 2 seconds after any change made here.

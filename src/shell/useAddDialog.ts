@@ -1,5 +1,5 @@
 /*
- * useAddDialog.ts — Opens/closes the Add dialog through the URL ("?add=1", "&edit=<id>")
+ * useAddDialog.ts · Opens/closes the Add dialog through the URL ("?add=1", "&edit=<id>")
  * so it can be opened from any page and the phone's Back button closes it.
  */
 import { useLocation, useNavigate } from 'react-router'

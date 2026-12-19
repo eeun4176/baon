@@ -1,5 +1,5 @@
 /*
- * money.test.ts — Tests for peso parsing/formatting (all money is
+ * money.test.ts · Tests for peso parsing/formatting (all money is
  * integer centavos; no floating-point totals). Run: npm test
  */
 import { describe, expect, it } from 'vitest'

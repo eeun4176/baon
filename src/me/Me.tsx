@@ -1,5 +1,5 @@
 /*
- * Me.tsx — Your account, money settings and data (Me v2 design).
+ * Me.tsx · Your account, money settings and data (Me v2 design).
  *   Profile card: avatar (pen button: change / remove / Google photo), name, email, level · school,
  *     device mode. Sign out (Lock in Shared phone mode): a small pill by the title on phones, in this card wider.
  *   "Your baon" (dark): amount, how often, next allowance and class days, Edit.
@@ -194,7 +194,7 @@ function ProfileTab() {
   )
 }
 
-/** "Kept on this device" — whether the browser may clear baon when space runs low, with a button to ask it not to. */
+/** "Kept on this device" · whether the browser may clear baon when space runs low, with a button to ask it not to. */
 function StorageItem() {
   const { showToast } = useSession()
   const [storage, refresh] = useStorage()
@@ -204,7 +204,7 @@ function StorageItem() {
   async function keep() {
     const kept = await keepStorage()
     refresh()
-    showToast({ message: kept ? tr('Your records will be kept on this device') : tr('Browser said no — keep a backup') })
+    showToast({ message: kept ? tr('Your records will be kept on this device') : tr('Browser said no · keep a backup') })
   }
 
   const used = storage.usage ? tr(' Using {0}.', formatBytes(storage.usage)) : ''

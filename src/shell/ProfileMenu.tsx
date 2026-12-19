@@ -1,5 +1,5 @@
 /*
- * ProfileMenu.tsx — The profile button at the bottom of the sidebar. Clicking it opens
+ * ProfileMenu.tsx · The profile button at the bottom of the sidebar. Clicking it opens
  * a small menu above it: Light / Dark / Device theme, Install baon (when the browser
  * allows it) and Sign out. Closes on outside click or Esc.
  */
@@ -60,7 +60,7 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
         aria-expanded={open}
         aria-controls="profile-menu"
         aria-haspopup="true"
-        title={collapsed ? tr('{0} — theme & sign out', name) : undefined}
+        title={collapsed ? tr('{0} · theme & sign out', name) : undefined}
         className={`flex w-full items-center gap-3 overflow-hidden rounded-2xl p-1 text-left hover:bg-page ${open ? 'bg-page' : ''}`}
       >
         <Avatar className="size-10" />

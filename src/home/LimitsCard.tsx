@@ -1,8 +1,8 @@
 /*
- * LimitsCard.tsx — Category limits on Home (Home v2 design), and the one-limit row Plan uses too.
+ * LimitsCard.tsx · Category limits on Home (Home v2 design), and the one-limit row Plan uses too.
  * Each row: category icon + name, a heads-up chip ("Almost there", "Limit reached", "Over limit"),
  * a bar (ink once the limit is reached) and "₱100 of ₱100 this cycle · ₱0 left".
- * Kind wording: a limit is a gentle reminder, never a block — the daily budget already accounts for it.
+ * Kind wording: a limit is a gentle reminder, never a block · the daily budget already accounts for it.
  */
 import { Link } from 'react-router'
 import { categoryIcon, categoryLabel } from '../add/categories.ts'

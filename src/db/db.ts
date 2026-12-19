@@ -1,5 +1,5 @@
 /*
- * db.ts — IndexedDB layout via Dexie.
+ * db.ts · IndexedDB layout via Dexie.
  *
  * Two kinds of databases on each phone:
  * - `sbt_device`: the list of accounts enrolled on this device (for the lock screen).

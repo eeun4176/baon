@@ -1,5 +1,5 @@
 /*
- * Modal.tsx — Shared pop-up shell (native <dialog>: focus trap, Esc, dimmed backdrop).
+ * Modal.tsx · Shared pop-up shell (native <dialog>: focus trap, Esc, dimmed backdrop).
  * Phones: sheet that slides up from the bottom. Desktop: centered card.
  * Used by Plan (school expenses, class days) and the one-tap button editor.
  */

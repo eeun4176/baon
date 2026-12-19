@@ -1,5 +1,5 @@
 /*
- * summary.ts — The daily summary line on Home's "Today's entries" card: how money moved today in
+ * summary.ts · The daily summary line on Home's "Today's entries" card: how money moved today in
  * one short read ("₱135 spent · ₱15 under budget · ₱500 came in"). Pure, so it can be tested.
  */
 import { formatPeso } from '../ledger/money.ts'

@@ -1,5 +1,5 @@
 /*
- * streak.ts — Day snapshots and the logging streak. Logging honestly is what
+ * streak.ts · Day snapshots and the logging streak. Logging honestly is what
  * counts, even over budget:
  *
  *   on      class day, something logged (or "No spending today"), spent ≤ that day's budget → +1

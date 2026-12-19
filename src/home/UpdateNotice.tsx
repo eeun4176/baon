@@ -1,5 +1,5 @@
 /*
- * UpdateNotice.tsx — The dark notice at the bottom of Home (Home v2 design). Two cases:
+ * UpdateNotice.tsx · The dark notice at the bottom of Home (Home v2 design). Two cases:
  *   1. A new version took over while Baon was open (the service worker changed): "New version ready"
  *      with Refresh. Closing it hides it until the next visit, which opens the new version anyway.
  *   2. What's new, once per release: shown to students who already had entries before RELEASE.

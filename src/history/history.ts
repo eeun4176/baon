@@ -1,5 +1,5 @@
 /*
- * history.ts — The numbers behind History and Home's charts:
+ * history.ts · The numbers behind History and Home's charts:
  * entries grouped by day, search/category filter, spent per day, spent by
  * category, and "spent since Sunday". Pure functions so they can be tested.
  * Days are Manila days; "spending" = expenses minus refunds (moves, saves and utang aren't spending).
@@ -71,7 +71,7 @@ export function filterEntries(txs: Transaction[], wallets: Wallet[], query: stri
   })
 }
 
-/** Spending for each of the last `n` days ending today (oldest first) — the "Spent per day" bars. */
+/** Spending for each of the last `n` days ending today (oldest first) · the "Spent per day" bars. */
 export function spentPerDay(txs: Transaction[], today: string, n = 7): { day: string; spent: number }[] {
   const totals = new Map<string, number>()
   for (const tx of txs) {

@@ -1,5 +1,5 @@
 /*
- * setupAccount.ts — What happens when the student taps "See my budget" (last
+ * setupAccount.ts · What happens when the student taps "See my budget" (last
  * onboarding screen): create the encrypted vault, then save their wallets and
  * allowance setup into it. Kept apart from the screens so it can be tested.
  */

@@ -1,6 +1,6 @@
 // @ts-check
 /*
- * fake-neon.js — A pretend Neon for Playwright: a signed-in test student (no real account) and an
+ * fake-neon.js · A pretend Neon for Playwright: a signed-in test student (no real account) and an
  * in-memory copy of the two sync tables. Every request that leaves localhost lands here; anything
  * this fake doesn't know is blocked and listed in `blocked`, so a test can never reach real Neon.
  */

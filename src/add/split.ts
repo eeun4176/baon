@@ -1,5 +1,5 @@
 /*
- * split.ts — "Split the bill" in Add → Expense: the student paid the whole bill for themselves and
+ * split.ts · "Split the bill" in Add → Expense: the student paid the whole bill for themselves and
  * friends. Their share is the expense; each friend's share is a "Lent" utang, so it shows on Plan
  * until they pay back. Shares are equal; leftover centavos go to the student's own share.
  */

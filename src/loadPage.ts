@@ -1,5 +1,5 @@
 /*
- * loadPage.ts — Loads a page's file (pages other than Home download when first opened).
+ * loadPage.ts · Loads a page's file (pages other than Home download when first opened).
  * After a new version is deployed, an open Baon still asks for the old file names, which are
  * gone, so the page would go blank. Then it reloads once to get the new version. The mark in
  * sessionStorage stops a reload loop (e.g. offline); a page that loads clears it for the next deploy.

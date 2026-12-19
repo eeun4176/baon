@@ -1,5 +1,5 @@
 /*
- * savings.test.ts — Ipon outlook (from logged class days) and tipid tip picking. Run: npm test
+ * savings.test.ts · Ipon outlook (from logged class days) and tipid tip picking. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Allowance } from '../budget/allowance.ts'

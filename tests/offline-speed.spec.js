@@ -1,6 +1,6 @@
 // @ts-check
 /*
- * offline-speed.spec.js — Reopening with no internet (the offline service worker) and loading
+ * offline-speed.spec.js · Reopening with no internet (the offline service worker) and loading
  * speed, on the production build that playwright.config.js starts. Uses the fake Neon.
  */
 import { test, expect } from '@playwright/test';

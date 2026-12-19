@@ -1,5 +1,5 @@
 /*
- * savings.ts — Home's "Ipon outlook" and tipid tips. Pure functions, so they can be tested.
+ * savings.ts · Home's "Ipon outlook" and tipid tips. Pure functions, so they can be tested.
  *
  * Outlook: on each logged class day of the last 4 weeks, what was left of that day's budget
  * (budget − spent; negative when over). Its average, times the budget days in the next 30 days,

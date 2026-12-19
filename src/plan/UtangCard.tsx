@@ -1,5 +1,5 @@
 /*
- * UtangCard.tsx — Plan → Utang: money borrowed from or lent to someone.
+ * UtangCard.tsx · Plan → Utang: money borrowed from or lent to someone.
  *   You owe      held back from the daily budget until it's paid back ("Pay back")
  *   Owed to you  not counted as the student's money until it comes back ("Got paid")
  * Partial payments are fine (a small progress bar shows them). Fully paid utang leaves the list

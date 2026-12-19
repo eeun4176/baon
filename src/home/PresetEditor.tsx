@@ -1,5 +1,5 @@
 /*
- * PresetEditor.tsx — "Edit one-tap buttons" pop-up (opened from Home's One-tap add card).
+ * PresetEditor.tsx · "Edit one-tap buttons" pop-up (opened from Home's One-tap add card).
  * List view: reorder (↑ ↓), edit, delete, add (up to 8). Form view: name, amount,
  * category, wallet ("Last used" or a fixed wallet).
  * Changes stay in a draft until Save, so Cancel / Esc throws them away; Save shows Undo.

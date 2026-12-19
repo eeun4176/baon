@@ -1,5 +1,5 @@
 /*
- * school.test.ts — School-expense rules: only unpaid "Set aside" items are reserved,
+ * school.test.ts · School-expense rules: only unpaid "Set aside" items are reserved,
  * paying releases the reservation exactly once, and the design's ₱330 example holds.
  * Run: npm test
  */

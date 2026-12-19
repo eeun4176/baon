@@ -1,5 +1,5 @@
 /*
- * JoinSync.tsx — Onboarding screen when the signed-in account already has records online
+ * JoinSync.tsx · Onboarding screen when the signed-in account already has records online
  * (from another device): "Welcome back" → records download → Home. No questions, no code.
  * If the download fails, the student can try again or set this device up as new
  * (its records then merge into the account on the first sync).

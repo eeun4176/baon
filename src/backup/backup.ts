@@ -1,5 +1,5 @@
 /*
- * backup.ts — Encrypted export and import: exporting, clearing the site data and
+ * backup.ts · Encrypted export and import: exporting, clearing the site data and
  * importing again restores every record exactly.
  *
  * The file holds the account's records exactly as stored on the phone (already AES-GCM

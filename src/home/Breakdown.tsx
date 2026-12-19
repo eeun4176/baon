@@ -1,6 +1,6 @@
 /*
- * Breakdown.tsx — "How it's counted": shows how today's number
- * is made — money in wallets, minus what's held back (school, utang, money for later),
+ * Breakdown.tsx · "How it's counted": shows how today's number
+ * is made · money in wallets, minus what's held back (school, utang, money for later),
  * divided by the days left.
  * Phone: its own screen (from the hero's "How it's counted" button).
  * Desktop: the same pieces sit beside the hero card on Home.

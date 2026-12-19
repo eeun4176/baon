@@ -1,9 +1,9 @@
 /*
- * photo.ts — Profile photo helpers.
+ * photo.ts · Profile photo helpers.
  *   imageToDataUrl()       shrinks any picture to a 256×256 JPEG (center crop) so it's small
  *                          enough to keep encrypted in the vault and shows offline
  *   useGooglePhotoSync()   when online and signed in, copies the sign-in email (shown on
- *                          Me → Profile) and the Google photo (again if it changed) — unless
+ *                          Me → Profile) and the Google photo (again if it changed) · unless
  *                          the student picked or removed a photo
  * Only the photo is downloaded from Google; nothing is ever uploaded.
  */

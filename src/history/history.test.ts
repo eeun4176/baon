@@ -1,5 +1,5 @@
 /*
- * history.test.ts — Tests for History grouping, search and chart numbers, using the
+ * history.test.ts · Tests for History grouping, search and chart numbers, using the
  * design's sample week (page 9/19). Run: npm test
  */
 import { describe as group, expect, it } from 'vitest'

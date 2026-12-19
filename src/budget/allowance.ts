@@ -1,5 +1,5 @@
 /*
- * allowance.ts — The student's allowance ("baon") setup from onboarding screen 4:
+ * allowance.ts · The student's allowance ("baon") setup from onboarding screen 4:
  * how much, how often, when the next one comes, and which days are class days.
  * Stored encrypted in the vault as a single record.
  */
@@ -42,7 +42,7 @@ export const FREQUENCY_TEXT: Record<Allowance['frequency'], string> = {
 
 /**
  * The allowance date after `current`, for when the student taps "Yes, it arrived".
- * Returns null for irregular allowances — the student picks the next date themselves.
+ * Returns null for irregular allowances · the student picks the next date themselves.
  */
 export function nextAllowanceDate(current: string, frequency: Allowance['frequency']): string | null {
   switch (frequency) {
@@ -57,7 +57,7 @@ export function nextAllowanceDate(current: string, frequency: Allowance['frequen
 /**
  * After "Yes, it arrived": the next expected date after today. Skips whole cycles if the
  * student answers late (e.g. a weekly baon confirmed 9 days after it was due).
- * Null for irregular allowances — the student picks the "Make it last until" date.
+ * Null for irregular allowances · the student picks the "Make it last until" date.
  */
 export function advanceNextDate(allowance: Allowance, today: string): string | null {
   let next = nextAllowanceDate(allowance.lateFrom ?? allowance.nextDate, allowance.frequency)
@@ -67,7 +67,7 @@ export function advanceNextDate(allowance: Allowance, today: string): string | n
 
 /**
  * An allowance logged from Add on `today`: if Baon is asking "Did your baon arrive?" (date reached)
- * or waiting after "Not yet", it's the answer — returns the allowance with the next date moved.
+ * or waiting after "Not yet", it's the answer · returns the allowance with the next date moved.
  * Null when it's extra money mid-cycle, or the schedule is irregular (Home asks for the date).
  */
 export function afterAllowanceLogged(allowance: Allowance, today: string): Allowance | null {

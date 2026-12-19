@@ -1,10 +1,10 @@
 /*
- * money.ts — Converting between what students type/see (₱15.50) and what Baon
+ * money.ts · Converting between what students type/see (₱15.50) and what Baon
  * stores (integer centavos, 1550). Money is never a floating-point number,
  * so 0.1 + 0.2 rounding bugs can't creep into balances.
  */
 
-/** Largest amount accepted from input: ₱9,999,999.99 — far above any student balance. */
+/** Largest amount accepted from input: ₱9,999,999.99 · far above any student balance. */
 export const MAX_CENTAVOS = 999_999_999
 
 /**

@@ -1,5 +1,5 @@
 /*
- * Charts.tsx — Lightweight CSS charts (no chart library, keeps the app small).
+ * Charts.tsx · Lightweight CSS charts (no chart library, keeps the app small).
  *   SpentPerDay: 7 rounded bars, today in blue, dashed line at today's budget.
  *   CategoryBars: horizontal blue bars per category, biggest first.
  * Bars grow in when shown. Each chart has a text summary for screen readers.

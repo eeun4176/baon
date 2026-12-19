@@ -1,5 +1,5 @@
 /*
- * auth.test.ts — Checks the Response.json() stand-in from auth.ts, which older Safari (iPadOS 16)
+ * auth.test.ts · Checks the Response.json() stand-in from auth.ts, which older Safari (iPadOS 16)
  * needs for the Neon sign-in SDK. The SDK itself is replaced by a fake: only the stand-in is tested.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'

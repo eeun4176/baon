@@ -1,5 +1,5 @@
 /*
- * AccountPicker.tsx — "Who's using Baon?" when a phone has more than one account (or someone tapped
+ * AccountPicker.tsx · "Who's using Baon?" when a phone has more than one account (or someone tapped
  * "Use another account"). Each account keeps its own records and key (vault.ts); picking one opens it
  * (My phone mode) or its lock screen (Shared phone mode). "Add another account" starts onboarding.
  * ✕ removes an account from this phone (RemoveAccountDialog: passphrase first, only once it's all saved online).

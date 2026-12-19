@@ -1,5 +1,5 @@
 /*
- * goals.test.ts — Savings goal progress and the weekly pace. Run: npm test
+ * goals.test.ts · Savings goal progress and the weekly pace. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import { goalProgress } from './goals.ts'

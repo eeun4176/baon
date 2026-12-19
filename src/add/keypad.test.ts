@@ -1,5 +1,5 @@
 /*
- * keypad.test.ts — Tests for the Quick Add keypad and category helpers. Run: npm test
+ * keypad.test.ts · Tests for the Quick Add keypad and category helpers. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../ledger/ledger.ts'

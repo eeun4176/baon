@@ -1,5 +1,5 @@
 /*
- * RemoveAccountDialog.tsx — "Who's using Baon?" → ✕ on an account: removes that account from this phone.
+ * RemoveAccountDialog.tsx · "Who's using Baon?" → ✕ on an account: removes that account from this phone.
  * A passphrase account asks for its passphrase first, so one student can't remove another's Baon.
  * Like Me → Remove from this phone (sync.ts removeFromDevice): only once everything is saved to the
  * account online; otherwise it explains and removes nothing.

@@ -1,5 +1,5 @@
 /*
- * shareSpending.ts — History → Share: a story-size "receipt" of what the student spent today, this
+ * shareSpending.ts · History → Share: a story-size "receipt" of what the student spent today, this
  * week (since Sunday) or this month: the total, then what they bought (note, or category if no
  * note), the same thing added up ("Jeep ×5"), biggest first. It shows notes and amounts, so the
  * pop-up says so before sharing. Drawn with the streak picture's frame (streak/share.ts).

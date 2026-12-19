@@ -1,5 +1,5 @@
 /*
- * SyncSection.tsx — "Sync across devices" on Me → Backup and the Backup page.
+ * SyncSection.tsx · "Sync across devices" on Me → Backup and the Backup page.
  * Production sync is always on; this shows when it last worked, what's wrong if it can't run
  * (no internet, signed out) and a Sync now / Sign in again button. Development stays local.
  */

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /*
- * auth.test.ts — The sign-in forwarder: right Neon address, safe paths only, cookies made baon's own.
+ * auth.test.ts · The sign-in forwarder: right Neon address, safe paths only, cookies made baon's own.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { forward } from '../api/auth.ts'

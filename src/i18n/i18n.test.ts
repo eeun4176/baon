@@ -1,7 +1,7 @@
 // @vitest-environment node
 /// <reference types="node" />
 /*
- * i18n.test.ts — Every tr('…') text in the app has a Filipino translation with the same {0}, {1}…
+ * i18n.test.ts · Every tr('…') text in the app has a Filipino translation with the same {0}, {1}…
  * slots, every tr() call uses a plain text (so it can be checked here), and the dictionary
  * has no leftovers. Run: npm test
  */

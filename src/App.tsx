@@ -1,5 +1,5 @@
 /*
- * App.tsx — Root component. Decides what to show when baon opens:
+ * App.tsx · Root component. Decides what to show when baon opens:
  * - no account on this phone yet → Onboarding (needs internet once)
  * - account exists → open its encrypted vault and show the app (works offline)
  * - Shared phone mode → the lock screen (passphrase) every time, and again after a minute away

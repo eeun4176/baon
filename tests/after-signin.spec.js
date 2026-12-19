@@ -1,6 +1,6 @@
 // @ts-check
 /*
- * after-signin.spec.js — The app after sign-in, with a fake Neon (tests/fake-neon.js): no real
+ * after-signin.spec.js · The app after sign-in, with a fake Neon (tests/fake-neon.js): no real
  * account, and nothing reaches the real database.
  * Functional: setup → Home, add an expense, it shows in History, it stays after reopening, every tab opens.
  * Non-functional: records sync scrambled (no amounts or notes readable on the server), no requests

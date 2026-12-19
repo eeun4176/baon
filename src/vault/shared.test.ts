@@ -1,5 +1,5 @@
 /*
- * shared.test.ts — Shared phone mode (vault.ts): the passphrase is the only way in, nothing that
+ * shared.test.ts · Shared phone mode (vault.ts): the passphrase is the only way in, nothing that
  * opens the records is left on the phone, changing/turning it off works, "Forgot?" with the
  * Recovery Kit (or the account key) keeps every record, and an in-app restore stays locked.
  * Run: npm test

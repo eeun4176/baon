@@ -1,5 +1,5 @@
 /*
- * Onboarding.tsx — Runs the first-time screens in order:
+ * Onboarding.tsx · Runs the first-time screens in order:
  *   Welcome (phones only) → Sign in → Whose phone? → Your baon → Your money now → Home
  * or, from "Whose phone?", Restore a backup → Home (records come from the file),
  * or, if the account already has records online (another device), Welcome back → records download → Home.

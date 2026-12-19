@@ -1,12 +1,12 @@
 /*
- * AllowanceCheckIn.tsx — "Did your baon arrive?" Shown on Home
+ * AllowanceCheckIn.tsx · "Did your baon arrive?" Shown on Home
  * instead of the safe-to-spend hero once the next allowance date is reached:
  *   Yes, ₱1,500   logs the allowance as income and moves the next date one cycle ahead
  *   Not yet       "When do you think it'll come?" Tomorrow / In 3 days / In a week: what's left is
  *                 split over those days and Baon asks again then (Home has "My baon came" meanwhile).
  *                 The usual day is kept (lateFrom), so a late baon doesn't shift the schedule.
  *   It was a different amount → pick amount, wallet and the next date
- * Plus "Left from last week ₱95" — the new daily budget starts once the baon is in.
+ * Plus "Left from last week ₱95" · the new daily budget starts once the baon is in.
  * Every answer can be undone.
  */
 import { useState, type FormEvent } from 'react'
@@ -37,7 +37,7 @@ function dayText(day: string): string {
 
 /**
  * "Did your baon arrive?" card + "Left from last week". `onCancel`: opened early from Home
- * ("My baon came") — then "Not yet" just goes back.
+ * ("My baon came") · then "Not yet" just goes back.
  */
 export function AllowanceCheckIn({ t, onCancel }: { t: Today; onCancel?: () => void }) {
   const { allowance, wallets, transactions, addTransaction, removeTransaction, updateAllowance, showToast } = useSession()
@@ -73,7 +73,7 @@ export function AllowanceCheckIn({ t, onCancel }: { t: Today; onCancel?: () => v
     })
   }
 
-  /** "Yes, ₱1,500" — one tap when the amount and next date are known, else ask. */
+  /** "Yes, ₱1,500" · one tap when the amount and next date are known, else ask. */
   async function yes() {
     if (!usual || !next) return setAsking(true)
     setBusy(true)

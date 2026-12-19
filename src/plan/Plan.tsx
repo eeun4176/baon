@@ -1,5 +1,5 @@
 /*
- * Plan.tsx — Plan ahead (Plan v2 design).
+ * Plan.tsx · Plan ahead (Plan v2 design).
  *   Dark hero "Kept out of your daily budget": school set-asides + utang owed, a split bar of the two
  *     (drawn like Home's), a tile for each, plus "Owed to you" (dashed: not counted until it's back).
  *     Money made to "last until" a date isn't here: it's set up in Add → Money in and shows on
@@ -33,6 +33,7 @@ import { LOCALE, tr } from '../i18n/i18n.ts'
 const DAYS = [tr('Su'), tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa')]
 const DAY_NAMES = [tr('Sunday'), tr('Monday'), tr('Tuesday'), tr('Wednesday'), tr('Thursday'), tr('Friday'), tr('Saturday')]
 const dueDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
+const breakDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 const paidDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
 
 // Quick-add chips under the school expenses list.
@@ -197,11 +198,11 @@ function BreakControl() {
     }
   }
 
-  /** "No classes today" or "No classes until Mon, Dec 1". */
-  const untilText = (to: string) => (to === today ? tr('No classes today') : tr('No classes until {0}', dueDay.format(new Date(`${to}T00:00:00Z`))))
+  /** "No classes · Back today" or "No classes · Back Jan 3". */
+  const breakUntilText = (to: string) => (to === today ? tr('No classes · Back today') : tr('No classes · Back {0}', breakDay.format(new Date(`${to}T00:00:00Z`))))
 
   /** Starts a break today, ending on `to` (inclusive). */
-  const start = (to: string) => saveBreaks([...(allowance.breaks ?? []), { from: today, to }], tr('{0} · Streak paused', untilText(to)))
+  const start = (to: string) => saveBreaks([...(allowance.breaks ?? []), { from: today, to }], breakUntilText(to))
 
   /** Ends the current break: it stops yesterday (or disappears if it started today). */
   const end = () =>
@@ -214,8 +215,8 @@ function BreakControl() {
   if (current) {
     return (
       <div className="mt-auto flex items-center justify-between gap-3 rounded-2xl bg-blue-tint py-2 pr-2 pl-4">
-        <p className="min-w-0 text-sm font-semibold text-blue">{tr('{0} · Streak paused', untilText(current.to))}</p>
-        <button type="button" onClick={end} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-extrabold">{tr('Classes are back')}</button>
+        <p className="min-w-0 whitespace-nowrap text-sm font-semibold text-blue">{breakUntilText(current.to)}</p>
+        <button type="button" onClick={end} className="min-h-11 shrink-0 rounded-full bg-card px-4 text-sm font-extrabold">{tr('Resume')}</button>
       </div>
     )
   }

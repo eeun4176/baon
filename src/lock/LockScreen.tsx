@@ -1,5 +1,5 @@
 /*
- * LockScreen.tsx — Shared phone mode: what Baon shows every time it opens (and after a minute away).
+ * LockScreen.tsx · Shared phone mode: what Baon shows every time it opens (and after a minute away).
  *   Locked   → type the passphrase → the app opens
  *   Forgot?  → prove it's you with the Recovery Kit code, or by signing in again (Google or email
  *              code), then make a new passphrase. Nothing is lost: the records stay on the phone.

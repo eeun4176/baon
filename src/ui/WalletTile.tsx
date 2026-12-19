@@ -1,5 +1,5 @@
 /*
- * WalletTile.tsx — One wallet as Home and Me show it (Home v2 / Me v2 designs):
+ * WalletTile.tsx · One wallet as Home and Me show it (Home v2 / Me v2 designs):
  *   WalletChip  phones: small tile for a sideways-scrolling row (icon + name, amount)
  *   WalletTile  desktop: icon box, name, amount (Me adds "Spendable" / "Not spendable")
  * Savings gets a dashed border: it's kept apart from spendable money. A wallet with an interest rate

@@ -1,5 +1,5 @@
 /*
- * MoneyCards.tsx — Home's money cards (Home v2 design): wallets near the top, the rest under "Activity & plans":
+ * MoneyCards.tsx · Home's money cards (Home v2 design): wallets near the top, the rest under "Activity & plans":
  *   EntriesCard     today's entries, newest first, under a daily summary line (phone: "See all N" link)
  *   SpentPerDayCard the last 7 days as bars (now on phones too)
  *   WalletsCard     total + each wallet (phone: sideways row; desktop: header row + top 4 tiles)

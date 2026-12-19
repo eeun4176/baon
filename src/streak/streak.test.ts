@@ -1,5 +1,5 @@
 /*
- * streak.test.ts — Streak rules: on +1, over +1 too, a missed day breaks unless the
+ * streak.test.ts · Streak rules: on +1, over +1 too, a missed day breaks unless the
  * saved free pass covers it (+1 every Monday), no-class days and breaks freeze it, today is never final.
  * Week of Sun Nov 1 – Sat Nov 7 and Sun Nov 8 – Sat Nov 14, 2026; classes Mon–Fri.
  * Run: npm test
@@ -107,7 +107,7 @@ describe('streak', () => {
 describe('share caption', () => {
   it('names the streak, never an amount', async () => {
     const { shareCaption } = await import('./share.ts')
-    expect(shareCaption(12)).toBe('12-day streak on Baon — logging my baon every class day.')
+    expect(shareCaption(12)).toBe('12-day streak on Baon · logging my baon every class day.')
     expect(shareCaption(0)).toContain('Starting my Baon streak')
     expect(shareCaption(5)).not.toMatch(/₱|\d+\.\d\d/)
   })

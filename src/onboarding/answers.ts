@@ -1,5 +1,5 @@
 /*
- * answers.ts — The rules behind onboarding screens 4–5, kept out of the UI so they
+ * answers.ts · The rules behind onboarding screens 4–5, kept out of the UI so they
  * can be tested: default dates, input checks, and turning what the student typed
  * into an Allowance + starting balances.
  */

@@ -1,5 +1,5 @@
 /*
- * answers.test.ts — Tests for onboarding input rules (screens 4–5). Run: npm test
+ * answers.test.ts · Tests for onboarding input rules (screens 4–5). Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import { defaultNextDate, initialBaon, initialMoney, moneyTotal, toAllowance, toBalances } from './answers.ts'

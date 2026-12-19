@@ -1,5 +1,5 @@
 /*
- * pageTitle.test.ts — Tab titles per page, and which typed addresses are real pages.
+ * pageTitle.test.ts · Tab titles per page, and which typed addresses are real pages.
  * Run: npm test
  */
 import { describe, expect, it } from 'vitest'

@@ -1,5 +1,5 @@
 /*
- * Snackbar.tsx — The message after saving, deleting or undoing ("Saved ₱15 · Jeep  Undo").
+ * Snackbar.tsx · The message after saving, deleting or undoing ("Saved ₱15 · Jeep  Undo").
  * Always at the bottom center: above the floating nav on phones, at the bottom of the
  * screen on desktop. Design system: Ink pill (like the hero cards), a blue check badge,
  * white bold text and a blue primary "Undo" pill. Slides up in, slides down out.

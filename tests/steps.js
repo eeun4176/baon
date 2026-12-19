@@ -1,6 +1,6 @@
 // @ts-check
 /*
- * steps.js — Shared student actions for the Playwright tests: set up a new account with the fake
+ * steps.js · Shared student actions for the Playwright tests: set up a new account with the fake
  * Neon sign-in, and add an expense with the phone keypad.
  */
 import { expect } from '@playwright/test';

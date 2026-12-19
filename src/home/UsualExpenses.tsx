@@ -1,5 +1,5 @@
 /*
- * UsualExpenses.tsx — Home's "Usual expenses" card (Home v2 design): where the last 7 days' spending
+ * UsualExpenses.tsx · Home's "Usual expenses" card (Home v2 design): where the last 7 days' spending
  * went, as a donut (top 4 categories + Others) with a tappable legend, the top category in words
  * ("Food took ₱820 of your ₱1,200…", opens History → Charts), and the tipid tip picked from it.
  * Tapping a legend row shows that category in the donut's center; tapping it again shows the total.

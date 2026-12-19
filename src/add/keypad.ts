@@ -1,5 +1,5 @@
 /*
- * keypad.ts — What each key on the Quick Add keypad does to the amount being typed.
+ * keypad.ts · What each key on the Quick Add keypad does to the amount being typed.
  * The amount stays a string ("15.5") while typing and becomes centavos only on save
  * (parsePeso), so there is never float math. Also used for physical keyboards on desktop.
  */

@@ -1,5 +1,5 @@
 /*
- * utang.ts — Money borrowed from or lent to someone, worked out from entries only:
+ * utang.ts · Money borrowed from or lent to someone, worked out from entries only:
  *   borrow  "I owe Mia ₱200"      money came in, but it isn't the student's to spend
  *   lend    "Carlo owes me ₱100"  money went out, but it isn't spending
  *   repay / collect point to their borrow / lend (linkedId); partial payments add up.

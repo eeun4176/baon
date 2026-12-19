@@ -1,5 +1,5 @@
 /*
- * theme.ts — Light / Dark / Device theme (plan C11: supports dark mode).
+ * theme.ts · Light / Dark / Device theme (plan C11: supports dark mode).
  * The choice is a per-device convenience, so it lives in localStorage (wrapped in
  * try/catch for private mode). "Device" removes the attribute and the CSS follows
  * the phone/computer setting (see index.css).
@@ -35,7 +35,7 @@ export function setTheme(choice: ThemeChoice): void {
     if (choice === 'device') localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, choice)
   } catch {
-    // not remembered — still applied for this visit
+    // not remembered · still applied for this visit
   }
   applyTheme(choice)
 }

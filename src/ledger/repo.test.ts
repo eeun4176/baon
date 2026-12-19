@@ -1,5 +1,5 @@
 /*
- * repo.test.ts — Tests saving/loading the ledger through the real encrypted vault
+ * repo.test.ts · Tests saving/loading the ledger through the real encrypted vault
  * (fake IndexedDB). Run: npm test
  */
 import 'fake-indexeddb/auto'

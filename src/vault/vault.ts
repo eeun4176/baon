@@ -1,5 +1,5 @@
 /*
- * vault.ts — The encrypted record store the rest of the app uses.
+ * vault.ts · The encrypted record store the rest of the app uses.
  * Combines crypto.ts (encryption) and db.ts (IndexedDB) so screens never touch
  * keys or ciphertext directly:
  *

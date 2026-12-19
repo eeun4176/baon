@@ -1,5 +1,5 @@
 /*
- * AdjustmentDialog.tsx — What opens when a "Balance adjusted" entry is tapped (History, Home).
+ * AdjustmentDialog.tsx · What opens when a "Balance adjusted" entry is tapped (History, Home).
  * Adjustments come from Me → wallet → Match my balance, so there's nothing to edit here:
  * it explains the entry and lets the student delete it (with Undo). To change it, match again.
  */

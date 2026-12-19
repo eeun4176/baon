@@ -1,5 +1,5 @@
 /*
- * BackupReminder.tsx — Home card that nudges for a backup ("Not backed up yet").
+ * BackupReminder.tsx · Home card that nudges for a backup ("Not backed up yet").
  * Shows only when backupDue() says so; "Later" hides it
  * for 3 days on this browser.
  */

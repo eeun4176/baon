@@ -1,5 +1,5 @@
 /*
- * GoalsCard.tsx — Plan's "Savings goals": each Savings wallet with its goal (what for, how much, by when).
+ * GoalsCard.tsx · Plan's "Savings goals": each Savings wallet with its goal (what for, how much, by when).
  *   With a goal: a bar of the wallet's balance toward it, and "₱450 a week to reach it by Mar 1".
  *   Without: "Set a goal". GoalDialog sets, changes or removes it (stored on the wallet, so it syncs).
  * Saving money in is still Add → Save; the goal only reads the balance.

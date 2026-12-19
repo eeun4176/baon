@@ -1,5 +1,5 @@
 /*
- * ledger.test.ts — Tests for balances and wallet rules (no double-counting,
+ * ledger.test.ts · Tests for balances and wallet rules (no double-counting,
  * correct totals). Uses the design's
  * sample student: Cash ₱650 + GCash ₱400 = ₱1,050, Savings ₱0. Run: npm test
  */

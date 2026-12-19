@@ -1,6 +1,6 @@
 // @ts-check
 /*
- * onboarding.spec.js — Smoke test of a brand-new visitor's first screens (no sign-in needed):
+ * onboarding.spec.js · Smoke test of a brand-new visitor's first screens (no sign-in needed):
  * Welcome loads with the right title, "Get started" opens Sign in, and email sign-in only
  * enables "Send code" once the email looks real. Stops before anything that calls Neon.
  */

@@ -1,5 +1,5 @@
 /*
- * backup-db.js — Saves a full copy of the Neon database to this laptop: npm run backup:db
+ * backup-db.js · Saves a full copy of the Neon database to this laptop: npm run backup:db
  * Reads DATABASE_URL (Neon → Connect, pooling OFF) from .env.local. To copy a point-in-time
  * branch instead, use that branch's connection string. Then checks the file opens with pg_restore.
  * The file holds every account's email and the keys that open their records: keep it private.

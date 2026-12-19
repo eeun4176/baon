@@ -1,5 +1,5 @@
 /*
- * limits.test.ts — Category limits count one allowance cycle (from the latest allowance entry). Run: npm test
+ * limits.test.ts · Category limits count one allowance cycle (from the latest allowance entry). Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../ledger/ledger.ts'
@@ -43,7 +43,7 @@ describe('category limits', () => {
     expect(spentThisCycle([tx('expense', 30, '2026-11-01', 'food')]).get('food')).toBe(3000)
   })
 
-  it('ok under 80%, close from 80%, over above the limit — most urgent first', () => {
+  it('ok under 80%, close from 80%, over above the limit · most urgent first', () => {
     const s = limitStatuses({ fare: 20000, snacks: 18000, food: 10000 }, [...history, tx('expense', 120, '2026-11-11', 'food')])
     expect(s.map((x) => [x.categoryId, x.level, x.left])).toEqual([
       ['food', 'over', -2000],
