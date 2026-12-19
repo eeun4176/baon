@@ -1,5 +1,5 @@
 /*
- * SavingsCard.tsx — Home's "Ipon outlook" (Home v2 design): about how much the student could save in
+ * SavingsCard.tsx · Home's "Ipon outlook" (Home v2 design): about how much the student could save in
  * a month (and 6 months) if they keep spending like the last 4 weeks, and what's in Savings now.
  * Phone: a compact card beside the streak card. Desktop: a taller card in the right column.
  * The tipid tip now lives in the Usual expenses card (UsualExpenses.tsx). The math is in savings.ts.

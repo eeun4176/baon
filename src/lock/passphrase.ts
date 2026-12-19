@@ -1,5 +1,5 @@
 /*
- * passphrase.ts — Shared phone mode helpers for the lock screens: the new-passphrase rule and the
+ * passphrase.ts · Shared phone mode helpers for the lock screens: the new-passphrase rule and the
  * form styles they share (kept out of the component files so fast refresh keeps working).
  */
 import { tr } from '../i18n/i18n.ts'

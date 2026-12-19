@@ -1,5 +1,5 @@
 /*
- * DueSoon.tsx — Home reminder: school expenses and repeating items (load promo, subscription, rent)
+ * DueSoon.tsx · Home reminder: school expenses and repeating items (load promo, subscription, rent)
  * that are due within 3 days or overdue and not paid yet. Hidden when there are none; Plan opens them.
  */
 import { Link } from 'react-router'

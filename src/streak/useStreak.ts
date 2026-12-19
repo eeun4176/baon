@@ -1,5 +1,5 @@
 /*
- * useStreak.ts — React glue for the streak:
+ * useStreak.ts · React glue for the streak:
  *   useStreak()            the current streak, recomputed when records change
  *   useKeepTodaySnapshot() saves today's budget while the app is open (AppShell runs it),
  *                          so past days keep the budget they really had

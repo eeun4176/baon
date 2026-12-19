@@ -1,5 +1,5 @@
 /*
- * Streak.tsx — Streak screen (design "Streak v2"). Phones stack the cards; ≥ lg uses rows of 2 + 1.
+ * Streak.tsx · Streak screen (design "Streak v2"). Phones stack the cards; ≥ lg uses rows of 2 + 1.
  *   Hero (dark): flame + current streak, "Best!" when it's the best, progress to the next goal,
  *     and this week's Su–Sa circles (✓ logged, dashed = no class).
  *   Stats: best streak, free passes saved, on-budget days (tiles on phones, a list on desktop).
@@ -90,8 +90,8 @@ export function Streak() {
     if (!d) return { text: tr('Before you started using Baon.'), amount: '' }
     const amount = d.spent > 0 ? formatPeso(d.spent) : ''
     if (d.status === 'on') return { text: d.budget ? tr('Logged · {0}% of that day’s {1} budget.', Math.round((Math.max(0, d.spent) / d.budget) * 100), formatPeso(d.budget)) : tr('Logged.'), amount }
-    if (d.status === 'over') return { text: tr('Over that day’s {0} budget — still counted for your streak.', formatPeso(d.budget ?? 0)), amount }
-    const text = { off: tr('No class — doesn’t affect your streak.'), break: tr('On break — your streak stayed frozen.'), pass: tr('Nothing logged — a free pass covered it.'), pending: tr('Nothing logged yet today.'), none: tr('Class day with nothing logged.') }[d.status]
+    if (d.status === 'over') return { text: tr('Over that day’s {0} budget · still counted for your streak.', formatPeso(d.budget ?? 0)), amount }
+    const text = { off: tr('No class · doesn’t affect your streak.'), break: tr('On break · your streak stayed frozen.'), pass: tr('Nothing logged · a free pass covered it.'), pending: tr('Nothing logged yet today.'), none: tr('Class day with nothing logged.') }[d.status]
     return { text, amount }
   }
 
@@ -173,7 +173,7 @@ export function Streak() {
           <Link to="/" aria-label={tr('Back to Home')} className="-ml-2 grid size-11 shrink-0 place-items-center md:hidden"><Icon name="chevron-left" /></Link>
           <div>
             <h1 className="text-[1.875rem] leading-tight font-black tracking-[-0.03em] md:text-[2.125rem]">{tr('Streak')}</h1>
-            <p className="mt-1 hidden font-semibold text-muted md:block">{tr('Log your spending every class day — that’s a streak day.')}</p>
+            <p className="mt-1 hidden font-semibold text-muted md:block">{tr('Log your spending every class day · that’s a streak day.')}</p>
           </div>
         </div>
         {/* Phone: round icon button. Larger screens: blue "Share" pill. ! beats dark mode's lighter .text-blue (index.css). */}

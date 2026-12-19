@@ -1,5 +1,5 @@
 /*
- * safeToSpend.ts — The number on the Home screen (based on balances):
+ * safeToSpend.ts · The number on the Home screen (based on balances):
  *
  *   Ready to spend   = money in spending wallets − money held back
  *   Held back        = school set-asides + utang still owed + money kept for later
@@ -11,7 +11,7 @@
  *
  * Today's own spending is added back before dividing, so logging a ₱15 jeep
  * lowers "left for today" but not today's budget itself. Money that arrives today
- * (allowance) or leaves to savings today does change today's budget — the design's
+ * (allowance) or leaves to savings today does change today's budget · the design's
  * "your new daily budget starts once your baon is in".
  */
 import type { Transaction, Wallet } from '../ledger/ledger.ts'
@@ -28,7 +28,7 @@ export interface SafeToSpend {
   forLater: number // money in kept for after this budget period (see heldForLater)
   readyToSpend: number // inWallets − setAside − owed − forLater (can be negative)
   budgetDays: number // days the money must last (≥ 1)
-  isClassDay: boolean // false → "No class today — ₱0 planned"
+  isClassDay: boolean // false → "No class today · ₱0 planned"
   dailyBudget: number // whole pesos, in centavos, never negative
   spentToday: number // expenses − refunds dated today
   leftToday: number // negative means "₱X over today"

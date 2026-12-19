@@ -1,5 +1,5 @@
 /*
- * Avatar.tsx — The student's round picture: their photo (Google or uploaded) if they
+ * Avatar.tsx · The student's round picture: their photo (Google or uploaded) if they
  * have one, otherwise the first letter of their name on light blue.
  * Decorative (the name is always shown next to it).
  */

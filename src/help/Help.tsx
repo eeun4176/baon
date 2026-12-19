@@ -1,5 +1,5 @@
 /*
- * Help.tsx — Help & privacy (design "Help & privacy v2"): a plain-language privacy notice
+ * Help.tsx · Help & privacy (design "Help & privacy v2"): a plain-language privacy notice
  * (what stays on the device, what backup sends; RA 10173), policies, contact, and common questions.
  *   Phone: back to Me, privacy (numbered), questions (topic chips + one open at a time),
  *     policies, "Still stuck?" card.

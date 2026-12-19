@@ -1,5 +1,5 @@
 /*
- * kit.tsx — Small shared UI pieces matching the design's style guide
+ * kit.tsx · Small shared UI pieces matching the design's style guide
  * (white rounded cards, full pill buttons, Nunito 900 titles, 44px+ touch targets).
  *
  * Responsive rules every screen gets from <Screen>:
@@ -275,7 +275,7 @@ const ICONS = {
 /** Icon name type, for components that take an icon as a prop. */
 export type IconName = keyof typeof ICONS
 
-/** Outline icon (Lucide, 2px stroke) — decorative unless given a label by its parent. */
+/** Outline icon (Lucide, 2px stroke) · decorative unless given a label by its parent. */
 export function Icon({ name, className = 'size-6' }: { name: IconName; className?: string }) {
   const Svg = ICONS[name]
   return <Svg className={className} aria-hidden="true" />

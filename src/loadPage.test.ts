@@ -1,5 +1,5 @@
 /*
- * loadPage.test.ts — A page file that's gone after a deploy reloads Baon once, never in a loop. Run: npm test
+ * loadPage.test.ts · A page file that's gone after a deploy reloads Baon once, never in a loop. Run: npm test
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadPage } from './loadPage.ts'

@@ -1,5 +1,5 @@
 /*
- * safeToSpend.test.ts — Scenario table for the safe-to-spend engine
+ * safeToSpend.test.ts · Scenario table for the safe-to-spend engine
  * (each checked against a hand calculation; 20+ scenarios).
  * Base data is the design's sample student, Jasmine:
  *   Cash ₱650 + GCash ₱400 = ₱1,050, ₱330 set aside → ₱720 ready to spend,

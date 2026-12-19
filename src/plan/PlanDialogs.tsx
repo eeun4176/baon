@@ -1,5 +1,5 @@
 /*
- * PlanDialogs.tsx — Pop-ups on the Plan tab:
+ * PlanDialogs.tsx · Pop-ups on the Plan tab:
  *   ItemDialog  add / edit a school expense (template, title, amount, due date, repeats, set aside now)
  *   PayDialog   "Mark paid": creates the real expense (prefilled amount, editable) which
  *               releases the reservation in the same step; a repeating item gets its next copy

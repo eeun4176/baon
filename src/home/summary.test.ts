@@ -1,5 +1,5 @@
 /*
- * summary.test.ts — The daily summary line on Home's "Today's entries". Run: npm test
+ * summary.test.ts · The daily summary line on Home's "Today's entries". Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../ledger/ledger.ts'

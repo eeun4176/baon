@@ -1,5 +1,5 @@
 /*
- * crypto.ts — Baon's only encryption code. Thin wrapper over the
+ * crypto.ts · Baon's only encryption code. Thin wrapper over the
  * browser's built-in Web Crypto API; no custom crypto, no extra libraries.
  *
  * Key ideas:

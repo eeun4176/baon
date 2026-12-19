@@ -1,7 +1,7 @@
 /*
- * QuickAdd.tsx — Add (or edit) an entry: the most important flow.
- *   Phone: full-screen sheet sliding up — big keypad, category chips, Save.
- *   Desktop: centered dialog over the dimmed page — type the amount,
+ * QuickAdd.tsx · Add (or edit) an entry: the most important flow.
+ *   Phone: full-screen sheet sliding up · big keypad, category chips, Save.
+ *   Desktop: centered dialog over the dimmed page · type the amount,
  *   "Enter to save · Esc to close", Cancel + Add.
  * Money in has a source (allowance, scholarship, salary…); anything but the allowance can be made
  * to "last until" a date. Taking out more than a wallet holds offers two choices: add the
@@ -116,7 +116,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   const isMove = mode === 'transfer' || mode === 'save'
 
   // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses
-  // the first button (Close), so on desktop move focus to the amount box — otherwise
+  // the first button (Close), so on desktop move focus to the amount box · otherwise
   // typing and Enter would go to Close instead of the amount and Save.
   useEffect(() => {
     dialog.current?.showModal()

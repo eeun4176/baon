@@ -1,5 +1,5 @@
 /*
- * repo.ts — Saves and loads wallets and transactions through the encrypted vault.
+ * repo.ts · Saves and loads wallets and transactions through the encrypted vault.
  * Every record is checked with Zod on the way in AND on the way out,
  * so a corrupted or tampered record can't reach the math.
  */

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 
 /*
- * api/auth.ts — Vercel function: forwards sign-in requests from baon's own address to Neon's
+ * api/auth.ts · Vercel function: forwards sign-in requests from baon's own address to Neon's
  * sign-in service, so the sign-in cookie belongs to baon itself. A cookie from Neon's address
  * is "third-party" to the browser; phones block or drop those, so students had to sign in to
  * Google again whenever sync started. vercel.json sends /api/auth/<path> here as ?path=<path>.
@@ -12,7 +12,7 @@ import { handleAuthRequest, parseSetCookies, serializeSetCookie } from '@neon/au
 import { env } from 'node:process'
 
 const PASS_HEADERS = ['content-type', 'date', 'set-auth-jwt', 'set-auth-token', 'x-neon-ret-request-id']
-const SAFE_PATH = /^[\w-]+(\/[\w-]+)*$/ // e.g. get-session, sign-in/social — never "..", "//" or another host
+const SAFE_PATH = /^[\w-]+(\/[\w-]+)*$/ // e.g. get-session, sign-in/social · never "..", "//" or another host
 
 /** Forwards one request to Neon (the address in VITE_NEON_AUTH_URL) and returns its answer with baon-owned cookies. */
 export async function forward(request: Request, upstream = env.VITE_NEON_AUTH_URL): Promise<Response> {

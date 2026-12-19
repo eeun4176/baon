@@ -1,8 +1,8 @@
 /*
- * BrandPanel.tsx — The onboarding picture: Baon's buddy (the wallet mascot)
+ * BrandPanel.tsx · The onboarding picture: Baon's buddy (the wallet mascot)
  * on a dark panel with floating coins and sample chips. The motion classes (bn-*) are in index.css.
- *   BrandPanel  — desktop (≥ 1024px): the left half, with a caption that follows the step.
- *   BuddyArt    — phones: the big picture on the Welcome screen (the steps after it have no picture).
+ *   BrandPanel  · desktop (≥ 1024px): the left half, with a caption that follows the step.
+ *   BuddyArt    · phones: the big picture on the Welcome screen (the steps after it have no picture).
  */
 import logoIcon from '../assets/logo-icon.png'
 import flame from '../assets/streak-flame.png'

@@ -1,5 +1,5 @@
 /*
- * limits.ts — Category limits (Plan → Category limits): a cap per category for one allowance
+ * limits.ts · Category limits (Plan → Category limits): a cap per category for one allowance
  * cycle, e.g. "Snacks under ₱200 until my next baon". The cycle starts on the day the latest
  * allowance came in (its "Allowance" entry), so a late baon starts the cycle late too.
  * Before the first allowance entry, everything logged so far counts.

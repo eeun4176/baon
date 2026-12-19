@@ -1,5 +1,5 @@
 /*
- * greetings.test.ts — Home greeting uses the first name only. Run: npm test
+ * greetings.test.ts · Home greeting uses the first name only. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import { firstName, philippineGreetingTime, randomGreeting } from './greetings.ts'

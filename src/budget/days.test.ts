@@ -1,5 +1,5 @@
 /*
- * days.test.ts — Tests for Manila-day helpers and allowance dates. Run: npm test
+ * days.test.ts · Tests for Manila-day helpers and allowance dates. Run: npm test
  */
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'

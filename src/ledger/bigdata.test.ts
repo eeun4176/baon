@@ -1,5 +1,5 @@
 /*
- * bigdata.test.ts — Big-data check (non-functional test): fills one account with years of fake
+ * bigdata.test.ts · Big-data check (non-functional test): fills one account with years of fake
  * expenses and times what every screen does on open: load + unscramble all, then History's math.
  * Skipped in `npm test`. Run: $env:BIG=1; npx vitest run src/ledger/bigdata.test.ts
  * Times come from Node + fake IndexedDB on a PC: a real phone is slower, so read them as a trend.

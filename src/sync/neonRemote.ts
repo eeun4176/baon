@@ -1,5 +1,5 @@
 /*
- * neonRemote.ts — The real cloud for sync.ts: Neon's Data API (tables in sql/sync.sql).
+ * neonRemote.ts · The real cloud for sync.ts: Neon's Data API (tables in sql/sync.sql).
  * Loaded only when sync runs (with the sign-in code), so the offline app never downloads it.
  * Row Level Security on the server limits every request to the signed-in user's own rows;
  * the user_id filters here just help the database find them quickly.

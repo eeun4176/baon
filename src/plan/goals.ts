@@ -1,5 +1,5 @@
 /*
- * goals.ts — Savings goals: a target on a Savings wallet ("Laptop ₱20,000 by Mar 1").
+ * goals.ts · Savings goals: a target on a Savings wallet ("Laptop ₱20,000 by Mar 1").
  * Progress is the wallet's real balance, so saving or withdrawing moves it with no extra entries.
  * With a date: how much to save each week to get there (rounded up to whole pesos, so it's enough).
  * Pure, so it can be tested.

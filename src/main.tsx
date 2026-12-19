@@ -1,5 +1,5 @@
 /*
- * main.tsx — Entry point. Applies the saved Light/Dark/Device theme and language before the
+ * main.tsx · Entry point. Applies the saved Light/Dark/Device theme and language before the
  * first paint, starts listening for "can install" (install.ts), loads the global styles and
  * mounts the React app into <div id="root"> in index.html.
  */

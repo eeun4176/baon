@@ -1,5 +1,5 @@
 /*
- * SignedOut.tsx — "You're signed out" (My phone mode, after Sign out). Records stay on the phone.
+ * SignedOut.tsx · "You're signed out" (My phone mode, after Sign out). Records stay on the phone.
  * "Continue as …" signs in again (Google or email code, same account only) before opening Baon,
  * so sync, which needs that online sign-in, picks up again by itself.
  * Like the lock screen's "Sign in again": any online sign-in left on this phone is ended first, and

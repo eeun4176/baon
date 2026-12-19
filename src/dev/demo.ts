@@ -1,5 +1,5 @@
 /*
- * demo.ts — DEV ONLY (npm run dev): fills the signed-in account with sample data to try the
+ * demo.ts · DEV ONLY (npm run dev): fills the signed-in account with sample data to try the
  * newer features, and removes it again. Never part of the live app: AppShell only imports it
  * when import.meta.env.DEV is true, so the production build leaves it out.
  *
@@ -21,7 +21,7 @@ import { loadTransactions, loadWallets, saveTransaction } from '../ledger/repo.t
 import { loadSnapshots, saveSnapshot } from '../streak/streak.ts'
 import type { Vault } from '../vault/vault.ts'
 
-const SEED_RECORD = 'demo-seed' // { days: string[] } — day records the demo created
+const SEED_RECORD = 'demo-seed' // { days: string[] } · day records the demo created
 
 /** Noon (Manila) on `day`, as an entry time. */
 const noon = (day: string) => `${day}T12:00:00+08:00`

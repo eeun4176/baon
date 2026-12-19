@@ -1,5 +1,5 @@
 /*
- * greetings.ts — The Home greeting, picked at random on each open.
+ * greetings.ts · The Home greeting, picked at random on each open.
  * Local and rule-based (no network). Never shaming, never about skipping food.
  * Short on purpose: with a first name it fits one line on a phone (Home also cuts it off as a last resort).
  * Moves into i18n files when Filipino/Taglish arrives (Phase 2).

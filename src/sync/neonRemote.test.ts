@@ -1,5 +1,5 @@
 /*
- * neonRemote.test.ts — Checks the one retry in neonRemote.ts: a request refused for the sign-in
+ * neonRemote.test.ts · Checks the one retry in neonRemote.ts: a request refused for the sign-in
  * (right after signing in on a new device) gets a fresh session and is sent once more;
  * other failures are not retried. The Neon client is replaced by a small fake.
  */

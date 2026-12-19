@@ -1,5 +1,5 @@
 /*
- * share.ts — "Share": draws a story-size (9:16) picture of the streak (no amounts, no name) and
+ * share.ts · "Share": draws a story-size (9:16) picture of the streak (no amounts, no name) and
  * opens the phone's share sheet, so it can go straight to an Instagram, Facebook or Messenger
  * story. Where sharing files isn't possible (most computers), the picture downloads instead.
  * Drawn on a canvas with the app's own font and colors, light or dark like the app's theme; nothing leaves the device unless the
@@ -19,8 +19,8 @@ const DAYS = [tr('Su'), tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa
 
 /** The text that goes with the picture. */
 export function shareCaption(days: number): string {
-  if (days <= 0) return tr('Starting my Baon streak today — logging my baon every class day.')
-  return tr('{0}-day streak on Baon — logging my baon every class day.', days)
+  if (days <= 0) return tr('Starting my Baon streak today · logging my baon every class day.')
+  return tr('{0}-day streak on Baon · logging my baon every class day.', days)
 }
 
 /** Loads a bundled image for drawing. */

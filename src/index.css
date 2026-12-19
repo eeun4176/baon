@@ -1,5 +1,5 @@
 /*
- * index.css — Global styles for Baon.
+ * index.css · Global styles for Baon.
  * Loads Tailwind, the Nunito font, and the design tokens (colors, type, radii).
  * Tokens become Tailwind utilities, e.g. --color-ink → `text-ink`, `bg-ink`.
  */

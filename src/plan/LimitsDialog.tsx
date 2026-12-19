@@ -1,5 +1,5 @@
 /*
- * LimitsDialog.tsx — Plan → Category limits: one peso box per category (empty = no limit) for this
+ * LimitsDialog.tsx · Plan → Category limits: one peso box per category (empty = no limit) for this
  * allowance cycle, with what's been spent so far. "Other" can't get a limit (it's a mix); instead
  * the student adds their own category ("Milk tea"), which then shows up in Add too.
  * Saving shows a toast with Undo.

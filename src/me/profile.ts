@@ -1,5 +1,5 @@
 /*
- * profile.ts — Optional profile details from Me → Profile: school,
+ * profile.ts · Optional profile details from Me → Profile: school,
  * "I'm in Senior high / College", the profile photo (synced from Google or uploaded,
  * kept as a small JPEG so it shows offline) and the sign-in email (shown on Me → Profile).
  * Stored encrypted as one settings record.

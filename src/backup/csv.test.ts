@@ -1,5 +1,5 @@
 /*
- * csv.test.ts — The spreadsheet download: columns, quoting, and formula-safe notes. Run: npm test
+ * csv.test.ts · The spreadsheet download: columns, quoting, and formula-safe notes. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Transaction, Wallet } from '../ledger/ledger.ts'

@@ -1,5 +1,5 @@
 /*
- * sync.ts — Sync across devices: always on in production; development builds stay local.
+ * sync.ts · Sync across devices: always on in production; development builds stay local.
  *
  * What goes online: each record exactly as the phone stores it (scrambled with the account key,
  * tied to the account, id, type and version), plus the account key itself, so any device the
@@ -7,15 +7,15 @@
  * The account sign-in protects the online copy (see docs/architecture.md).
  *
  * How a sync runs (syncNow):
- *   0. owner — the online sign-in must be this Baon's owner. A browser keeps one sign-in, so on a
+ *   0. owner · the online sign-in must be this Baon's owner. A browser keeps one sign-in, so on a
  *              phone with two accounts it may be the other student's: then nothing is sent or read
  *              ("Sign in again"), so records can never go to the wrong account.
- *   1. key   — no key online yet: this is the first device, upload its key and every record.
+ *   1. key   · no key online yet: this is the first device, upload its key and every record.
  *              A device with a different key (set up on its own before syncing) switches to the
  *              account's key and merges: same record id → the online version; the rest is added.
- *   2. push  — upload every record in the outbox (vault.ts queues each save/delete there);
+ *   2. push  · upload every record in the outbox (vault.ts queues each save/delete there);
  *              a deleted record is uploaded as a "deleted" marker so other devices delete it too
- *   3. pull  — download what changed since this device last looked; each record must open with
+ *   3. pull  · download what changed since this device last looked; each record must open with
  *              the account key before it is saved (a bad or foreign row is never stored)
  * Newer records: a record from a newer Baon (v > SCHEMA_VERSION) is skipped, and after this
  * device updates, its next sync downloads everything again to pick it up.
@@ -276,7 +276,7 @@ export async function removeFromDevice(vault: Vault, remote: () => Promise<Remot
 
 /**
  * Sets a new device up with the account's records (onboarding, right after sign-in): takes the
- * account key from online, downloads everything and returns the open vault and display name —
+ * account key from online, downloads everything and returns the open vault and display name ·
  * or null if the account has no usable records online (then the normal setup runs).
  * If the download fails, nothing is left behind on this device.
  */

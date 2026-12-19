@@ -1,5 +1,5 @@
 /*
- * setupAccount.test.ts — Onboarding's final step, end to end through the vault:
+ * setupAccount.test.ts · Onboarding's final step, end to end through the vault:
  * the design's sample answers must produce the design's Home number. Run: npm test
  */
 import 'fake-indexeddb/auto'

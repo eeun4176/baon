@@ -1,11 +1,11 @@
 /*
- * AppShell.tsx — The frame around every signed-in screen.
+ * AppShell.tsx · The frame around every signed-in screen.
  *
  * Phone/tablet (< 1024px): floating white pill nav (Home · History · Plan · Me) + round blue (+).
- * Desktop (≥ 1024px): sidebar — logo + tagline, Add expense, Home · History · Plan ·
+ * Desktop (≥ 1024px): sidebar · logo + tagline, Add expense, Home · History · Plan ·
  *   Streak · Me, then Backup · Help & privacy, storage used and the profile at the bottom.
  *   Collapses to icons; starts collapsed below 1024px, expanded on laptops; remembered per device.
- *   Smooth toggle: icons keep the same spot in both states and text never wraps — labels
+ *   Smooth toggle: icons keep the same spot in both states and text never wraps · labels
  *   just fade and are clipped while the width animates (no jumping or re-wrapping).
  * Also hosts the Add dialog (opened by "?add=1" in the URL) and the Undo toast.
  */
@@ -93,7 +93,7 @@ export function AppShell() {
       try {
         localStorage.setItem(STORAGE_KEY, c ? 'expanded' : 'collapsed')
       } catch {
-        // not remembered — fine
+        // not remembered · fine
       }
       return !c
     })

@@ -1,5 +1,5 @@
 /*
- * session.ts — The unlocked account, shared with every screen through React context.
+ * session.ts · The unlocked account, shared with every screen through React context.
  * Records are decrypted ONCE when the app opens and kept in memory (never persisted
  * in plain text); saving or undoing updates every screen at once.
  * The provider lives in shell/SessionProvider.tsx.

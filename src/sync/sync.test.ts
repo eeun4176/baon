@@ -1,5 +1,5 @@
 /*
- * sync.test.ts — Devices (separate fake browsers) syncing through a fake cloud, always on:
+ * sync.test.ts · Devices (separate fake browsers) syncing through a fake cloud, always on:
  * the first device uploads, a new device just joins (no code), adds/edits/deletes both ways,
  * clashes, a bad cloud row, a device set up on its own merging in, and nothing to join.
  * Run: npm test

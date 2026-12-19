@@ -1,5 +1,5 @@
 /*
- * ShareSpendingDialog.tsx — History → Share: pick Today / This week / This month, see the picture,
+ * ShareSpendingDialog.tsx · History → Share: pick Today / This week / This month, see the picture,
  * then share it (phone share sheet → Instagram/Facebook story) or download it on a computer.
  * Warns that the picture shows amounts and notes before anything is shared.
  */

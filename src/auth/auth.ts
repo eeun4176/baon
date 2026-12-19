@@ -1,5 +1,5 @@
 /*
- * auth.ts — Online sign-in through Neon Auth (Google or a 6-digit email code).
+ * auth.ts · Online sign-in through Neon Auth (Google or a 6-digit email code).
  * Only onboarding imports this, and only with `await import(...)`, so the Neon SDK
  * is never part of the offline app bundle. Signing in proves WHO the student is;
  * it never unlocks or sends their records.
@@ -47,7 +47,7 @@ const otp = client as unknown as {
 
 /** The signed-in person, as onboarding needs it. */
 export interface SignedInUser {
-  id: string // stable UUID — names this account's vault (sbt_<id>)
+  id: string // stable UUID · names this account's vault (sbt_<id>)
   name: string // shown in greetings; email users get the part before "@"
   email: string
   image?: string // Google profile photo URL (email-code users have none)

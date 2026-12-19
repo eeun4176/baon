@@ -1,5 +1,5 @@
 /*
- * useToday.ts — Today's numbers, computed from the in-memory session records.
+ * useToday.ts · Today's numbers, computed from the in-memory session records.
  * Shared by Home and "How it's counted" so both always agree, and recomputed
  * instantly when an expense is added or undone.
  */
@@ -34,7 +34,7 @@ export function useToday(): Today {
   }, [wallets, transactions, allowance, schoolExpenses])
 }
 
-/** "₱720 ÷ 4 class days" — the division behind the daily budget. */
+/** "₱720 ÷ 4 class days" · the division behind the daily budget. */
 export function divisionText(t: Today): string {
   const unit = t.allowance.countClassDays && !t.breakUntil ? 'class day' : 'day'
   const days = t.allowance.countClassDays && !t.breakUntil ? t.budgetDays.length : t.result.budgetDays

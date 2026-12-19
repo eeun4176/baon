@@ -1,5 +1,5 @@
 /*
- * NewPassphrase.tsx — "Make a passphrase" form (Shared phone mode): type it twice, then save.
+ * NewPassphrase.tsx · "Make a passphrase" form (Shared phone mode): type it twice, then save.
  * Used by onboarding, Me → Security (turn on / change) and the lock screen after "Forgot?".
  * The passphrase is never saved; only a key made from it locks the records (vault.ts).
  */

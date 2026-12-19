@@ -1,5 +1,5 @@
 /*
- * Legal.tsx — Privacy Policy, Terms and Conditions, and Local Storage Policy as a pop-up
+ * Legal.tsx · Privacy Policy, Terms and Conditions, and Local Storage Policy as a pop-up
  * (text in docs.ts). Opened from Help & privacy → Policies and from the Sign in screen;
  * there are no separate policy pages. Uses no router links, so it also works before sign-in.
  */

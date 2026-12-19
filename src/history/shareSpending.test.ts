@@ -1,5 +1,5 @@
 /*
- * shareSpending.test.ts — The spending picture's numbers: period start, total (expenses minus refunds),
+ * shareSpending.test.ts · The spending picture's numbers: period start, total (expenses minus refunds),
  * same-named items added up, biggest first. Run: npm test
  */
 import { describe, expect, it } from 'vitest'

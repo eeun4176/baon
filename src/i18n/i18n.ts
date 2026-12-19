@@ -1,5 +1,5 @@
 /*
- * i18n.ts — English / Filipino. Text is written in English in the code and wrapped in tr();
+ * i18n.ts · English / Filipino. Text is written in English in the code and wrapped in tr();
  * the English text itself is the key into the Filipino dictionary (fil.ts). Anything not
  * translated yet shows in English, never blank. {0}, {1}… are filled from the extra arguments,
  * so a translation can put them in a different order. A word with two meanings gets a note after

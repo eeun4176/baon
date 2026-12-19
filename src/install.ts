@@ -1,7 +1,7 @@
 /*
- * install.ts — "Install baon" in the profile menu. Chrome/Edge/Android fire
+ * install.ts · "Install baon" in the profile menu. Chrome/Edge/Android fire
  * `beforeinstallprompt` when the app can be installed; we keep that event and
- * show the menu item until the student installs (iOS never fires it — there,
+ * show the menu item until the student installs (iOS never fires it · there,
  * installing is Share → Add to Home Screen).
  * Imported once from main.tsx so the listener is ready before the event fires.
  */

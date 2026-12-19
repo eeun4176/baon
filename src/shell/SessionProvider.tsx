@@ -1,5 +1,5 @@
 /*
- * SessionProvider.tsx — Loads the student's records from the encrypted vault once,
+ * SessionProvider.tsx · Loads the student's records from the encrypted vault once,
  * keeps them in memory, and gives every screen the same data plus save/undo actions.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'

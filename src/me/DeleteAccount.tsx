@@ -1,9 +1,9 @@
 /*
- * DeleteAccount.tsx — "Delete account" on Me → Security (RA 10173 right to erasure).
+ * DeleteAccount.tsx · "Delete account" on Me → Security (RA 10173 right to erasure).
  * Type DELETE, then:
  *   1. delete the synced online copy, then try to delete the online sign-in account
  *      (only works if Neon Auth allows it and the
- *      sign-in is recent — so it may fail, and we say so),
+ *      sign-in is recent · so it may fail, and we say so),
  *   2. sign out and delete everything baon saved on this phone (always),
  *   3. tell the student exactly what was deleted, then go back to Welcome.
  */

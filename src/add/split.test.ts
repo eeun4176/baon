@@ -1,5 +1,5 @@
 /*
- * split.test.ts — "Split the bill": names from the text box, equal shares, leftover centavos. Run: npm test
+ * split.test.ts · "Split the bill": names from the text box, equal shares, leftover centavos. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import { parseNames, splitBill } from './split.ts'

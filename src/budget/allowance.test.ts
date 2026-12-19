@@ -1,5 +1,5 @@
 /*
- * allowance.test.ts — The "Class days" label on the Plan tab.
+ * allowance.test.ts · The "Class days" label on the Plan tab.
  * Run: npm test
  */
 import { describe, expect, it } from 'vitest'

@@ -1,5 +1,5 @@
 /*
- * docs.ts — The text of the Privacy Policy, Terms and Conditions, and Local Storage Policy
+ * docs.ts · The text of the Privacy Policy, Terms and Conditions, and Local Storage Policy
  * (shown as a pop-up by Legal.tsx). Short, plain words, no technical terms or company names.
  * Keep it true to what the app does; update LAST_UPDATED whenever data handling changes.
  */
@@ -45,7 +45,7 @@ export const DOCS: Record<DocId, { title: string; intro: string; sections: [stri
       ['What it saves', 'Your records (scrambled), the names of accounts on this device, your display choices, reminder settings, a note that you’re signed in, and Baon’s own app files so it works without internet.'],
       ['Why', 'So Baon opens fast, works without internet, and your records stay with you.'],
       ['More than one account', 'A device can hold more than one Baon account. Each has its own scrambled records and its own key; one account can’t read another’s.'],
-      ['Clearing it', 'Remove from this device (Me → Security) deletes your records from this device only; they stay in your account. Delete account on Me → Security removes everything Baon saved on this device and online. Clearing Baon’s data in your browser settings removes it from this device only — sign in again and your records come back.'],
+      ['Clearing it', 'Remove from this device (Me → Security) deletes your records from this device only; they stay in your account. Delete account on Me → Security removes everything Baon saved on this device and online. Clearing Baon’s data in your browser settings removes it from this device only · sign in again and your records come back.'],
     ],
   },
 }

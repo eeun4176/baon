@@ -1,5 +1,5 @@
 /*
- * profile.test.ts — Display-name rules and the encrypted profile record.
+ * profile.test.ts · Display-name rules and the encrypted profile record.
  * Run: npm test
  */
 import 'fake-indexeddb/auto'

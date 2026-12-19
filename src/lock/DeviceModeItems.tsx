@@ -1,5 +1,5 @@
 /*
- * DeviceModeItems.tsx — Me → Security: which mode this phone uses, and switching it.
+ * DeviceModeItems.tsx · Me → Security: which mode this phone uses, and switching it.
  *   My phone mode    → "Turn on" Shared phone mode (make a passphrase)
  *   Shared phone mode → Change passphrase / Turn off (both ask for the current passphrase first)
  * Also says plainly what the passphrase doesn't cover: the account sign-in can still open the records.

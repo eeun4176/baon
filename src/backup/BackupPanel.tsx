@@ -1,5 +1,5 @@
 /*
- * BackupPanel.tsx — Backup screens (Me → Backup and the /backup page):
+ * BackupPanel.tsx · Backup screens (Me → Backup and the /backup page):
  *   Export a backup   first time: Recovery Kit (code → Copy / Download → type group 3 to confirm),
  *                     then downloads baon-backup-<date>.json (encrypted; opens only with the code)
  *   Lost it?          make a new code (old backups keep needing the old one), then a fresh export
@@ -173,7 +173,7 @@ export function RecoveryKitDialog({ replacing, onClose, onSaved }: { replacing: 
             <button type="button" onClick={save} className={secondary}><Icon name="download" className="size-5" /> {tr('Download')}</button>
           </div>
           {error && <p role="status" className="mt-3 text-center font-semibold">{error}</p>}
-          <p className="mt-4 rounded-2xl bg-pebble p-3 font-semibold">{tr('If you lose this code, your backups can’t be opened — not even by us.')}</p>
+          <p className="mt-4 rounded-2xl bg-pebble p-3 font-semibold">{tr('If you lose this code, your backups can’t be opened · not even by us.')}</p>
           <button type="button" onClick={() => { setStep('confirm'); setError('') }} className={`${primary} mt-5 w-full`}>{tr('I saved it')}</button>
         </>
       ) : (

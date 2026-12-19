@@ -1,5 +1,5 @@
 /*
- * Home.tsx — Today at a glance (Home v2 design).
+ * Home.tsx · Today at a glance (Home v2 design).
  * Phone: logo, streak pill + avatar, date line, greeting; the "Today" card; One-tap add; wallets (sideways row);
  *   streak and Ipon outlook side by side; Usual expenses (donut + tipid tip); reminders (backup,
  *   storage, due soon); then "Activity & plans": today's entries (with the day's summary), spent per
@@ -44,7 +44,7 @@ import { LOCALE, tr } from '../i18n/i18n.ts'
 const LONG = [tr('Sunday'), tr('Monday'), tr('Tuesday'), tr('Wednesday'), tr('Thursday'), tr('Friday'), tr('Saturday')]
 const SHORT = [tr('Su'), tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa')]
 const shortDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' }) // phones: "Left until Sat"
-const breakDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
+const breakDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 const dateLine = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', weekday: 'long', month: 'short', day: 'numeric' })
 
 /** "4 class days", "1 day"… the days the money covers. */
@@ -137,7 +137,7 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
   const notes = [
     over && <Note key="over">{tr('It’s okay. Tomorrow’s budget adjusts.')}</Note>,
     spentOnDayOff && <Note key="off">{tr('Comes out of your next class days. Streak is safe.')}</Note>,
-    t.breakUntil && <Note key="break">{tr('{0} · Budget counts every day, streak paused', t.breakUntil === r.today ? tr('No classes today') : tr('No classes until {0}', breakDay.format(new Date(`${t.breakUntil}T00:00:00Z`))))}</Note>,
+    t.breakUntil && <Note key="break">{tr('{0} · Streak paused', t.breakUntil === r.today ? tr('No classes today') : tr('No classes until {0}', breakDay.format(new Date(`${t.breakUntil}T00:00:00Z`))))}</Note>,
     r.overspent && <Note key="overspent">{tr('{0} more spent than you have. Log any money that came in.', formatPeso(-r.inWallets))}</Note>,
     r.holdsExceedMoney && <Note key="holds" to="/breakdown">{tr('{0} more held back than you have. See how it’s counted', formatPeso(-r.readyToSpend))}</Note>,
   ].filter(Boolean)

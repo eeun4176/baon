@@ -1,5 +1,5 @@
 /*
- * demo.test.ts — The dev-only demo data passes the app's own checks, and "clear" removes exactly
+ * demo.test.ts · The dev-only demo data passes the app's own checks, and "clear" removes exactly
  * what "add" added (the student's own entries and days stay). Run: npm test
  */
 import 'fake-indexeddb/auto'

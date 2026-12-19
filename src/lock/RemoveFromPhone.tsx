@@ -1,5 +1,5 @@
 /*
- * RemoveFromPhone.tsx — Me → Security: "Remove Baon from this phone" (for a borrowed or shared phone).
+ * RemoveFromPhone.tsx · Me → Security: "Remove Baon from this phone" (for a borrowed or shared phone).
  * Saves every change to the account first (sync), then deletes this account's records here and signs
  * out; nothing is removed if the upload fails. The records come back by signing in on any phone.
  */

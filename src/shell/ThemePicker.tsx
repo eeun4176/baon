@@ -1,5 +1,5 @@
 /*
- * ThemePicker.tsx — Light / Dark / Device switch (Device follows the phone or computer).
+ * ThemePicker.tsx · Light / Dark / Device switch (Device follows the phone or computer).
  * Used in the sidebar profile menu and on Me → Preferences. Saved per device.
  */
 import { useState } from 'react'

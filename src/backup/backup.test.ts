@@ -1,5 +1,5 @@
 /*
- * backup.test.ts — Export → wipe the phone → import gives back every record exactly
+ * backup.test.ts · Export → wipe the phone → import gives back every record exactly
  *, and a wrong code, another account or a damaged file changes nothing.
  * Run: npm test
  */

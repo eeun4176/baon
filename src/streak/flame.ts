@@ -1,5 +1,5 @@
 /*
- * flame.ts — Which flame picture goes with a streak: orange to start, blue from 30 days,
+ * flame.ts · Which flame picture goes with a streak: orange to start, blue from 30 days,
  * violet from 100 days, and gray while today isn't logged yet. Every screen that shows the student's streak uses this.
  */
 import flame from '../assets/streak-flame.png'

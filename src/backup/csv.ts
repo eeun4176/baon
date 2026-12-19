@@ -1,5 +1,5 @@
 /*
- * csv.ts — "Download as a spreadsheet": every entry as a CSV file that Excel, Google Sheets or
+ * csv.ts · "Download as a spreadsheet": every entry as a CSV file that Excel, Google Sheets or
  * Numbers can open. Unlike a backup it is NOT scrambled and can't be restored; it's for the student
  * to look at their own records. One row per entry, oldest first, amounts in pesos.
  * Safety: a note like "=HYPERLINK(...)" would run as a formula when opened, so text cells that start
