@@ -1,7 +1,7 @@
 /*
  * UtangCard.tsx · Plan → Utang: money borrowed from or lent to someone.
  *   You owe      held back from the daily budget until it's paid back ("Pay back")
- *   Owed to you  not counted as the student's money until it comes back ("Got paid")
+ *   Owed to you  not counted as the student's money until it comes back ("Paid")
  * Partial payments are fine (a small progress bar shows them). Fully paid utang leaves the list
  * (it stays in History). Each row has a due chip: Anytime, In 3 days, Today, 2 days late.
  * Phone: "You owe" / "Owed to you" tabs with their totals. Desktop: both side by side.
@@ -185,8 +185,8 @@ function Row({ u, onSettle }: { u: Utang; onSettle: () => void }) {
         </span>
       </button>
       <span className="shrink-0 font-black lg:text-base">{formatPeso(u.left)}</span>
-      <button type="button" onClick={onSettle} className={`min-h-10 shrink-0 rounded-full px-3.5 text-sm font-extrabold whitespace-nowrap lg:px-4 ${u.owe ? 'bg-page hover:bg-pebble' : 'bg-blue text-white'}`}>
-        {u.owe ? tr('Pay back') : tr('Got paid')}</button>
+      <button type="button" onClick={onSettle} className={`min-h-10 shrink-0 rounded-full px-2.5 text-sm font-extrabold whitespace-nowrap lg:px-4 ${u.owe ? 'bg-page hover:bg-pebble' : 'bg-blue text-white'}`}>
+        {u.owe ? tr('Pay back') : tr('Paid')}</button>
     </li>
   )
 }
