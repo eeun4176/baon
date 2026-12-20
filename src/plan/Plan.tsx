@@ -11,7 +11,7 @@
  *   Category limits: every limit with its bar; Edit / Add a limit open the limits pop-up.
  *   Utang (UtangCard.tsx): what's owed is held back like a set-aside.
  * Phone order: hero → School expense / Utang buttons → school expenses → savings goals → utang → class days → limits.
- * Desktop: hero + class days, then school expenses + limits, then utang, then savings goals (full width).
+ * Desktop: hero + school expenses in one stack, class days + savings goals beside it, then utang + limits.
  */
 import { useMemo, useState } from 'react'
 import { breakOn } from '../budget/allowance.ts'
@@ -374,19 +374,23 @@ export function Plan() {
         </div>
       </header>
 
-      {/* Phone: hero, buttons, school, goals, utang, class days, limits. Desktop: rows of 2 + 1, utang and goals last. */}
-      <div className="grid gap-3.5 lg:grid-cols-3 lg:gap-5">
-        <div className="lg:col-span-2 lg:row-start-1"><KeptHero /></div>
+      {/* Desktop stacks each column independently to fill the gap below the hero; mobile keeps its reading order. */}
+      <div className="grid gap-3.5 lg:grid-cols-[2fr_1fr] lg:gap-5">
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-1 lg:order-none"><KeptHero /></div>
+          <SchoolCard onOpen={setOpen} className="order-3 lg:order-none lg:flex-1" />
+        </div>
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <ClassDaysCard className="order-6 lg:order-none lg:flex-1" />
+          <GoalsCard className="order-4 lg:order-none lg:flex-1" />
+        </div>
         {/* School expense takes the room Utang doesn't need, so its label stays on one line even at 320px. */}
-        <div className="flex gap-2 lg:hidden">
+        <div className="order-2 flex gap-2 lg:hidden">
           <button type="button" onClick={addSchool} className={`${button} flex-1 bg-ink text-card`}><Icon name="plus" className="size-4 shrink-0" /> {tr('School expense')}</button>
           <button type="button" onClick={addUtang} className={`${button} bg-card`}><Icon name="plus" className="size-4 shrink-0" /> {tr('Utang')}</button>
         </div>
-        <SchoolCard onOpen={setOpen} className="lg:col-span-2 lg:row-start-2" />
-        <GoalsCard className="lg:col-span-3 lg:row-start-4" />
-        <UtangCard onAdd={addUtang} className="lg:col-span-3 lg:row-start-3" />
-        <ClassDaysCard className="lg:col-start-3 lg:row-start-1" />
-        <PlanLimitsCard onEdit={() => setOpen({ kind: 'limits' })} className="lg:col-start-3 lg:row-start-2" />
+        <UtangCard onAdd={addUtang} className="order-5 lg:order-none" />
+        <PlanLimitsCard onEdit={() => setOpen({ kind: 'limits' })} className="order-7 lg:order-none" />
       </div>
 
       {open?.kind === 'item' && <ItemDialog item={open.item} template={open.template} onClose={close} />}

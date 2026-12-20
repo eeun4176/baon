@@ -191,32 +191,6 @@ function Row({ u, onSettle }: { u: Utang; onSettle: () => void }) {
   )
 }
 
-/** "You owe" or "Owed to you" box (desktop): heading, note, total, rows. */
-function Group({ list, owe, onSettle }: { list: Utang[]; owe: boolean; onSettle: (u: Utang) => void }) {
-  const total = list.reduce((s, u) => s + u.left, 0)
-  return (
-    <section className="flex flex-col rounded-3xl border border-pebble px-5 pt-[1.125rem] pb-2">
-      <div className="flex items-start justify-between gap-2.5 pb-2.5">
-        <span className="flex flex-col">
-          <h3 className="font-black">{owe ? tr('You owe') : tr('Owed to you')}</h3>
-          <span className="text-[0.8125rem] font-semibold text-muted">{owe ? tr('Held back from your daily budget') : tr('Counted once it’s back')}</span>
-        </span>
-        <span className={`text-2xl font-black tracking-tight ${owe ? '' : 'text-blue'}`}>{formatPeso(total)}</span>
-      </div>
-      {list.length ? (
-        <ul>{list.map((u) => <Row key={u.tx.id} u={u} onSettle={() => onSettle(u)} />)}</ul>
-      ) : (
-        <p className="border-t border-page py-5 text-sm font-semibold text-muted">{owe ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</p>
-      )}
-      {!owe && (
-        <p className="mt-auto mb-2.5 flex items-start gap-2.5 rounded-[18px] bg-page px-3.5 py-3 text-[0.8125rem] leading-snug font-semibold text-ink/80">
-          <Icon name="info" className="mt-0.5 size-[1.125rem] shrink-0 text-muted" />
-          {tr('Not in your budget until it’s back.')}</p>
-      )}
-    </section>
-  )
-}
-
 /** Plan → Utang section. `onAdd` opens the new-utang pop-up (also reachable from the page header). */
 export function UtangCard({ onAdd, className = '' }: { onAdd: () => void; className?: string }) {
   const { transactions } = useSession()
@@ -243,8 +217,7 @@ export function UtangCard({ onAdd, className = '' }: { onAdd: () => void; classN
         <p className="py-3 font-semibold text-muted">{tr('Borrowed or lent money? Track it here.')}</p>
       ) : (
         <>
-          {/* Phone: two tabs with their totals */}
-          <div role="tablist" aria-label={tr('Utang')} className="grid grid-cols-2 gap-1 rounded-[18px] bg-page p-1 lg:hidden">
+          <div role="tablist" aria-label={tr('Utang')} className="grid grid-cols-2 gap-1 rounded-[18px] bg-page p-1">
             {(['owe', 'owed'] as const).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex flex-col items-center rounded-[14px] py-2 ${tab === k ? 'bg-card shadow-sm' : ''}`}>
                 <span className="text-xs font-extrabold text-muted">{k === 'owe' ? tr('You owe') : tr('Owed to you')}</span>
@@ -252,17 +225,12 @@ export function UtangCard({ onAdd, className = '' }: { onAdd: () => void; classN
               </button>
             ))}
           </div>
-          <p className="text-xs font-semibold text-muted lg:hidden">{tab === 'owe' ? tr('Held back until you pay it.') : tr('Counted once it’s back.')}</p>
-          <ul className="lg:hidden">
+          <p className="text-xs font-semibold text-muted">{tab === 'owe' ? tr('Held back until you pay it.') : tr('Counted once it’s back.')}</p>
+          <ul>
             {shown.length ? shown.map((u) => <Row key={u.tx.id} u={u} onSettle={() => setSettling(u)} />) : (
               <li className="border-t border-page py-4 text-sm font-semibold text-muted">{tab === 'owe' ? tr('You don’t owe anyone.') : tr('Nobody owes you.')}</li>
             )}
           </ul>
-          {/* Desktop: both boxes side by side */}
-          <div className="hidden gap-4 lg:grid lg:grid-cols-2">
-            <Group list={owe} owe onSettle={setSettling} />
-            <Group list={owed} owe={false} onSettle={setSettling} />
-          </div>
         </>
       )}
       {settling && <SettleDialog u={settling} onClose={() => setSettling(null)} />}

@@ -1,10 +1,11 @@
 /*
  * GoalsCard.tsx · Plan's "Savings goals": each Savings wallet with its goal (what for, how much, by when).
  *   With a goal: a bar of the wallet's balance toward it, and "₱450 a week to reach it by Mar 1".
- *   Without: "Set a goal". GoalDialog sets, changes or removes it (stored on the wallet, so it syncs).
+ *   Without: the card CTA sets the goal. GoalDialog sets, changes or removes it (stored on the wallet, so it syncs).
  * Saving money in is still Add → Save; the goal only reads the balance.
  */
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { centavosToText } from '../add/keypad.ts'
 import { manilaDate } from '../budget/days.ts'
 import { balances, type Wallet } from '../ledger/ledger.ts'
@@ -84,12 +85,11 @@ function GoalDialog({ wallet, onClose }: { wallet: Wallet; onClose: () => void }
 function GoalRow({ wallet, balance, onEdit }: { wallet: Wallet; balance: number; onEdit: () => void }) {
   if (!wallet.goalCentavos) {
     return (
-      <li className="flex items-center justify-between gap-3 border-t border-page pt-3">
-        <span className="min-w-0">
+      <li className="border-t border-page pt-3">
+        <span className="block min-w-0">
           <span className="block truncate font-black">{wallet.name}</span>
           <span className="text-xs font-semibold text-muted">{tr('{0} saved', formatPeso(balance))}</span>
         </span>
-        <button type="button" onClick={onEdit} className="min-h-11 shrink-0 rounded-full bg-page px-4 text-sm font-extrabold hover:bg-pebble">{tr('Set a goal')}</button>
       </li>
     )
   }
@@ -120,6 +120,8 @@ export function GoalsCard({ className = '' }: { className?: string }) {
   const { wallets, transactions } = useSession()
   const [editing, setEditing] = useState<Wallet | null>(null)
   const savings = wallets.filter((w) => w.type === 'savings' && !w.archived)
+  const nextGoal = savings.find((wallet) => !wallet.goalCentavos)
+  const actionWallet = nextGoal ?? savings[0]
   const all = balances(wallets, transactions)
   return (
     <section aria-labelledby="goals-title" className={`flex animate-rise flex-col gap-3 rounded-[26px] bg-card p-[1.125rem] lg:rounded-[32px] lg:p-6 ${className}`}>
@@ -138,6 +140,15 @@ export function GoalsCard({ className = '' }: { className?: string }) {
         <p className="text-sm font-semibold text-muted">{tr('You don’t have a Savings wallet yet.')}</p>
       )}
       {editing && <GoalDialog wallet={editing} onClose={() => setEditing(null)} />}
+      {actionWallet ? (
+        <button type="button" onClick={() => setEditing(actionWallet)} className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">
+          <Icon name={nextGoal ? 'plus' : 'pencil-line'} className="size-4 text-blue" /> {nextGoal ? tr('Set a goal') : tr('Edit goal')}
+        </button>
+      ) : (
+        <Link to="/me" className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-page text-sm font-extrabold hover:bg-pebble">
+          <Icon name="plus" className="size-4 text-blue" /> {tr('Add a wallet')}
+        </Link>
+      )}
     </section>
   )
 }

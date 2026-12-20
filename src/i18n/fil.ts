@@ -1063,10 +1063,8 @@ export const FIL: Record<string, string> = {
   "No due date": "Walang due date",
   "Was due {0}": "Due noong {0}",
   "Edit utang with {0}": "I-edit ang utang kay {0}",
-  "Held back from your daily budget": "Nakatabi mula sa daily budget mo",
   "You don’t owe anyone.": "Wala kang utang kahit kanino.",
   "Nobody owes you.": "Walang may utang sa ’yo.",
-  "Not in your budget until it’s back.": "Wala sa budget mo hangga’t hindi naibabalik.",
   "Kept separate from your spending.": "Hiwalay sa gastos mo.",
   "Held back until you pay it.": "Nakatabi hanggang mabayaran mo.",
 
