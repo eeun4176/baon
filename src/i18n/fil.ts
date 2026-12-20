@@ -909,6 +909,7 @@ export const FIL: Record<string, string> = {
   "Not logged before": "Hindi na-log dati",
 
   // Week trend (Home.tsx)
+  "No comparison": "Walang maikumpara",
   "vs last week": "vs nakaraang linggo",
   "Same as last week": "Pareho lang sa last week",
 

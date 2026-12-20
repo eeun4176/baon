@@ -76,21 +76,25 @@ function WeekTile({ today }: { today: string }) {
   const up = w.diff !== null && w.diff > 0
   const down = w.diff !== null && w.diff < 0
   const tone = up ? 'text-trend-up' : down ? 'text-trend-down' : 'text-muted'
+  const badge = w.diff !== null && (up || down) ? (
+    <span key={w.diff} className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-1 text-[0.625rem] font-extrabold lg:gap-1 lg:px-2 lg:text-xs ${up ? 'animate-pop bg-trend-up/10 text-trend-up' : 'animate-pop bg-trend-down/10 text-trend-down'}`}>
+      <Icon name={up ? 'arrow-up-right' : 'arrow-down-right'} className="size-3 shrink-0 stroke-[2.5] lg:size-3.5" />
+      <span>{up ? '+' : '−'}{formatPeso(Math.abs(w.diff))}</span>
+      <span>{tr('vs last week')}</span>
+    </span>
+  ) : null
   return (
     <Stat
       title={tr('This week')}
-      value={formatPeso(w.now)}
-      sub={w.diff === null ? <span className="text-muted">{tr('Nothing to compare yet')}</span> : (
-        up || down ? (
-          <span className="inline-flex items-center gap-0.5 whitespace-nowrap lg:gap-1">
-            <span key={w.diff} className={`inline-flex animate-pop items-center gap-0.5 rounded-full px-1.5 py-1 text-[0.6875rem] lg:gap-1 lg:px-2 ${up ? 'bg-trend-up/10 text-trend-up' : 'bg-trend-down/10 text-trend-down'}`}>
-              <Icon name={up ? 'arrow-up-right' : 'arrow-down-right'} className="size-3 stroke-[2.5] lg:size-3.5" />
-              <span>{up ? '+' : '−'}{formatPeso(Math.abs(w.diff))}</span>
-            </span>
-            <span className={`${tone} text-[0.625rem] lg:text-xs`}>{tr('vs last week')}</span>
-          </span>
-        ) : <span className={tone}>{tr('Same as last week')}</span>
-      )}
+      value={<span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">{formatPeso(w.now)}</span>
+        <span className={`hidden lg:inline-flex ${badge ? 'lg:self-center' : ''}`}>{badge ?? (w.diff === null && <span className="text-xs font-extrabold text-muted">{tr('Nothing to compare yet')}</span>)}</span>
+      </span>}
+      sub={w.diff === null
+        ? <span className="text-muted lg:hidden">{tr('No comparison')}</span>
+        : badge
+          ? <span className="lg:hidden">{badge}</span>
+          : <span className={tone}>{tr('Same as last week')}</span>}
     />
   )
 }
@@ -158,7 +162,7 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
         {notes.length > 0 && <div className="flex min-w-60 flex-1 flex-col gap-2 lg:mb-1.5">{notes}</div>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-2.5">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[1fr_1fr_1.35fr] lg:gap-2.5">
         <Stat title={<><span className="lg:hidden">{tr('Left until {0}', shortDay.format(new Date(`${t.allowance.nextDate}T00:00:00Z`)))}</span><span className="hidden lg:inline">{tr('Left until {0}', LONG[weekday(t.allowance.nextDate)])}</span></>} value={formatPeso(left)} sub={<span className="text-muted lg:hidden">{tr('for {0}', daysText(t))}</span>} />
         <Stat className="hidden lg:flex" title={t.allowance.countClassDays && !t.breakUntil ? tr('Class days left') : tr('Days left')} value={daysText(t)} />
         <WeekTile today={r.today} />
