@@ -72,7 +72,6 @@ function KeptHero() {
     if (s === 'paid') counts.paid++
   }
   const tile = 'flex flex-col gap-0.5 rounded-[18px] bg-white/10 px-3.5 py-3 lg:rounded-[20px] lg:px-4 lg:py-3.5'
-  const key = (color: string) => <span className={`size-2 rounded-[2px] lg:size-2.5 lg:rounded-[3px] ${color}`} />
 
   return (
     <section aria-labelledby="kept-title" className="flex animate-rise flex-col gap-3.5 rounded-[30px] bg-hero px-5 py-[1.375rem] text-white lg:gap-[1.125rem] lg:rounded-[32px] lg:px-[1.875rem] lg:py-7">
@@ -81,13 +80,13 @@ function KeptHero() {
         <span className="hidden h-[1.875rem] items-center gap-1.5 rounded-full bg-white/10 px-3 text-[0.8125rem] font-extrabold text-white/85 lg:inline-flex">
           <Icon name="wallet" className="size-3.5" /> {tr('Still in your wallets')}</span>
       </div>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-1.5">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
         <p className="flex items-baseline gap-1 font-black tracking-tighter lg:gap-1.5">
           <span className="text-[1.875rem] text-white/50 lg:text-[2.375rem]">₱</span>
           <span key={total} className="animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem]">{formatPeso(total).slice(1)}</span>
         </p>
-        <p className="max-w-[21rem] text-[0.8125rem] leading-snug font-semibold text-white/70 lg:pb-2 lg:text-[0.9375rem]">
-          {tr('Still in your wallets, but saved for school and utang.')}</p>
+        <p className="max-w-[21rem] whitespace-nowrap text-[0.8125rem] leading-snug font-semibold text-white/70 lg:text-[0.9375rem]">
+          {tr('Saved for school and utang.')}</p>
       </div>
 
       <SplitBar
@@ -98,20 +97,21 @@ function KeptHero() {
 
       <div className="grid grid-cols-2 gap-2 lg:mt-auto lg:grid-cols-3 lg:gap-2.5">
         <div className={tile}>
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]">{key('bg-blue')}{tr('School, set aside')}</span>
+          <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]"><Icon name="graduation-cap" className="size-4 shrink-0 text-blue lg:size-[1.125rem]" />{tr('School, set aside')}</span>
           <span className="text-xl font-black lg:text-2xl lg:tracking-tight">{formatPeso(school)}</span>
           <span className="hidden text-xs font-semibold text-white/70 lg:block">{tr('{0} set aside · {1} paid', counts.setAside, counts.paid)}</span>
         </div>
         <div className={tile}>
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]">{key('bg-map-2')}{tr('Utang you owe')}</span>
+          <span className="flex items-center gap-1.5 text-xs font-extrabold text-white/70 lg:text-[0.8125rem]"><Icon name="banknote-arrow-up" className="size-4 shrink-0 text-map-2 lg:size-[1.125rem]" />{tr('Utang you owe')}</span>
           <span className="text-xl font-black lg:text-2xl lg:tracking-tight">{formatPeso(owing)}</span>
           <span className="hidden text-xs font-semibold text-white/70 lg:block">{owe.length === 1 ? tr('1 to pay back') : tr('{0} to pay back', owe.length)}</span>
         </div>
         {/* Owed to you: dashed, because it isn't counted until it's back */}
         <div className="col-span-2 flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-white/25 px-3.5 py-2.5 lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:gap-0.5 lg:rounded-[20px] lg:py-3">
-          <span className="text-[0.8125rem] font-extrabold text-white/70">
-            <span className="lg:hidden">{tr('Owed to you · counted once it’s back')}</span>
-            <span className="hidden lg:inline">{tr('Owed to you')}</span></span>
+          <span className="flex items-center gap-1.5 whitespace-nowrap text-[0.8125rem] font-extrabold text-white/70">
+            <Icon name="banknote-arrow-down" className="size-4 shrink-0 lg:size-[1.125rem]" />
+            {tr('Owed to you')}
+          </span>
           <span className="font-black lg:text-2xl lg:tracking-tight">{formatPeso(owed)}</span>
           <span className="hidden text-xs font-semibold text-white/70 lg:block">{tr('Counted once it’s back')}</span>
         </div>
