@@ -79,6 +79,16 @@ export function categoryIcon(id: string | undefined): IconName | undefined {
   return CATEGORIES.find((c) => c.id === id)?.icon ?? LEGACY_CATEGORIES.find((c) => c.id === id)?.icon ?? (own.some((c) => c.id === id) ? 'tag' : undefined)
 }
 
+/** Image for a built-in category, when it has a supplied illustration. */
+export function categoryImage(id: string | undefined): string | undefined {
+  return id && CATEGORIES.some((c) => c.id === id) ? `/category-icons/${id}.svg` : undefined
+}
+
+/** Transparent illustration for category capsules. */
+export function categoryStampImage(id: string | undefined): string | undefined {
+  return id && CATEGORIES.some((c) => c.id === id) ? `/icons/stamps/${id}-stamp.svg` : undefined
+}
+
 /** Categories ordered by how often the student used them; ties keep the default order. */
 export function byMostUsed(transactions: Transaction[]): Category[] {
   const uses = new Map<string, number>()

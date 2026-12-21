@@ -49,8 +49,14 @@
  * Same tokens, dark values. Chosen in the profile menu: Light / Dark / Device.
  * "Device" = no data-theme attribute → follows the phone/computer setting. */
 @layer base {
+  :root {
+    --capsule-bg: #f3f4f4;
+    --capsule-text: #1d1f1e;
+  }
   :root[data-theme='dark'] {
     color-scheme: dark; /* dark date pickers, scrollbars, etc. */
+    --capsule-bg: #111112;
+    --capsule-text: #ffffff;
     --color-ink: #eef0ef;
     --color-page: #111312;
     --color-card: #1c1e1d;
@@ -70,6 +76,8 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
       color-scheme: dark;
+      --capsule-bg: #111112;
+      --capsule-text: #ffffff;
       --color-ink: #eef0ef;
       --color-page: #111312;
       --color-card: #1c1e1d;

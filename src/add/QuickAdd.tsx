@@ -22,6 +22,8 @@ import { AdjustmentDialog } from './AdjustmentDialog.tsx'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { Icon, Segmented, Switch } from '../ui/kit.tsx'
+import { CategoryCapsuleContent } from '../ui/CategoryCapsule.tsx'
+import { CAPSULE_CLASS, capsuleStyle } from '../ui/capsule.ts'
 import { byMostUsed, categoryLabel, lastUsedWalletId } from './categories.ts'
 import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from './keypad.ts'
 import { MAX_SPLIT, parseNames, splitBill } from './split.ts'
@@ -311,7 +313,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         {mode === 'income' && !utang && (
           <fieldset className="mt-3">
             <legend className="mb-2 text-sm font-extrabold text-muted">{tr('Where did it come from?')}</legend>
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Where did it come from?')}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Where did it come from?')}>
               {SOURCES.map((s) => (
                 <button
                   key={s}
@@ -319,13 +321,10 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
                   role="radio"
                   aria-checked={source === s}
                   onClick={() => setSource(s)}
-                  className={`flex min-h-12 items-center justify-center rounded-full border-2 px-2 text-center leading-tight font-extrabold md:rounded-2xl ${
-                    source === s
-                      ? 'border-ink bg-ink text-card md:border-blue md:bg-blue-tint md:text-blue'
-                      : 'border-transparent bg-pebble-2 md:bg-pebble md:hover:bg-pebble-2'
-                  }`}
+                  className={`${CAPSULE_CLASS} min-h-12 w-full justify-center rounded-[18px] px-3 text-center hover:brightness-110 ${source === s ? 'ring-2 ring-blue' : ''}`}
+                  style={capsuleStyle(undefined, s)}
                 >
-                  {SOURCE_LABEL[s]}
+                  <span className="relative z-0">{SOURCE_LABEL[s]}</span>
                 </button>
               ))}
             </div>
@@ -350,7 +349,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         {mode === 'expense' && !utang && (
           <fieldset className="mt-3">
             <legend className="mb-2 hidden text-sm font-extrabold text-muted md:block">{tr('Category')}</legend>
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Category')}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Category')}>
               {(showMore ? categories : categories.slice(0, 5)).map((c) => (
                 <button
                   key={c.id}
@@ -358,14 +357,10 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
                   role="radio"
                   aria-checked={categoryId === c.id}
                   onClick={() => setCategoryId(c.id)}
-                  className={`flex min-h-12 items-center justify-center gap-2 rounded-full border-2 font-extrabold md:rounded-2xl ${
-                    categoryId === c.id
-                      ? 'border-ink bg-ink text-card md:border-blue md:bg-blue-tint md:text-blue'
-                      : 'border-transparent bg-pebble-2 md:bg-pebble md:hover:bg-pebble-2'
-                  }`}
+                  className={`${CAPSULE_CLASS} min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5 hover:brightness-110 ${categoryId === c.id ? 'ring-2 ring-blue' : ''}`}
+                  style={capsuleStyle(c.id)}
                 >
-                  <Icon name={c.icon} className="hidden size-5 md:block" />
-                  {c.label}
+                  <CategoryCapsuleContent categoryId={c.id} label={c.label} variant="stamp-only" />
                 </button>
               ))}
               {!showMore && (

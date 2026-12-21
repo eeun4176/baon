@@ -7,9 +7,10 @@
 import { useState, type FormEvent } from 'react'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
 import { categoryLabel, LEGACY_CATEGORIES, pickableCategories } from '../add/categories.ts'
-import { MAX_PRESETS, presetIcon, type Preset } from '../add/presets.ts'
+import { MAX_PRESETS, type Preset } from '../add/presets.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
+import { CategoryIcon } from '../ui/CategoryIcon.tsx'
 import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { tr } from '../i18n/i18n.ts'
@@ -74,7 +75,7 @@ function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone:
       <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Category')}>
         {categories.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={`${pill(categoryId === c.id)} flex items-center gap-1.5`}>
-            <Icon name={c.icon} className="size-4" /> {c.label}
+            <CategoryIcon categoryId={c.id} className="size-4" /> {c.label}
           </button>
         ))}
       </div>
@@ -152,7 +153,9 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
         <ul className="mt-4 divide-y divide-page rounded-3xl bg-page/60">
           {draft.map((p, i) => (
             <li key={p.id} className="flex items-center gap-2 py-2 pr-1 pl-3">
-              <Icon name={presetIcon(p)} className="size-5 shrink-0 text-blue" />
+              {p.icon
+                ? <Icon name={p.icon} className="size-5 shrink-0 text-blue" />
+                : <CategoryIcon categoryId={p.categoryId} className="size-5 shrink-0" />}
               <button type="button" onClick={() => setEditing(i)} className="min-w-0 flex-1 rounded-xl py-1 text-left">
                 <span className="block truncate font-black">{p.label} {formatPeso(p.amountCentavos)}</span>
                 <span className="block truncate text-sm font-semibold text-muted">

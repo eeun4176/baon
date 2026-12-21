@@ -5,23 +5,23 @@
  * Kind wording: a limit is a gentle reminder, never a block · the daily budget already accounts for it.
  */
 import { Link } from 'react-router'
-import { categoryIcon, categoryLabel } from '../add/categories.ts'
+import { categoryLabel } from '../add/categories.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { limitStatuses, type LimitStatus } from '../plan/limits.ts'
 import { useSession } from '../session.ts'
+import { CategoryIcon } from '../ui/CategoryIcon.tsx'
 import { Pill, Icon } from '../ui/kit.tsx'
 import { tr } from '../i18n/i18n.ts'
 
 /** One limit: name, chip, bar, numbers. */
 export function LimitRow({ s }: { s: LimitStatus }) {
   const reached = s.spent >= s.limit
-  const icon = categoryIcon(s.categoryId) ?? 'tag'
   const chip = s.level === 'over' && s.spent > s.limit ? tr('Over limit') : reached ? tr('Limit reached') : s.level === 'close' ? tr('Almost there') : null
   return (
     <div className="flex flex-col gap-2 rounded-[20px] bg-page p-4">
       <div className="flex items-center justify-between gap-2.5">
         <span className="flex min-w-0 items-center gap-2 font-black">
-          <Icon name={icon} className="size-[1.125rem] shrink-0 text-blue" />
+          <CategoryIcon categoryId={s.categoryId} className="size-[1.125rem] shrink-0" />
           <span className="truncate">{categoryLabel(s.categoryId)}</span>
         </span>
         {chip && <Pill tone="amber">{chip}</Pill>}

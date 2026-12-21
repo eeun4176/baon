@@ -7,9 +7,11 @@
  */
 import { useMemo, useState } from 'react'
 import { lastUsedWalletId } from '../add/categories.ts'
-import { presetIcon, suggestPreset, type Preset } from '../add/presets.ts'
+import { suggestPreset, type Preset } from '../add/presets.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
+import { CategoryCapsuleContent } from '../ui/CategoryCapsule.tsx'
+import { CAPSULE_CLASS, capsuleStyle } from '../ui/capsule.ts'
 import { Icon } from '../ui/kit.tsx'
 import { PresetEditor } from './PresetEditor.tsx'
 import { tr } from '../i18n/i18n.ts'
@@ -62,7 +64,7 @@ export function OneTapAdd() {
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
+      <div className="mt-3 grid grid-cols-3 gap-2 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
         {presets.items.map((p, i) => (
           <button
             key={p.id}
@@ -70,15 +72,14 @@ export function OneTapAdd() {
             disabled={busy !== null}
             onClick={() => log(p)}
             aria-label={tr('Add {0}, {1}', p.label, formatPeso(p.amountCentavos))}
-            className="flex min-h-[3.375rem] min-w-0 animate-rise items-center justify-center gap-2 rounded-[18px] bg-page px-3 font-extrabold hover:bg-pebble active:bg-pebble disabled:opacity-60 lg:min-h-15 lg:gap-2.5 lg:rounded-[20px] lg:text-base"
-            style={{ animationDelay: `${i * 30}ms` }}
+            className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
+            style={{ ...capsuleStyle(p.categoryId), animationDelay: `${i * 30}ms` }}
           >
-            <Icon name={presetIcon(p)} className="size-5 shrink-0 text-blue lg:size-[1.375rem]" />
-            <span className="truncate">{p.label} {formatPeso(p.amountCentavos)}</span>
+            <CategoryCapsuleContent categoryId={p.categoryId} label={`${p.label} ${formatPeso(p.amountCentavos)}`} variant="stamp-only" />
           </button>
         ))}
         {presets.items.length === 0 && (
-          <button type="button" onClick={() => setEditor('new')} className="col-span-2 flex min-h-14 items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-pebble-2 font-extrabold text-blue lg:col-span-4">
+          <button type="button" onClick={() => setEditor('new')} className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-dashed border-pebble-2 px-5 font-extrabold text-blue">
             <Icon name="plus" className="size-5" /> {tr('Add a one-tap button')}</button>
         )}
       </div>

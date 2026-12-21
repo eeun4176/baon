@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '../ledger/ledger.ts'
 import { parsePeso } from '../ledger/money.ts'
-import { byMostUsed, categoryIcon, categoryLabel, lastUsedWalletId, pickableCategories, setOwnCategories } from './categories.ts'
+import { byMostUsed, categoryIcon, categoryImage, categoryLabel, categoryStampImage, lastUsedWalletId, pickableCategories, setOwnCategories } from './categories.ts'
 import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from './keypad.ts'
 
 /** Presses keys in order from an empty amount. */
@@ -61,6 +61,14 @@ describe('categories', () => {
     expect(pickableCategories().map((c) => c.id)).not.toContain('snacks')
     expect(categoryLabel('snacks')).toBe('Snacks')
     expect(categoryIcon('snacks')).toBe('cup')
+  })
+
+  it('uses supplied illustrations for built-in categories only', () => {
+    expect(categoryImage('food')).toBe('/category-icons/food.svg')
+    expect(categoryStampImage('food')).toBe('/icons/stamps/food-stamp.svg')
+    expect(categoryImage('own-milk-tea')).toBeUndefined()
+    expect(categoryStampImage('own-milk-tea')).toBeUndefined()
+    expect(categoryImage('snacks')).toBeUndefined()
   })
 
   it('moves the most-used categories to the front', () => {

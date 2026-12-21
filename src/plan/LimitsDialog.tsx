@@ -9,6 +9,7 @@ import { LEGACY_CATEGORIES, MAX_OWN, OWN_NAME_MAX, pickableCategories } from '..
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
+import { CategoryIcon } from '../ui/CategoryIcon.tsx'
 import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { cycleStart, spentThisCycle, type Limits } from './limits.ts'
@@ -91,7 +92,7 @@ export function LimitsDialog({ onClose }: { onClose: () => void }) {
         <ul className="mt-3 divide-y divide-page">
           {rows.map((c) => (
             <li key={c.id} className="flex items-center gap-3 py-2.5">
-              <Icon name={c.icon} className="size-5 shrink-0 text-blue" />
+              <CategoryIcon categoryId={c.id} className="size-5 shrink-0" />
               <label htmlFor={`limit-${c.id}`} className="min-w-0 flex-1">
                 <span className="block font-black break-words">{c.label}</span>
                 <span className="block text-sm font-semibold text-muted">{tr('{0} spent', formatPeso(Math.max(0, spent.get(c.id) ?? 0)))}</span>
