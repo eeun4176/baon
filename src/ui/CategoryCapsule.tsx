@@ -5,7 +5,7 @@ import type { IconName } from './kit.tsx'
 import { Icon } from './kit.tsx'
 
 /** Label, optional category tile, and a decorative stamp kept behind the text. */
-export function CategoryCapsuleContent({ categoryId, label, icon, variant = 'default' }: { categoryId: string; label: string; icon?: IconName; variant?: 'default' | 'stamp-only' }) {
+export function CategoryCapsuleContent({ categoryId, label, suffix, icon, variant = 'default' }: { categoryId: string; label: string; suffix?: string; icon?: IconName; variant?: 'default' | 'stamp-only' }) {
   const tileColor = CATEGORY_WASH[categoryId] ?? CATEGORY_WASH.other
   const hasImage = categoryImage(categoryId) !== undefined
   const stamp = categoryStampImage(categoryId)
@@ -24,7 +24,10 @@ export function CategoryCapsuleContent({ categoryId, label, icon, variant = 'def
               : <Icon name={categoryIcon(categoryId) ?? 'tag'} className="size-5" />}
         </span>
       )}
-      <span className="relative z-0 min-w-0 truncate">{label}</span>
+      <span className="relative z-0 flex min-w-0 items-center gap-1">
+        <span className="min-w-0 truncate">{label}</span>
+        {suffix && <span className="shrink-0">{suffix}</span>}
+      </span>
       {stamp && (
         <img
           src={stamp}

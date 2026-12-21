@@ -64,7 +64,7 @@ export function OneTapAdd() {
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
         {presets.items.map((p, i) => (
           <button
             key={p.id}
@@ -75,7 +75,7 @@ export function OneTapAdd() {
             className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
             style={{ ...capsuleStyle(p.categoryId), animationDelay: `${i * 30}ms` }}
           >
-            <CategoryCapsuleContent categoryId={p.categoryId} label={`${p.label} ${formatPeso(p.amountCentavos)}`} variant="stamp-only" />
+            <CategoryCapsuleContent categoryId={p.categoryId} label={p.label} suffix={formatPeso(p.amountCentavos)} variant="stamp-only" />
           </button>
         ))}
         {presets.items.length === 0 && (
