@@ -29,7 +29,7 @@ export async function setUp(page, context) {
 
 /** Adds an expense with the phone keypad: amount in whole pesos, a category, and a note. */
 export async function addExpense(page, pesos, category, note) {
-  await page.getByRole('button', { name: 'Add expense' }).first().click();
+  await page.getByRole('button', { name: 'Add entry', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add' });
   for (const digit of String(pesos)) await dialog.getByRole('button', { name: digit, exact: true }).click();
   await dialog.getByRole('radio', { name: category }).click();
