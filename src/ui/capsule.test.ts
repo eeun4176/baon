@@ -7,7 +7,9 @@ describe('capsuleStyle', () => {
   })
 
   it('uses the source color for money-in capsules', () => {
-    expect(capsuleStyle(undefined, 'scholarship')['--wash']).toBe('rgba(139, 92, 246, 0.30)')
+    const style = capsuleStyle(undefined, 'scholarship')
+    expect(style['--wash']).toBe('rgba(139, 92, 246, 0.30)')
+    expect(style).not.toHaveProperty('--wash-start')
   })
 
   it('falls back to Other for unknown categories', () => {

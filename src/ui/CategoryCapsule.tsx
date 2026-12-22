@@ -1,8 +1,43 @@
 import { categoryIcon, categoryImage, categoryStampImage } from '../add/categories.ts'
-import { CATEGORY_WASH } from './capsule.ts'
+import { CAPSULE_CLASS, CATEGORY_WASH, type CapsuleStyle } from './capsule.ts'
 import { CategoryIcon } from './CategoryIcon.tsx'
 import type { IconName } from './kit.tsx'
 import { Icon } from './kit.tsx'
+
+/** Decorative stamp positioned at the right edge of a capsule. */
+export function CapsuleStamp({ src }: { src: string }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      className="pointer-events-none absolute -right-1.5 top-1/2 z-[-1] size-14 -translate-y-1/2 rotate-[-12deg] opacity-30 select-none"
+    />
+  )
+}
+
+/** A selectable capsule shared by the category and money-in pickers. */
+export function CapsuleOption({ label, stamp, selected, onSelect, style }: {
+  label: string
+  stamp?: string
+  selected: boolean
+  onSelect: () => void
+  style: CapsuleStyle
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`${CAPSULE_CLASS} min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5 hover:brightness-110 ${selected ? 'ring-2 ring-blue' : ''}`}
+      style={style}
+    >
+      <span className="relative z-0 min-w-0 truncate">{label}</span>
+      {stamp && <CapsuleStamp src={stamp} />}
+    </button>
+  )
+}
 
 /** Label, optional category tile, and a decorative stamp kept behind the text. */
 export function CategoryCapsuleContent({ categoryId, label, suffix, icon, variant = 'default' }: { categoryId: string; label: string; suffix?: string; icon?: IconName; variant?: 'default' | 'stamp-only' }) {
@@ -28,14 +63,7 @@ export function CategoryCapsuleContent({ categoryId, label, suffix, icon, varian
         <span className="min-w-0 truncate">{label}</span>
         {suffix && <span className="shrink-0">{suffix}</span>}
       </span>
-      {stamp && (
-        <img
-          src={stamp}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-1.5 top-1/2 z-[-1] size-14 -translate-y-1/2 rotate-[-12deg] opacity-30 select-none"
-        />
-      )}
+      {stamp && <CapsuleStamp src={stamp} />}
     </>
   )
 }

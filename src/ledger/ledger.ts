@@ -64,7 +64,7 @@ export type Source = (typeof SOURCES)[number]
 export const SOURCE_LABEL: Record<Source, string> = {
   allowance: tr('Allowance'),
   scholarship: tr('Scholarship'),
-  salary: tr('Salary / sideline'),
+  salary: tr('Earnings'),
   gift: tr('Gift'),
   other: tr('Other'),
 }

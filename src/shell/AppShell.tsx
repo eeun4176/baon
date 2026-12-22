@@ -2,7 +2,7 @@
  * AppShell.tsx · The frame around every signed-in screen.
  *
  * Phone/tablet (< 1024px): floating white pill nav (Home · History · Plan · Me) + round blue (+).
- * Desktop (≥ 1024px): sidebar · logo + tagline, Add expense, Home · History · Plan ·
+ * Desktop (≥ 1024px): sidebar · logo + tagline, Add entry, Home · History · Plan ·
  *   Streak · Me, then Backup · Help & privacy, storage used and the profile at the bottom.
  *   Collapses to icons; starts collapsed below 1024px, expanded on laptops; remembered per device.
  *   Smooth toggle: icons keep the same spot in both states and text never wraps · labels
@@ -191,13 +191,13 @@ export function AppShell() {
           <Link
             to="?add=1"
             state={{ modal: true }}
-            title={collapsed ? tr('Add expense') : undefined}
+            title={collapsed ? tr('Add entry') : undefined}
             className="mb-4 flex h-12 items-center justify-center overflow-hidden rounded-2xl bg-blue font-extrabold whitespace-nowrap text-white shadow-[0_4px_10px_-4px_rgba(30,94,255,0.5)] hover:bg-[#1a52e0]"
           >
             <Icon name="plus" className="size-5 shrink-0" />
             {/* the label's width animates too, so the + glides to the center instead of jumping */}
             <span className={`overflow-hidden transition-[max-width,margin,opacity] duration-300 ease-(--ease-soft) ${collapsed ? 'max-w-0 opacity-0' : 'ml-2 max-w-40 opacity-100'}`}>
-              {tr('Add expense')}</span>
+              {tr('Add entry')}</span>
           </Link>
 
           <ul className="space-y-1">
@@ -247,7 +247,7 @@ export function AppShell() {
         <Link
           to="?add=1"
           state={{ modal: true }}
-          aria-label={tr('Add expense')}
+          aria-label={tr('Add entry')}
           className="grid size-16 shrink-0 place-items-center rounded-full bg-blue text-white shadow-[0_10px_24px_-6px_rgba(30,94,255,0.6)]"
         >
           <Icon name="plus" className="size-8" />

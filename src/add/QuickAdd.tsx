@@ -22,9 +22,9 @@ import { AdjustmentDialog } from './AdjustmentDialog.tsx'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { Icon, Segmented, Switch } from '../ui/kit.tsx'
-import { CategoryCapsuleContent } from '../ui/CategoryCapsule.tsx'
-import { CAPSULE_CLASS, capsuleStyle } from '../ui/capsule.ts'
-import { byMostUsed, categoryLabel, lastUsedWalletId } from './categories.ts'
+import { CapsuleOption } from '../ui/CategoryCapsule.tsx'
+import { capsuleStyle } from '../ui/capsule.ts'
+import { byMostUsed, categoryLabel, categoryStampImage, lastUsedWalletId } from './categories.ts'
 import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from './keypad.ts'
 import { MAX_SPLIT, parseNames, splitBill } from './split.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
@@ -315,17 +315,14 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
             <legend className="mb-2 text-sm font-extrabold text-muted">{tr('Where did it come from?')}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Where did it come from?')}>
               {SOURCES.map((s) => (
-                <button
+                <CapsuleOption
                   key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={source === s}
-                  onClick={() => setSource(s)}
-                  className={`${CAPSULE_CLASS} min-h-12 w-full justify-center rounded-[18px] px-3 text-center hover:brightness-110 ${source === s ? 'ring-2 ring-blue' : ''}`}
+                  label={SOURCE_LABEL[s]}
+                  stamp={`/icons/stamps/${s}-stamp.svg`}
+                  selected={source === s}
+                  onSelect={() => setSource(s)}
                   style={capsuleStyle(undefined, s)}
-                >
-                  <span className="relative z-0">{SOURCE_LABEL[s]}</span>
-                </button>
+                />
               ))}
             </div>
             {source !== 'allowance' && (
@@ -351,17 +348,14 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
             <legend className="mb-2 hidden text-sm font-extrabold text-muted md:block">{tr('Category')}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Category')}>
               {(showMore ? categories : categories.slice(0, 5)).map((c) => (
-                <button
+                <CapsuleOption
                   key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={categoryId === c.id}
-                  onClick={() => setCategoryId(c.id)}
-                  className={`${CAPSULE_CLASS} min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5 hover:brightness-110 ${categoryId === c.id ? 'ring-2 ring-blue' : ''}`}
+                  label={c.label}
+                  stamp={categoryStampImage(c.id)}
+                  selected={categoryId === c.id}
+                  onSelect={() => setCategoryId(c.id)}
                   style={capsuleStyle(c.id)}
-                >
-                  <CategoryCapsuleContent categoryId={c.id} label={c.label} variant="stamp-only" />
-                </button>
+                />
               ))}
               {!showMore && (
                 <button type="button" onClick={() => setShowMore(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-transparent bg-pebble-2 font-extrabold md:rounded-2xl md:bg-pebble">
