@@ -52,11 +52,15 @@
   :root {
     --capsule-bg: #f3f4f4;
     --capsule-text: #1d1f1e;
+    --capsule-form-bg: #f1f2f3;
+    --capsule-form-stamp-opacity: 0.45;
   }
   :root[data-theme='dark'] {
     color-scheme: dark; /* dark date pickers, scrollbars, etc. */
     --capsule-bg: #111112;
     --capsule-text: #ffffff;
+    --capsule-form-bg: #111112;
+    --capsule-form-stamp-opacity: 0.3;
     --color-ink: #eef0ef;
     --color-page: #111312;
     --color-card: #1c1e1d;
@@ -78,6 +82,8 @@
       color-scheme: dark;
       --capsule-bg: #111112;
       --capsule-text: #ffffff;
+      --capsule-form-bg: #111112;
+      --capsule-form-stamp-opacity: 0.3;
       --color-ink: #eef0ef;
       --color-page: #111312;
       --color-card: #1c1e1d;

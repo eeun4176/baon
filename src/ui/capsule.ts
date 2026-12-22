@@ -21,9 +21,9 @@ const INCOME_WASH: Record<Source, string> = {
   other: 'rgba(123, 132, 148, 0.30)',
 }
 
-export const CAPSULE_CLASS = 'relative isolate inline-flex max-w-full items-center gap-2.5 overflow-hidden bg-[var(--capsule-bg)] text-[15px] leading-none font-extrabold text-[var(--capsule-text)] before:pointer-events-none before:absolute before:inset-0 before:z-[-2] before:bg-[linear-gradient(90deg,transparent_25%,var(--wash))] before:content-[\'\']'
+export const CAPSULE_CLASS = 'relative isolate inline-flex max-w-full items-center gap-2.5 overflow-hidden bg-[var(--capsule-bg)] text-[15px] leading-none font-extrabold text-[var(--capsule-text)] before:pointer-events-none before:absolute before:inset-0 before:z-[-2] before:bg-[linear-gradient(90deg,transparent_var(--wash-start,25%),var(--wash))] before:content-[\'\']'
 
-export type CapsuleStyle = CSSProperties & { '--wash': string }
+export type CapsuleStyle = CSSProperties & { '--wash': string; '--wash-start'?: string; '--capsule-bg'?: string }
 
 /** Wash behind a transaction capsule, keyed by its expense category or income source. */
 export function capsuleStyle(categoryId?: string, source?: Source): CapsuleStyle {

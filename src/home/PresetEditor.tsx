@@ -4,13 +4,15 @@
  * category, wallet ("Last used" or a fixed wallet).
  * Changes stay in a draft until Save, so Cancel / Esc throws them away; Save shows Undo.
  */
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
-import { categoryLabel, LEGACY_CATEGORIES, pickableCategories } from '../add/categories.ts'
+import { categoryImage, categoryLabel, categoryStampImage, LEGACY_CATEGORIES, pickableCategories } from '../add/categories.ts'
 import { MAX_PRESETS, type Preset } from '../add/presets.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { CategoryIcon } from '../ui/CategoryIcon.tsx'
+import { CapsuleOption } from '../ui/CategoryCapsule.tsx'
+import { CATEGORY_WASH, capsuleStyle } from '../ui/capsule.ts'
 import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { tr } from '../i18n/i18n.ts'
@@ -21,6 +23,9 @@ const pill = (on: boolean) => `min-h-11 rounded-full px-4 font-extrabold ${on ? 
 const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
 const grayButton = 'min-h-13 flex-1 rounded-full bg-pebble px-6 text-lg font-extrabold hover:bg-pebble-2'
 const iconButton = 'grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-pebble hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent'
+
+/** Keeps the moved row's entrance animation in sync with its new position. */
+const MOVE_ANIMATION_MS = 320
 
 /** Name/amount/category/wallet form for one button. */
 function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone: (p: Preset) => void; onBack: () => void }) {
@@ -72,11 +77,21 @@ function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone:
       </div>
 
       <p className={`${label} mt-4`}>{tr('Category')}</p>
-      <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label={tr('Category')}>
+      <div className="mt-1.5 grid grid-cols-2 gap-[10px] min-[460px]:grid-cols-3" role="group" aria-label={tr('Category')}>
         {categories.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={`${pill(categoryId === c.id)} flex items-center gap-1.5`}>
-            <CategoryIcon categoryId={c.id} className="size-4" /> {c.label}
-          </button>
+          <CapsuleOption
+            key={c.id}
+            label={c.label}
+            stamp={categoryStampImage(c.id)}
+            selected={categoryId === c.id}
+            onSelect={() => setCategoryId(c.id)}
+            style={capsuleStyle(c.id)}
+            layout="form"
+          >
+            <span className="relative z-0 min-w-0 truncate text-left font-extrabold">
+              {c.label}
+            </span>
+          </CapsuleOption>
         ))}
       </div>
 
@@ -107,12 +122,38 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
   const [draft, setDraft] = useState(presets.items)
   const [editing, setEditing] = useState<number | 'new' | null>(startNew ? 'new' : null)
   const [busy, setBusy] = useState(false)
+  const [movingId, setMovingId] = useState<string | null>(null)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const moveTimer = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    if (moveTimer.current !== null) window.clearTimeout(moveTimer.current)
+  }, [])
 
   /** Moves button `i` up (-1) or down (+1). */
   function move(i: number, by: -1 | 1) {
+    if (i + by < 0 || i + by >= draft.length) return
     const next = [...draft]
     ;[next[i], next[i + by]] = [next[i + by], next[i]]
     setDraft(next)
+    animateMove(draft[i].id)
+  }
+
+  /** Moves a dragged button to its new position. */
+  function moveTo(from: number, to: number) {
+    if (from === to || from < 0 || from >= draft.length || to < 0 || to >= draft.length) return
+    const next = [...draft]
+    const [item] = next.splice(from, 1)
+    next.splice(to, 0, item)
+    setDraft(next)
+    animateMove(item.id)
+  }
+
+  /** Animates the whole row after it changes position. */
+  function animateMove(id: string) {
+    setMovingId(id)
+    if (moveTimer.current !== null) window.clearTimeout(moveTimer.current)
+    moveTimer.current = window.setTimeout(() => setMovingId((current) => current === id ? null : current), MOVE_ANIMATION_MS)
   }
 
   /** Puts the finished form back into the draft list. */
@@ -140,30 +181,63 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
   const title = editing === null ? tr('One-tap buttons') : preset ? tr('Edit {0}', preset.label) : tr('New one-tap button')
   if (editing !== null) {
     return (
-      <Modal title={title} onClose={onClose}>
+      <Modal title={title} onClose={onClose} showClose={false}>
         <PresetForm key={String(editing)} preset={preset} onDone={done} onBack={() => (startNew && draft === presets.items ? onClose() : setEditing(null))} />
       </Modal>
     )
   }
 
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={onClose} showClose={false} headerSpacing="mb-2">
       <p className="font-semibold text-muted">{tr('One tap logs the expense. Up to {0} buttons.', MAX_PRESETS)}</p>
       {draft.length ? (
-        <ul className="mt-4 divide-y divide-page rounded-3xl bg-page/60">
+        <ul className="mt-4 space-y-2">
           {draft.map((p, i) => (
-            <li key={p.id} className="flex items-center gap-2 py-2 pr-1 pl-3">
-              {p.icon
-                ? <Icon name={p.icon} className="size-5 shrink-0 text-blue" />
-                : <CategoryIcon categoryId={p.categoryId} className="size-5 shrink-0" />}
+            <li
+              key={p.id}
+              onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' }}
+              onDrop={(e) => {
+                e.preventDefault()
+                const id = e.dataTransfer.getData('text/plain')
+                const from = draft.findIndex((item) => item.id === id)
+                if (from >= 0) moveTo(from, i)
+                setDraggingId(null)
+              }}
+              className={`flex min-h-16 items-center gap-2 rounded-[22px] bg-page px-2 py-3 ${movingId === p.id ? 'animate-rise' : ''} ${draggingId === p.id ? 'opacity-50' : ''}`}
+            >
+              <button
+                type="button"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('text/plain', p.id)
+                  setDraggingId(p.id)
+                }}
+                onDragEnd={() => setDraggingId(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); move(i, -1) }
+                  else if (e.key === 'ArrowDown' && i < draft.length - 1) { e.preventDefault(); move(i, 1) }
+                }}
+                aria-label={tr('Reorder {0}', p.label)}
+                aria-keyshortcuts="ArrowUp ArrowDown"
+                className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-muted hover:bg-pebble active:cursor-grabbing"
+              >
+                <Icon name="grip-vertical" className="size-5" />
+              </button>
+              <div
+                className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl"
+                style={{ backgroundColor: CATEGORY_WASH[p.categoryId] ?? CATEGORY_WASH.other }}
+              >
+                {p.icon
+                  ? <Icon name={p.icon} className="size-6 text-blue" />
+                  : <CategoryIcon categoryId={p.categoryId} className={categoryImage(p.categoryId) ? 'size-full' : 'size-6'} />}
+              </div>
               <button type="button" onClick={() => setEditing(i)} className="min-w-0 flex-1 rounded-xl py-1 text-left">
-                <span className="block truncate font-black">{p.label} {formatPeso(p.amountCentavos)}</span>
-                <span className="block truncate text-sm font-semibold text-muted">
+                <span className="block truncate text-[15px] leading-5 font-black">{p.label} {formatPeso(p.amountCentavos)}</span>
+                <span className="block truncate text-sm leading-5 font-semibold text-muted">
                   {categoryLabel(p.categoryId)} · {wallets.find((w) => w.id === p.walletId)?.name ?? tr('Last used wallet')}
                 </span>
               </button>
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={tr('Move {0} up', p.label)} className={iconButton}><Icon name="chevron-up" className="size-5" /></button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === draft.length - 1} aria-label={tr('Move {0} down', p.label)} className={iconButton}><Icon name="chevron-down" className="size-5" /></button>
               <button type="button" onClick={() => setDraft(draft.filter((_, j) => j !== i))} aria-label={tr('Delete {0}', p.label)} className={iconButton}><Icon name="trash" className="size-5" /></button>
             </li>
           ))}

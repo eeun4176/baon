@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { categoryIcon, categoryImage, categoryStampImage } from '../add/categories.ts'
 import { CAPSULE_CLASS, CATEGORY_WASH, type CapsuleStyle } from './capsule.ts'
 import { CategoryIcon } from './CategoryIcon.tsx'
@@ -5,36 +6,47 @@ import type { IconName } from './kit.tsx'
 import { Icon } from './kit.tsx'
 
 /** Decorative stamp positioned at the right edge of a capsule. */
-export function CapsuleStamp({ src }: { src: string }) {
+export function CapsuleStamp({ src, size = 'regular' }: { src: string; size?: 'regular' | 'form' }) {
+  const formStamp = size === 'form'
   return (
     <img
       src={src}
       alt=""
       aria-hidden="true"
-      className="pointer-events-none absolute -right-1.5 top-1/2 z-[-1] size-14 -translate-y-1/2 rotate-[-12deg] opacity-30 select-none"
+      className={`pointer-events-none absolute ${formStamp ? '-right-2 size-[52px]' : '-right-1.5 size-14'} top-1/2 z-[-1] -translate-y-1/2 rotate-[-12deg] ${formStamp ? '' : 'opacity-30'} select-none`}
+      style={formStamp ? { opacity: 'var(--capsule-form-stamp-opacity)' } : undefined}
     />
   )
 }
 
 /** A selectable capsule shared by the category and money-in pickers. */
-export function CapsuleOption({ label, stamp, selected, onSelect, style }: {
+export function CapsuleOption({ label, stamp, selected, onSelect, style, layout = 'grid', children }: {
   label: string
   stamp?: string
   selected: boolean
   onSelect: () => void
   style: CapsuleStyle
+  layout?: 'grid' | 'form'
+  children?: ReactNode
 }) {
+  const optionStyle = layout === 'form'
+    ? { ...style, '--wash-start': '40%', '--capsule-bg': 'var(--capsule-form-bg)' }
+    : style
+  const layoutClass = layout === 'form'
+    ? 'h-12 w-full min-w-0 justify-start rounded-full px-4'
+    : 'min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5'
   return (
     <button
       type="button"
-      role="radio"
-      aria-checked={selected}
+      role={layout === 'form' ? undefined : 'radio'}
+      aria-checked={layout === 'form' ? undefined : selected}
+      aria-pressed={layout === 'form' ? selected : undefined}
       onClick={onSelect}
-      className={`${CAPSULE_CLASS} min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5 hover:brightness-110 ${selected ? 'ring-2 ring-blue' : ''}`}
-      style={style}
+      className={`${CAPSULE_CLASS} ${layoutClass} hover:brightness-110 ${selected ? 'ring-2 ring-blue' : ''}`}
+      style={optionStyle}
     >
-      <span className="relative z-0 min-w-0 truncate">{label}</span>
-      {stamp && <CapsuleStamp src={stamp} />}
+      {children ?? <span className="relative z-0 min-w-0 truncate">{label}</span>}
+      {stamp && <CapsuleStamp src={stamp} size={layout === 'form' ? 'form' : 'regular'} />}
     </button>
   )
 }
