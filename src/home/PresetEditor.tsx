@@ -4,7 +4,7 @@
  * category, wallet ("Last used" or a fixed wallet).
  * Changes stay in a draft until Save, so Cancel / Esc throws them away; Save shows Undo.
  */
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
 import { categoryImage, categoryLabel, categoryStampImage, LEGACY_CATEGORIES, pickableCategories } from '../add/categories.ts'
 import { MAX_PRESETS, type Preset } from '../add/presets.ts'
@@ -23,9 +23,6 @@ const pill = (on: boolean) => `min-h-11 rounded-full px-4 font-extrabold ${on ? 
 const mainButton = 'min-h-13 flex-1 rounded-full bg-blue px-6 text-lg font-extrabold text-white disabled:opacity-60'
 const grayButton = 'min-h-13 flex-1 rounded-full bg-pebble px-6 text-lg font-extrabold hover:bg-pebble-2'
 const iconButton = 'grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-pebble hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent'
-
-/** Keeps the moved row's entrance animation in sync with its new position. */
-const MOVE_ANIMATION_MS = 320
 
 /** Name/amount/category/wallet form for one button. */
 function PresetForm({ preset, onDone, onBack }: { preset: Preset | null; onDone: (p: Preset) => void; onBack: () => void }) {
@@ -122,38 +119,210 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
   const [draft, setDraft] = useState(presets.items)
   const [editing, setEditing] = useState<number | 'new' | null>(startNew ? 'new' : null)
   const [busy, setBusy] = useState(false)
-  const [movingId, setMovingId] = useState<string | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
-  const moveTimer = useRef<number | null>(null)
+  const dragBoundsRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const rowRefs = useRef(new Map<string, HTMLLIElement>())
+  const previousPositions = useRef<Map<string, number> | null>(null)
+  const moveFrame = useRef<number | null>(null)
+  const dragFrame = useRef<number | null>(null)
+  const settleFrame = useRef<number | null>(null)
+  const settleTimer = useRef<number | null>(null)
+  const dragOrder = useRef<Preset[] | null>(null)
+  const settleRef = useRef<{ id: string; clone: HTMLLIElement; left: number; top: number } | null>(null)
+  const dragRef = useRef<{
+    id: string
+    pointerId: number
+    grabOffsetX: number
+    grabOffsetY: number
+    pointerX: number
+    pointerY: number
+    left: number
+    top: number
+    rowHeight: number
+    slotTops: number[]
+    slotCenters: number[]
+    baseTops: Map<string, number>
+    clone: HTMLLIElement
+  } | null>(null)
 
   useEffect(() => () => {
-    if (moveTimer.current !== null) window.clearTimeout(moveTimer.current)
+    if (moveFrame.current !== null) window.cancelAnimationFrame(moveFrame.current)
+    if (dragFrame.current !== null) window.cancelAnimationFrame(dragFrame.current)
+    if (settleFrame.current !== null) window.cancelAnimationFrame(settleFrame.current)
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current)
+    for (const clone of [dragRef.current?.clone, settleRef.current?.clone]) {
+      if (!clone) continue
+      if (clone.matches(':popover-open')) clone.hidePopover()
+      clone.remove()
+    }
   }, [])
 
-  /** Moves button `i` up (-1) or down (+1). */
+  /** Captures the rows' current visual positions before the list is reordered. */
+  function capturePositions() {
+    previousPositions.current = new Map(
+      [...rowRefs.current].map(([id, row]) => [id, row.getBoundingClientRect().top]),
+    )
+  }
+
+  function finishDragSettle() {
+    const settling = settleRef.current
+    if (!settling) return
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current)
+    if (settling.clone.matches(':popover-open')) settling.clone.hidePopover()
+    settleTimer.current = null
+    settling.clone.remove()
+    const row = rowRefs.current.get(settling.id)
+    if (row) {
+      row.style.visibility = ''
+      row.removeAttribute('aria-hidden')
+      row.style.transitionProperty = ''
+      row.style.transform = ''
+    }
+    settleRef.current = null
+    setDraggingId(null)
+  }
+
+  useLayoutEffect(() => {
+    const previous = previousPositions.current
+    previousPositions.current = null
+    if (!previous) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const settling = settleRef.current
+
+    if (moveFrame.current !== null) window.cancelAnimationFrame(moveFrame.current)
+    const movedRows: HTMLLIElement[] = []
+    for (const [id, row] of rowRefs.current) {
+      row.style.transitionProperty = 'none'
+      row.style.transform = ''
+      const rect = row.getBoundingClientRect()
+      if (settling?.id === id) {
+        row.style.visibility = 'hidden'
+        continue
+      }
+      const oldTop = previous.get(id)
+      if (oldTop === undefined) continue
+      const offset = oldTop - rect.top
+      if (offset && !reduceMotion) {
+        row.style.transform = `translateY(${offset}px)`
+        movedRows.push(row)
+      } else {
+        row.style.transitionProperty = ''
+      }
+    }
+
+    if (movedRows.length) {
+      movedRows[0].getBoundingClientRect()
+      moveFrame.current = window.requestAnimationFrame(() => {
+        for (const row of movedRows) {
+          row.style.transitionProperty = ''
+          row.style.transform = ''
+        }
+        moveFrame.current = null
+      })
+    }
+
+    if (settling) {
+      if (settleFrame.current !== null) window.cancelAnimationFrame(settleFrame.current)
+      settleFrame.current = window.requestAnimationFrame(() => {
+        settleFrame.current = null
+        const row = rowRefs.current.get(settling.id)
+        if (!row) return finishDragSettle()
+        const rect = row.getBoundingClientRect()
+        settling.clone.style.transitionProperty = reduceMotion ? 'none' : 'transform'
+        settling.clone.style.transitionDuration = reduceMotion ? '0ms' : '220ms'
+        settling.clone.style.transitionTimingFunction = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+        settling.clone.style.transform = `translate3d(${rect.left - settling.left}px, ${rect.top - settling.top}px, 0)`
+        settleTimer.current = window.setTimeout(finishDragSettle, reduceMotion ? 0 : 220)
+      })
+    }
+  }, [draft])
+
+  /** Swaps button `i` with its neighbor. */
   function move(i: number, by: -1 | 1) {
     if (i + by < 0 || i + by >= draft.length) return
+    capturePositions()
     const next = [...draft]
     ;[next[i], next[i + by]] = [next[i + by], next[i]]
     setDraft(next)
-    animateMove(draft[i].id)
   }
 
-  /** Moves a dragged button to its new position. */
-  function moveTo(from: number, to: number) {
-    if (from === to || from < 0 || from >= draft.length || to < 0 || to >= draft.length) return
-    const next = [...draft]
-    const [item] = next.splice(from, 1)
-    next.splice(to, 0, item)
+  /** Keeps a floating copy under the pointer and previews swaps without rerendering. */
+  function updateDrag() {
+    const dragging = dragRef.current
+    const order = dragOrder.current
+    const list = listRef.current
+    if (!dragging || !order || !list) return
+    const listRect = list.getBoundingClientRect()
+    const boundsRect = dragBoundsRef.current?.getBoundingClientRect()
+    if (!boundsRect) return
+    const left = Math.min(
+      Math.max(dragging.pointerX - dragging.grabOffsetX, boundsRect.left),
+      Math.max(boundsRect.left, boundsRect.right - dragging.clone.offsetWidth),
+    )
+    const top = Math.min(
+      Math.max(dragging.pointerY - dragging.grabOffsetY, boundsRect.top),
+      Math.max(boundsRect.top, boundsRect.bottom - dragging.rowHeight),
+    )
+    dragging.clone.style.transform = `translate3d(${left - dragging.left}px, ${top - dragging.top}px, 0)`
+    const centerY = top - listRect.top + dragging.rowHeight / 2
+    const from = order.findIndex((item) => item.id === dragging.id)
+    if (from < 0) return
+    let to = from
+    if (top <= boundsRect.top + 1) {
+      to = 0
+    } else if (top >= boundsRect.bottom - dragging.rowHeight - 1) {
+      to = order.length - 1
+    } else {
+      while (to > 0 && centerY <= dragging.slotCenters[to - 1]) to--
+      while (to < order.length - 1 && centerY >= dragging.slotCenters[to + 1]) to++
+    }
+    if (from === to) return
+
+    for (let index = from; index < to; index++) {
+      ;[order[index], order[index + 1]] = [order[index + 1], order[index]]
+    }
+    for (let index = from; index > to; index--) {
+      ;[order[index], order[index - 1]] = [order[index - 1], order[index]]
+    }
+    order.forEach((item, index) => {
+      const row = rowRefs.current.get(item.id)
+      const baseTop = dragging.baseTops.get(item.id)
+      if (!row || baseTop === undefined || item.id === dragging.id) return
+      row.style.transform = `translateY(${dragging.slotTops[index] - baseTop}px)`
+    })
+  }
+
+  function dragPointer(e: ReactPointerEvent<HTMLButtonElement>) {
+    const dragging = dragRef.current
+    if (!dragging || dragging.pointerId !== e.pointerId) return
+    dragging.pointerX = e.clientX
+    dragging.pointerY = e.clientY
+    if (dragFrame.current !== null) return
+    dragFrame.current = window.requestAnimationFrame(() => {
+      dragFrame.current = null
+      updateDrag()
+    })
+  }
+
+  function finishDrag(e: ReactPointerEvent<HTMLButtonElement>) {
+    const dragging = dragRef.current
+    if (!dragging || dragging.pointerId !== e.pointerId) return
+    dragging.pointerX = e.clientX
+    dragging.pointerY = e.clientY
+    if (dragFrame.current !== null) {
+      window.cancelAnimationFrame(dragFrame.current)
+      dragFrame.current = null
+    }
+    updateDrag()
+    const next = dragOrder.current
+    const row = rowRefs.current.get(dragging.id)
+    if (!next || !row) return
+    capturePositions()
+    settleRef.current = { id: dragging.id, clone: dragging.clone, left: dragging.left, top: dragging.top }
+    dragRef.current = null
+    dragOrder.current = null
     setDraft(next)
-    animateMove(item.id)
-  }
-
-  /** Animates the whole row after it changes position. */
-  function animateMove(id: string) {
-    setMovingId(id)
-    if (moveTimer.current !== null) window.clearTimeout(moveTimer.current)
-    moveTimer.current = window.setTimeout(() => setMovingId((current) => current === id ? null : current), MOVE_ANIMATION_MS)
   }
 
   /** Puts the finished form back into the draft list. */
@@ -189,31 +358,84 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
 
   return (
     <Modal title={title} onClose={onClose} showClose={false} headerSpacing="mb-2">
-      <p className="font-semibold text-muted">{tr('One tap logs the expense. Up to {0} buttons.', MAX_PRESETS)}</p>
-      {draft.length ? (
-        <ul className="mt-4 space-y-2">
+      <div ref={dragBoundsRef}>
+        <p className="font-semibold text-muted">{tr('One tap logs the expense. Up to {0} buttons.', MAX_PRESETS)}</p>
+        {draft.length ? (
+          <ul ref={listRef} className="relative mt-4 space-y-2">
           {draft.map((p, i) => (
             <li
               key={p.id}
-              onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' }}
-              onDrop={(e) => {
-                e.preventDefault()
-                const id = e.dataTransfer.getData('text/plain')
-                const from = draft.findIndex((item) => item.id === id)
-                if (from >= 0) moveTo(from, i)
-                setDraggingId(null)
+              ref={(row) => {
+                if (row) rowRefs.current.set(p.id, row)
+                else rowRefs.current.delete(p.id)
               }}
-              className={`flex min-h-16 items-center gap-2 rounded-[22px] bg-page px-2 py-3 ${movingId === p.id ? 'animate-rise' : ''} ${draggingId === p.id ? 'opacity-50' : ''}`}
+              className={`relative flex min-h-16 items-center gap-2 rounded-[22px] bg-page px-2 py-3 transition-transform duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${draggingId === p.id ? 'z-20 shadow-lg' : ''}`}
             >
               <button
                 type="button"
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.effectAllowed = 'move'
-                  e.dataTransfer.setData('text/plain', p.id)
+                onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0 || settleRef.current) return
+                  const row = rowRefs.current.get(p.id)
+                  const list = listRef.current
+                  if (!row || !list) return
+                  const rect = row.getBoundingClientRect()
+                  const clone = row.cloneNode(true) as HTMLLIElement
+                  clone.removeAttribute('id')
+                  clone.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'))
+                  clone.setAttribute('aria-hidden', 'true')
+                  clone.setAttribute('inert', '')
+                  clone.setAttribute('popover', 'manual')
+                  clone.classList.add('z-20', 'shadow-lg')
+                  Object.assign(clone.style, {
+                    position: 'fixed',
+                    inset: 'auto',
+                    left: `${rect.left}px`,
+                    top: `${rect.top}px`,
+                    right: 'auto',
+                    bottom: 'auto',
+                    width: `${rect.width}px`,
+                    height: `${rect.height}px`,
+                    maxWidth: 'none',
+                    margin: '0',
+                    boxSizing: 'border-box',
+                    zIndex: '10000',
+                    pointerEvents: 'none',
+                    transitionProperty: 'none',
+                    transform: 'translate3d(0, 0, 0)',
+                    willChange: 'transform',
+                  })
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  document.body.appendChild(clone)
+                  clone.showPopover()
+                  const slotTops = draft.map((item) => rowRefs.current.get(item.id)?.offsetTop ?? 0)
+                  const slotCenters = draft.map((item) => {
+                    const slot = rowRefs.current.get(item.id)
+                    return slot ? slot.offsetTop + slot.offsetHeight / 2 : Number.POSITIVE_INFINITY
+                  })
+                  const baseTops = new Map(draft.map((item) => [item.id, rowRefs.current.get(item.id)?.offsetTop ?? 0]))
+                  dragRef.current = {
+                    id: p.id,
+                    pointerId: e.pointerId,
+                    grabOffsetX: e.clientX - rect.left,
+                    grabOffsetY: e.clientY - rect.top,
+                    pointerX: e.clientX,
+                    pointerY: e.clientY,
+                    left: rect.left,
+                    top: rect.top,
+                    rowHeight: rect.height,
+                    slotTops,
+                    slotCenters,
+                    baseTops,
+                    clone,
+                  }
+                  dragOrder.current = [...draft]
+                  row.style.visibility = 'hidden'
+                  row.setAttribute('aria-hidden', 'true')
                   setDraggingId(p.id)
                 }}
-                onDragEnd={() => setDraggingId(null)}
+                onPointerMove={dragPointer}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); move(i, -1) }
                   else if (e.key === 'ArrowDown' && i < draft.length - 1) { e.preventDefault(); move(i, 1) }
@@ -241,10 +463,11 @@ export function PresetEditor({ onClose, startNew = false }: { onClose: () => voi
               <button type="button" onClick={() => setDraft(draft.filter((_, j) => j !== i))} aria-label={tr('Delete {0}', p.label)} className={iconButton}><Icon name="trash" className="size-5" /></button>
             </li>
           ))}
-        </ul>
-      ) : (
-        <p className="mt-4 rounded-3xl bg-page p-4 font-semibold text-muted">{tr('No buttons yet. Add what you buy most, like jeep fare.')}</p>
-      )}
+          </ul>
+        ) : (
+          <p className="mt-4 rounded-3xl bg-page p-4 font-semibold text-muted">{tr('No buttons yet. Add what you buy most, like jeep fare.')}</p>
+        )}
+      </div>
       <button
         type="button"
         onClick={() => setEditing('new')}

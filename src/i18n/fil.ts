@@ -388,8 +388,6 @@ export const FIL: Record<string, string> = {
   "New one-tap button": "Bagong one-tap button",
   "One tap logs the expense. Up to {0} buttons.": "Isang tap, naka-log na ang gastos. Hanggang {0} buttons.",
   "Last used wallet": "Huling ginamit na wallet",
-  "Move {0} up": "Itaas ang {0}",
-  "Move {0} down": "Ibaba ang {0}",
   "Reorder {0}": "Ayusin ang {0}",
   "Delete {0}": "I-delete ang {0}",
   "No buttons yet. Add what you buy most, like jeep fare.": "Wala pang buttons. I-add ang madalas mong bilhin, gaya ng pamasahe.",

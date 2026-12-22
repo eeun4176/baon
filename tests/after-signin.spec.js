@@ -15,6 +15,46 @@ test.describe('functional', () => {
     await expect(page.getByText('₱1,000', { exact: true }).first()).toBeVisible();
   });
 
+  test('one-tap buttons stay inside their reorder boundary while dragged', async ({ page, context }) => {
+    await setUp(page, context);
+    const section = page.locator('section[aria-labelledby="onetap-title"]');
+    await section.getByRole('button', { name: 'Edit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'One-tap buttons' });
+    await dialog.evaluate(async (element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    const order = () => dialog.getByRole('button', { name: /^Reorder/ })
+      .evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')));
+    const boundsBox = await dialog.locator('ul').locator('..').boundingBox();
+    const gripBox = await dialog.getByRole('button', { name: 'Reorder Jeep' }).boundingBox();
+    const lastRow = await dialog.locator('li').last().boundingBox();
+    if (!boundsBox || !gripBox || !lastRow) throw new Error('One-tap editor rows were not visible');
+
+    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2);
+    await page.mouse.down();
+    const floatingRow = page.locator('li[popover="manual"]');
+    await expect(floatingRow).toBeVisible();
+    await page.mouse.move(gripBox.x + gripBox.width / 2, boundsBox.y - 16, { steps: 4 });
+    await expect(floatingRow).toBeVisible();
+    const floatingBox = await floatingRow.boundingBox();
+    expect(floatingBox?.x).toBeGreaterThanOrEqual(boundsBox.x);
+    expect(floatingBox?.y).toBeGreaterThanOrEqual(boundsBox.y);
+    expect((floatingBox?.x ?? 0) + (floatingBox?.width ?? 0)).toBeLessThanOrEqual(boundsBox.x + boundsBox.width);
+    expect((floatingBox?.y ?? 0) + (floatingBox?.height ?? 0)).toBeLessThanOrEqual(boundsBox.y + boundsBox.height);
+
+    const topY = gripBox.y + gripBox.height / 2;
+    const bottomY = boundsBox.y + boundsBox.height + 20;
+    for (let i = 0; i < 5; i++) {
+      await page.mouse.move(gripBox.x + gripBox.width / 2, i % 2 === 0 ? bottomY : topY, { steps: 2 });
+    }
+    await page.mouse.move(gripBox.x + gripBox.width / 2, bottomY, { steps: 3 });
+    await page.mouse.up();
+    await expect.poll(order).toEqual(['Reorder Lunch', 'Reorder Print', 'Reorder Load', 'Reorder Jeep']);
+
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await section.getByRole('button', { name: 'Edit' }).click();
+    await expect.poll(order).toEqual(['Reorder Lunch', 'Reorder Print', 'Reorder Load', 'Reorder Jeep']);
+  });
+
   test('an expense lowers the money left and shows in History', async ({ page, context }) => {
     await setUp(page, context);
     await addExpense(page, 50, 'Food', 'Lunch test');
