@@ -5,7 +5,7 @@
  * The edit icon opens the button editor; after the same expense is logged 3 times the card
  * offers to make it a button.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { lastUsedWalletId } from '../add/categories.ts'
 import { suggestPreset, type Preset } from '../add/presets.ts'
 import { formatPeso } from '../ledger/money.ts'
@@ -22,6 +22,30 @@ export function OneTapAdd() {
   const [busy, setBusy] = useState<string | null>(null)
   const [editor, setEditor] = useState<'list' | 'new' | null>(null)
   const suggestion = useMemo(() => suggestPreset(transactions, presets), [transactions, presets])
+  const oneTapRef = useRef<HTMLDivElement>(null)
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false })
+
+  useEffect(() => {
+    const row = oneTapRef.current
+    if (!row) return
+
+    function updateScrollEdges() {
+      const currentRow = oneTapRef.current
+      if (!currentRow) return
+      const left = currentRow.scrollLeft > 0
+      const right = currentRow.scrollLeft + currentRow.clientWidth < currentRow.scrollWidth - 1
+      setScrollEdges((current) => current.left === left && current.right === right ? current : { left, right })
+    }
+
+    updateScrollEdges()
+    row.addEventListener('scroll', updateScrollEdges, { passive: true })
+    const observer = new ResizeObserver(updateScrollEdges)
+    observer.observe(row)
+    return () => {
+      row.removeEventListener('scroll', updateScrollEdges)
+      observer.disconnect()
+    }
+  }, [presets.items.length])
 
   /** Logs a button as an expense now, with Undo. */
   async function log(p: Preset) {
@@ -64,24 +88,28 @@ export function OneTapAdd() {
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:mt-3.5 lg:grid-cols-4 lg:gap-2.5">
-        {presets.items.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            disabled={busy !== null}
-            onClick={() => log(p)}
-            aria-label={tr('Add {0}, {1}', p.label, formatPeso(p.amountCentavos))}
-            className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
-            style={{ ...capsuleStyle(p.categoryId), animationDelay: `${i * 30}ms` }}
-          >
-            <CategoryCapsuleContent categoryId={p.categoryId} label={p.label} suffix={formatPeso(p.amountCentavos)} variant="stamp-only" />
-          </button>
-        ))}
-        {presets.items.length === 0 && (
-          <button type="button" onClick={() => setEditor('new')} className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-dashed border-pebble-2 px-5 font-extrabold text-blue">
-            <Icon name="plus" className="size-5" /> {tr('Add a one-tap button')}</button>
-        )}
+      <div className="relative mt-3 lg:mt-3.5">
+        <div ref={oneTapRef} tabIndex={0} aria-label={tr('One-tap add')} className="grid grid-flow-col auto-cols-[calc((100%_-_0.5rem)/2)] gap-2 overflow-x-auto pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue sm:auto-cols-[calc((100%_-_1rem)/3)] lg:auto-cols-[calc((100%_-_1.875rem)/4)] lg:gap-2.5">
+          {presets.items.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              disabled={busy !== null}
+              onClick={() => log(p)}
+              aria-label={tr('Add {0}, {1}', p.label, formatPeso(p.amountCentavos))}
+              className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
+              style={{ ...capsuleStyle(p.categoryId), animationDelay: `${i * 30}ms` }}
+            >
+              <CategoryCapsuleContent categoryId={p.categoryId} label={p.label} suffix={formatPeso(p.amountCentavos)} variant="stamp-only" />
+            </button>
+          ))}
+          {presets.items.length === 0 && (
+            <button type="button" onClick={() => setEditor('new')} className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-dashed border-pebble-2 px-5 font-extrabold text-blue">
+              <Icon name="plus" className="size-5" /> {tr('Add a one-tap button')}</button>
+          )}
+        </div>
+        {scrollEdges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-card to-transparent sm:w-8" />}
+        {scrollEdges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-card to-transparent sm:w-8" />}
       </div>
 
       {suggestion && (
