@@ -18,6 +18,7 @@ export function TxRow({ tx, wallets, withDay = false, index = 0 }: { tx: Transac
   const { open } = useAddDialog()
   const d = describe(tx, wallets)
   const categoryId = tx.kind === 'expense' ? tx.categoryId : undefined
+  const incomeSource = tx.kind === 'income' ? tx.source ?? 'allowance' : undefined
   const when = withDay ? shortDay.format(new Date(tx.occurredAt)) : timeFormat.format(new Date(tx.occurredAt))
   return (
     <li className="animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}>
@@ -29,6 +30,8 @@ export function TxRow({ tx, wallets, withDay = false, index = 0 }: { tx: Transac
       >
         {categoryId && categoryImage(categoryId) ? (
           <CategoryIcon categoryId={categoryId} className="size-11 shrink-0 rounded-[14px]" />
+        ) : incomeSource ? (
+          <img src={`/income-icons/${incomeSource}.svg`} alt="" className="size-11 shrink-0 rounded-[14px]" />
         ) : (
           <span
             aria-hidden="true"
