@@ -5,11 +5,12 @@
  * Saving shows a toast with Undo.
  */
 import { useState, type FormEvent } from 'react'
-import { LEGACY_CATEGORIES, MAX_OWN, OWN_NAME_MAX, pickableCategories } from '../add/categories.ts'
+import { categoryImage, LEGACY_CATEGORIES, MAX_OWN, OWN_NAME_MAX, pickableCategories } from '../add/categories.ts'
 import { acceptTyped, centavosToText } from '../add/keypad.ts'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { CategoryIcon } from '../ui/CategoryIcon.tsx'
+import { CATEGORY_WASH } from '../ui/capsule.ts'
 import { Icon } from '../ui/kit.tsx'
 import { Modal } from '../ui/Modal.tsx'
 import { cycleStart, spentThisCycle, type Limits } from './limits.ts'
@@ -89,15 +90,20 @@ export function LimitsDialog({ onClose }: { onClose: () => void }) {
       <form onSubmit={save} noValidate>
         <p className="font-semibold text-muted">
           {tr('A cap until your next baon{0}. Leave a box empty for no limit.', start ? tr(' (since {0})', since.format(new Date(`${start}T00:00:00Z`))) : '')}</p>
-        <ul className="mt-3 divide-y divide-page">
+        <ul className="mt-3 flex flex-col gap-2.5">
           {rows.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 py-2.5">
-              <CategoryIcon categoryId={c.id} className="size-5 shrink-0" />
+            <li key={c.id} className="flex items-center gap-3 rounded-[24px] bg-page p-3">
+              <span
+                className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl"
+                style={{ backgroundColor: CATEGORY_WASH[c.id] ?? CATEGORY_WASH.other }}
+              >
+                <CategoryIcon categoryId={c.id} className={categoryImage(c.id) ? 'size-full' : 'size-6'} />
+              </span>
               <label htmlFor={`limit-${c.id}`} className="min-w-0 flex-1">
-                <span className="block font-black break-words">{c.label}</span>
+                <span className="block break-words text-lg font-black">{c.label}</span>
                 <span className="block text-sm font-semibold text-muted">{tr('{0} spent', formatPeso(Math.max(0, spent.get(c.id) ?? 0)))}</span>
               </label>
-              <span className="flex min-h-11 w-28 shrink-0 items-center gap-1 rounded-2xl bg-page px-3 font-semibold focus-within:ring-2 focus-within:ring-blue/40">
+              <span className="flex h-10 w-28 shrink-0 items-center gap-1 rounded-2xl bg-pebble px-3 font-semibold focus-within:ring-2 focus-within:ring-blue/40">
                 <span className="text-muted" aria-hidden="true">₱</span>
                 <input
                   id={`limit-${c.id}`}
