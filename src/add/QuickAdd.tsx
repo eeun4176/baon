@@ -118,8 +118,8 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   const isMove = mode === 'transfer' || mode === 'save'
 
   // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses
-  // the first button (Close), so on desktop move focus to the amount box · otherwise
-  // typing and Enter would go to Close instead of the amount and Save.
+  // the first button (close), so on desktop move focus to the amount box · otherwise
+  // typing and Enter would activate the close control instead of the amount and Save.
   useEffect(() => {
     dialog.current?.showModal()
     if (window.matchMedia('(min-width: 768px)').matches) amountInput.current?.focus()
@@ -271,11 +271,12 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
       className="m-0 h-dvh max-h-none w-full max-w-none animate-sheet overflow-y-auto border-0 bg-page p-0 text-ink md:m-auto md:h-fit md:max-h-[calc(100dvh-2rem)] md:max-w-xl md:animate-dialog md:rounded-[32px] md:bg-card md:shadow-2xl"
     >
       <div className="mx-auto flex min-h-full max-w-md flex-col px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] md:max-w-none md:p-6">
-        {/* Title row: centered "Add" + Close pill (phone) / left "Add" + round × (desktop) */}
+        {/* Title row: centered "Add" + round × (phone) / left "Add" + round × (desktop) */}
         <div className="relative flex min-h-12 items-center justify-center md:justify-start">
           <h2 className="text-xl font-black md:text-2xl">{editing ? tr('Edit entry') : tr('Add')}</h2>
-          <button type="button" onClick={onClose} className="absolute right-0 min-h-11 rounded-full bg-card px-5 font-extrabold md:hidden">
-            {tr('Close')}</button>
+          <button type="button" onClick={onClose} aria-label={tr('Close')} className="absolute right-0 grid size-11 place-items-center rounded-full bg-card md:hidden">
+            <Icon name="x" className="size-5" />
+          </button>
           <button type="button" onClick={onClose} aria-label={tr('Close')} className="absolute right-0 hidden size-11 place-items-center rounded-full bg-pebble hover:bg-pebble-2 md:grid">
             <Icon name="x" className="size-5" />
           </button>
