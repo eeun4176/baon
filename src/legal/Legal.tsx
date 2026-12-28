@@ -12,16 +12,18 @@ export function PolicyDialog({ id, onClose }: { id: DocId; onClose: () => void }
   const doc = DOCS[id]
   return (
     <Modal title={doc.title} onClose={onClose}>
-      <p className="text-sm font-extrabold tracking-[0.12em] text-muted uppercase">{tr('Last updated {0}', LAST_UPDATED)}</p>
-      <p className="mt-2 text-lg font-semibold">{doc.intro}</p>
-      <dl className="mt-4 space-y-4">
-        {doc.sections.map(([heading, body]) => (
-          <div key={heading}>
-            <dt className="font-black">{heading}</dt>
-            <dd className="mt-0.5 font-semibold text-muted">{body}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="px-1 sm:px-0">
+        <p className="text-sm leading-relaxed font-extrabold tracking-[0.12em] text-muted uppercase">{tr('Last updated {0}', LAST_UPDATED)}</p>
+        <p className="mt-3 text-lg leading-relaxed font-semibold">{doc.intro}</p>
+        <dl className="mt-5 space-y-5">
+          {doc.sections.map(([heading, body]) => (
+            <div key={heading}>
+              <dt className="font-black leading-snug">{heading}</dt>
+              <dd className="mt-1 leading-relaxed font-semibold text-muted">{body}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </Modal>
   )
 }
