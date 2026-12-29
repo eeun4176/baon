@@ -33,3 +33,6 @@ dev-dist
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Claude Code (local only)
+CLAUDE.md
