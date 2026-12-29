@@ -110,6 +110,12 @@ export function byBalance(wallets: Wallet[], all: Map<string, number>): Wallet[]
 /** Kinds that move money between two of the student's own wallets. */
 const MOVES = new Set<Transaction['kind']>(['transfer', 'save', 'withdraw'])
 
+/** The kind for a Move between two wallets (Add has one Move tab; save/withdraw follow the wallet types). */
+export function moveKind(from: Wallet | undefined, to: Wallet | undefined): 'transfer' | 'save' | 'withdraw' {
+  if (from?.type === 'savings') return 'withdraw'
+  return to?.type === 'savings' ? 'save' : 'transfer'
+}
+
 /**
  * Checks the rules Zod can't express (they depend on the wallets).
  * Returns a plain-language problem, or null if the transaction is fine.

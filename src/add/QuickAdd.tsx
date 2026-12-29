@@ -9,6 +9,7 @@
  * Utang entries are added on Plan; here they can only be fixed (amount, wallet, date, note).
  * A new expense can be split with friends (split.ts): the student's share is the expense, each
  * friend's share is a "Lent" utang, all saved together and undone together.
+ * Move covers every pair of wallets: spending ↔ spending, into savings and out of savings (the old Save tab).
  * Opened from anywhere with the URL "?add=1" (and "&edit=<id>" to fix an entry),
  * so the phone's Back button closes it. Uses the native <dialog> element, which
  * traps focus and handles Esc for keyboard and screen-reader users.
@@ -17,7 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import { afterAllowanceLogged } from '../budget/allowance.ts'
 import { spentThisCycle } from '../plan/limits.ts'
 import { addDays, manilaDate } from '../budget/days.ts'
-import { ADJUST_KINDS, balances, SOURCE_LABEL, SOURCES, UTANG_KINDS, type Source, type Transaction } from '../ledger/ledger.ts'
+import { ADJUST_KINDS, balances, moveKind, SOURCE_LABEL, SOURCES, UTANG_KINDS, type Source, type Transaction } from '../ledger/ledger.ts'
 import { AdjustmentDialog } from './AdjustmentDialog.tsx'
 import { formatPeso, parsePeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
@@ -29,20 +30,24 @@ import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from '
 import { MAX_SPLIT, parseNames, splitBill } from './split.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
-type Mode = 'expense' | 'income' | 'transfer' | 'save'
+type Mode = 'expense' | 'income' | 'transfer'
 
 const MODES = [
   ['expense', tr('Expense')],
   ['income', tr('Money in')],
   ['transfer', tr('Move')],
-  ['save', tr('Save|savings tab')],
 ] as const
 
 const COPY: Record<Mode, { question: string; action: string }> = {
   expense: { question: tr('How much did you spend?'), action: tr('Save expense') },
   income: { question: tr('How much came in?'), action: tr('Add money') },
   transfer: { question: tr('How much are you moving?'), action: tr('Move money') },
-  save: { question: tr('How much are you saving?'), action: tr('Save to savings') },
+}
+
+/** Add-dialog tab for an entry being edited: any move between wallets opens on Move. */
+function modeOf(kind: Transaction['kind']): Mode {
+  if (kind === 'income') return 'income'
+  return kind === 'transfer' || kind === 'save' || kind === 'withdraw' ? 'transfer' : 'expense'
 }
 
 const KEYS: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back']
@@ -78,11 +83,11 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   const utang = editing && UTANG_KINDS.has(editing.kind) ? editing : null
 
   const spending = wallets.filter((w) => w.type === 'spending' && !w.archived)
-  const savings = wallets.find((w) => w.type === 'savings')
+  const movable = wallets.filter((w) => !w.archived) // Move: spending and savings wallets
   const categories = byMostUsed(transactions)
 
   const [mode, setMode] = useState<Mode>(() => {
-    if (editing) return (MODES.some(([m]) => m === editing.kind) ? editing.kind : 'expense') as Mode
+    if (editing) return modeOf(editing.kind)
     return MODES.find(([m]) => m === startMode)?.[0] ?? 'expense'
   })
   const [amount, setAmount] = useState(() => (editing ? centavosToText(editing.amountCentavos) : ''))
@@ -114,8 +119,19 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   // Category limit for this allowance cycle: what's left after this entry (if the category has one). A split counts only the student's share.
   const limit = mode === 'expense' && !utang ? limits[categoryId] : undefined
   const limitLeft = limit ? limit - (spentThisCycle(transactions, editing?.id).get(categoryId) ?? 0) - (shares?.own ?? parsePeso(amount) ?? 0) : 0
-  const to = mode === 'save' ? savings : spending.find((w) => w.id === toWalletId)
-  const isMove = mode === 'transfer' || mode === 'save'
+  const isMove = mode === 'transfer'
+  const fromWallet = wallets.find((w) => w.id === walletId)
+  // From savings, money can only go back to a spending wallet; savings to savings isn't a move Baon knows.
+  const toOptions = movable.filter((w) => w.id !== walletId && (fromWallet?.type !== 'savings' || w.type === 'spending'))
+  const to = toOptions.find((w) => w.id === toWalletId) ?? toOptions[0]
+
+  /** Switches tab; Expense and Money in only use spending wallets, so a savings "From" goes back to one. */
+  function changeMode(m: Mode) {
+    setMode(m)
+    setError('')
+    setShort(null)
+    if (m !== 'transfer' && fromWallet?.type === 'savings') setWalletId(spending[0]?.id ?? 'cash')
+  }
 
   // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses
   // the first button (close), so on desktop move focus to the amount box · otherwise
@@ -140,7 +156,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   async function save(how: 'check' | 'anyway' | 'topUp' = 'check') {
     const centavos = parsePeso(amount)
     if (!centavos) return setError(tr('Enter an amount first.'))
-    if (mode === 'transfer' && spending.length < 2) return setError(tr('Add another wallet in Me to move money between wallets.'))
+    if (isMove && !to) return setError(tr('Add another wallet in Me to move money between wallets.'))
     if (canSplit && splitOn) {
       if (!friends.length) return setError(tr('Type who you’re splitting with, e.g. Mia, Carlo'))
       if (friends.length > MAX_SPLIT) return setError(tr('Split with up to {0} friends at a time.', MAX_SPLIT))
@@ -156,7 +172,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           ...(utang.dueDate ? { dueDate: utang.dueDate } : {}), ...(utang.linkedId ? { linkedId: utang.linkedId } : {}) }
       : {
           id: editing?.id ?? crypto.randomUUID(),
-          kind: mode,
+          kind: isMove ? moveKind(fromWallet, to) : mode,
           amountCentavos: shares?.own ?? centavos, // split: only the student's share is spending
           walletId,
           ...(isMove ? { toWalletId: to?.id } : {}),
@@ -170,7 +186,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         }
 
     // Taking out more than the wallet holds: stop and offer two choices (see the panel below).
-    const takesOut = tx.kind === 'expense' || tx.kind === 'transfer' || tx.kind === 'save' || tx.kind === 'repay' || tx.kind === 'lend'
+    const takesOut = tx.kind === 'expense' || tx.kind === 'transfer' || tx.kind === 'save' || tx.kind === 'withdraw' || tx.kind === 'repay' || tx.kind === 'lend'
     const has = balances(wallets, transactions.filter((t) => t.id !== editing?.id)).get(walletId) ?? 0
     const from = wallets.find((w) => w.id === walletId)?.name ?? tr('This wallet')
     if (how === 'check' && takesOut && centavos > has) return setShort({ has, missing: centavos - has, name: from })
@@ -218,7 +234,6 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           expense: tr('Saved {0} · {1}', money, note.trim() || categoryLabel(categoryId)),
           income: tr('Added {0} to {1}', money, from),
           transfer: tr('Moved {0} · {1} → {2}', money, from, to?.name),
-          save: tr('Saved {0} to Savings', money),
         }[mode]
     const message = topUp ? `${tr('Added {0} to {1}', formatPeso(topUp.amountCentavos), from)} · ${saved}` : saved
     // One Undo takes back everything this save did (the entry, the added money in, the allowance date).
@@ -284,7 +299,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
 
         {utang
           ? <p className="mt-3 text-center font-semibold text-muted md:text-left">{describeUtang(utang.kind, utang.person ?? '')}</p>
-          : <Segmented options={MODES} value={mode} onChange={(m) => { setMode(m); setError(''); setShort(null) }} label={tr('What are you adding?')} className="mt-3" />}
+          : <Segmented options={MODES} value={mode} onChange={changeMode} label={tr('What are you adding?')} className="mt-3" />}
 
         {/* Amount */}
         <section className="mt-3 rounded-3xl bg-card px-4 py-5 sm:rounded-[28px] text-center md:bg-page md:px-5 md:text-left">
@@ -404,24 +419,20 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         {/* Wallet(s), date, note */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Segmented
-            options={spending.map((w) => [w.id, w.name] as const)}
+            options={(isMove ? movable : spending).map((w) => [w.id, w.name] as const)}
             value={walletId}
-            onChange={(id) => { setWalletId(id); setShort(null); if (id === toWalletId) setToWalletId(walletId) }}
+            onChange={(id) => { setWalletId(id); setShort(null); if (id === to?.id) setToWalletId(walletId) }}
             label={isMove ? tr('From') : tr('Wallet')}
           />
-          {isMove && (
+          {isMove && to && (
             <>
               <Icon name="arrow" className="size-5 text-muted" />
-              {mode === 'save' ? (
-                <span className={chip}>{tr('Savings')}</span>
-              ) : (
-                <Segmented
-                  options={spending.filter((w) => w.id !== walletId).map((w) => [w.id, w.name] as const)}
-                  value={toWalletId}
-                  onChange={setToWalletId}
-                  label={tr('To')}
-                />
-              )}
+              <Segmented
+                options={toOptions.map((w) => [w.id, w.name] as const)}
+                value={to.id}
+                onChange={setToWalletId}
+                label={tr('To')}
+              />
             </>
           )}
           <button type="button" className={chip} onClick={() => dateInput.current?.showPicker?.() ?? dateInput.current?.focus()}>

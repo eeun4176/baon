@@ -310,7 +310,7 @@ The top of Plan shows what's **kept out of the daily budget**: school set-asides
 
 **Use case:** Paolo is saving ₱20,000 for a laptop by March 1 and wants to know how much to put away each week.
 
-**How it works:** Plan → Savings goals lists each Savings wallet. "Set a goal" asks what it's for, how much, and (optionally) by when. The goal is stored on the wallet, so it syncs, and the progress is the wallet's real balance: Add → Save moves money toward it, a withdrawal moves it back.
+**How it works:** Plan → Savings goals lists each Savings wallet. "Set a goal" asks what it's for, how much, and (optionally) by when. The goal is stored on the wallet, so it syncs, and the progress is the wallet's real balance: Add → Move into the Savings wallet moves money toward it, a Move out of it moves it back.
 
 | Situation | Card says |
 |---|---|
