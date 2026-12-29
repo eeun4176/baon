@@ -57,5 +57,5 @@ Older browsers: the Neon SDK uses `Response.json()`, which Safari only has from 
 
 - **No ads, analytics or tracking scripts.**
 - **No state library.** The unlocked records live in one React context (`src/session.ts`).
-- **No translation library.** `tr()` and one dictionary file are enough for two languages.
+- **No translation library.** Baon is English only; `tr()` fills {0} slots and keeps the text easy to translate later.
 - **No server of its own.** Besides the sign-in forwarder, everything runs in the browser.

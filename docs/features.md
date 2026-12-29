@@ -201,7 +201,7 @@ Under the donut, the top category in words: **Example:** Gio spent ₱820 on Foo
 
 ### Wallets and "Activity & plans"
 
-- **Wallets** (under One-tap add): biggest balance first, Savings last with a dashed border. Phones: the spendable total, Move, and a sideways row of every wallet. Desktop: one row with "Wallets", the total, "8 wallets · ₱760 spendable", Move money and Manage; under it the top 4 wallets as tiles (icon on top) and "+N more" / "Less". A wallet with an interest rate shows "≈ +₱0.27/mo".
+- **Wallets** (under One-tap add): biggest balance first, Savings last with a dashed border. Phones: the spendable total, Move, and a sideways row of every wallet. Desktop: one row with "Wallets", the total, "8 wallets · ₱760 spendable", Move money and Manage; under it the top 4 wallets as tiles (icon on top) and "+N more" / "Less". Each wallet shows its card badge (see Wallet cards).
 - **Today's entries**, newest first, under a **daily summary** line: what was spent, how it compares with today's budget, and any money that came in today. Examples: "₱135 spent · ₱15 under budget · ₱500 came in", "₱170 spent · ₱20 over budget", and on a day off, "₱135 spent · no class today". (`daySummary` in `src/home/summary.ts`)
 - **Spent per day:** the last 7 days as bars.
 - **Set aside for school:** what's reserved and what's next.
@@ -377,22 +377,39 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 
 **Use case:** Olive changed schools and wants to update her profile and allowance.
 
-**How it works:** a profile card (photo, name, streak, level · school, device mode, Sign out or Lock), the dark "Your baon" card (amount, how often, next allowance, class days, Edit), and Wallets (total, Move money, Add wallet; tap a wallet to rename, remove, match its balance or set its interest). Then the tabs: Profile (display name; Email, read-only, the one the account signs in with, so students use it on their other devices; school, Senior high / College), Security (device mode, storage, remove from this device, delete account in red), Backup and Preferences (theme, language, install). Phones end with a Help & privacy link, since they have no sidebar.
+**How it works:** a profile card (photo, name, streak, level · school, device mode, Sign out or Lock), the dark "Your baon" card (amount, how often, next allowance, class days, Edit), and Wallets as colored cards (total, Move money, Add wallet; tap a card to rename, recolor, remove or match its balance). Then the tabs: Profile (display name; Email, read-only, the one the account signs in with, so students use it on their other devices; school, Senior high / College), Security (device mode, storage, remove from this device, delete account in red), Backup and Preferences (theme, install). Phones end with a Help & privacy link, since they have no sidebar.
 
 **Code:** `src/me/Me.tsx`, `src/me/MeDialogs.tsx`
 
-### Match my balance and estimated interest
+### Wallet cards
 
-**Use case:** Nina's GoTyme app shows ₱1,250.37, but Baon says ₱1,248.10. The bank added interest and Baon can't see that.
+**Use case:** Bea keeps money in Cash, GCash, MariBank and a BPI savings account, and wants to tell them apart at a glance.
 
 **How it works:**
 
-- **Match my balance** (Me → a bank or e-wallet → "Doesn't match your app?"): type what the app shows. Baon saves the difference as one "Balance adjusted" entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon outlook and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged) or Savings.
-- **Estimated interest:** a bank or e-wallet can have its yearly rate (optional, up to 20%). The wallet then shows about what it earns a month after the 20% tax on bank interest: balance × rate ÷ 12 × 0.8, rounded down to the centavo.
+- **Add a wallet** (Me → +): a live card preview sits on top. Typing the name detects Philippine banks and e-wallets (GCash, Maya, GoTyme, MariBank, SeaBank, BPI, BDO, Metrobank, Landbank, UnionBank and more), in any capitals or spacing ("GcaSH", "G Cash"), and shows a badge ("BPI", "G") on a color close to the brand. No logos. Unknown names get their initials.
+- **Spending or Savings:** Savings is suggested when the name says savings, ipon or alkansya, or is a digital bank students mostly save in (MariBank, SeaBank, Tonik, CIMB, GSave). GoTyme and Maya stay Spending (often spent from). The student can switch. A Savings wallet is their ipon: never counted as spendable. Money goes in and out with Add → Move. The type can't change after the wallet exists.
+- **No doubles:** a name that differs only in spaces, dashes or capitals ("Mari Bank" next to "MariBank") is blocked. A new name for a bank the student already has ("MariBank Savings") asks "You already have MariBank (₱1,000). Is this a different account?" with Add anyway / Cancel, so a real second account still works.
+- **Card color:** Auto follows the name (so renaming re-detects); picking one of 8 colors stores it on the wallet. Card text is white or dark, whichever reads better.
+- **Where:** Me shows full cards; Home's wallet tiles show the badge. Wallets made before cards look detected right away (nothing to migrate). Cash and **Cash savings** (the savings wallet every account starts with: money kept at home) can't be removed; other wallets can once they're empty. Accounts made before 2026-12-30 called it "Savings"; Baon renames it to "Cash savings" when the account opens, but only while it still has that exact name.
 
-**Example:** ₱10,000 at 4% → ₱33.33 a month → ₱26.66 after tax, shown as "≈ +₱26.66/mo". The estimate never changes the balance or the budget; what the bank really paid comes in with Match my balance.
+**Code:** `src/ui/brand.ts` (`detectBrand`, `suggestType`, `walletStyle`), `src/ui/WalletCard.tsx`, `src/ui/WalletTile.tsx`, `src/me/MeDialogs.tsx` (`WalletDialog`)
 
-**Code:** `src/me/MeDialogs.tsx` (`WalletDialog`), `src/ledger/ledger.ts` (`adjust-up` / `adjust-down`, `monthlyInterest`), `src/add/AdjustmentDialog.tsx`
+### Match my balance, interest rate and interest earned
+
+**Use case:** Nina's MariBank app shows ₱1,250.37, but Baon says ₱1,248.10. The bank paid interest and Baon can't see that. Banks credit interest daily and change rates by balance tier, so the balance only changes when Nina matches it; an optional rate gives a rough estimate.
+
+**How it works:**
+
+- **Match my balance** (Me → any wallet but Cash → "Doesn't match your app?"): type what the app shows. Baon saves the difference as one entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon outlook and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged).
+- **Why is it higher?** When the balance went up, the student picks **Interest** (default on Savings wallets) or **Not logged**. Interest entries show as "Interest" in History and the CSV, and the wallet card shows **"₱48 interest this year"** (Manila calendar year). Older adjustments count as not logged.
+- **Interest rate (optional)** on every wallet but Cash, up to 20% a year, "the rate for your balance, from your bank's app". The card shows **"≈ ₱25/mo at 3.75% · estimate"** and the dialog "≈ ₱0.82 a day · ₱25.00 a month". Formula, after the 20% tax on deposit interest (same for banks and e-wallet savings): balance × rate ÷ 100 × 0.8, ÷ 12 a month, ÷ 365 a day, rounded to the centavo. **It never changes the balance**: adding a guess every day would drift from the bank (tiers, daily compounding, tax rounding).
+- **Too much interest?** If an Interest match is more than a whole year's worth on that balance (at the wallet's rate, or 5% without one), Baon asks: "That's more interest than ₱100 earns in a whole year. Was some of it money that wasn't logged?" → **Some wasn't logged** (switches to Not logged) or **It was all interest**.
+- There's no separate "Log interest" button on purpose: Match my balance, with the real number from the bank app, is the only way interest gets in.
+
+**Example:** MariBank at 3.75% with ₱10,000 → card "≈ ₱25/mo at 3.75% · estimate". The app later shows ₱10,024.60 → Match my balance → Interest → "₱24.60 interest this year". Matching ₱95.39 up to ₱100 as Interest asks first (a year at 3.75% is only ≈ ₱2.86).
+
+**Code:** `src/me/MeDialogs.tsx` (`WalletDialog`), `src/ledger/ledger.ts` (`adjust-up` with `reason: 'interest'`, `interestEarned`), `src/add/AdjustmentDialog.tsx`
 
 ### Help & privacy
 

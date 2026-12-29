@@ -27,7 +27,7 @@ describe('setupAccount', () => {
   it('turns the design\'s onboarding answers into Wed\'s ₱1,050 in wallets', async () => {
     const vault = await setupAccount({ ...jasmine, allowance: { ...jasmine.allowance, classWeekdays: [...jasmine.allowance.classWeekdays] }, eWallets: [...jasmine.eWallets] })
     const wallets = await loadWallets(vault)
-    expect(wallets.map((w) => w.name).sort()).toEqual(['Cash', 'GCash', 'Savings'])
+    expect(wallets.map((w) => w.name).sort()).toEqual(['Cash', 'Cash savings', 'GCash'])
 
     const r = safeToSpend({
       wallets,

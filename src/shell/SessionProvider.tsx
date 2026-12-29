@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { loadOwnCategories, saveOwnCategories as storeOwnCategories, setOwnCategories, type OwnCategory } from '../add/categories.ts'
 import { loadPresets, savePresets as storePresets, type Presets } from '../add/presets.ts'
 import { loadAllowance, saveAllowance, type Allowance } from '../budget/allowance.ts'
-import { sortWallets, type Transaction, type Wallet } from '../ledger/ledger.ts'
+import { renamedOldSavings, sortWallets, type Transaction, type Wallet } from '../ledger/ledger.ts'
 import { deleteTransaction, loadTransactions, loadWallets, saveTransaction, saveWallet as storeWallet } from '../ledger/repo.ts'
 import { loadProfile, saveProfile as storeProfile, type Profile } from '../me/profile.ts'
 import { loadLimits, saveLimits as storeLimits, type Limits } from '../plan/limits.ts'
@@ -36,7 +36,11 @@ async function loadRecords(vault: Vault): Promise<Records> {
   ])
   if (!allowance) throw new Error(tr('Allowance not set up'))
   setOwnCategories(ownCategories)
-  return { wallets, transactions, allowance, schoolExpenses, snapshots, presets, profile, limits, ownCategories }
+  // Older accounts: "Savings" → "Cash savings", saved (and synced) once; a name the student chose stays.
+  const renamed = renamedOldSavings(wallets)
+  if (renamed) await storeWallet(vault, renamed)
+  const current = renamed ? wallets.map((w) => (w.id === renamed.id ? renamed : w)) : wallets
+  return { wallets: current, transactions, allowance, schoolExpenses, snapshots, presets, profile, limits, ownCategories }
 }
 
 /** Keeps transactions in time order after adding one. */

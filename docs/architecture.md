@@ -138,7 +138,7 @@ Part payments add up. An utang with payments can't be deleted until its payments
 | `src/home/`, `src/add/`, `src/history/`, `src/plan/`, `src/me/`, `src/help/`, `src/legal/` | The app's pages |
 | `src/shell/` | The frame around the pages: navigation, session, toasts, theme |
 | `src/ui/` | Shared components (`kit.tsx`, `Modal.tsx`) |
-| `src/i18n/` | English and Filipino texts |
+| `src/i18n/` | `tr()`: English text with {0} slots, kept so a language can be added later |
 
 ## Security rules the code follows
 

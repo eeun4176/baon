@@ -4,7 +4,7 @@
  * allowance setup into it. Kept apart from the screens so it can be tested.
  */
 import { AllowanceSchema, saveAllowance, type Allowance } from '../budget/allowance.ts'
-import { WalletSchema, type Wallet } from '../ledger/ledger.ts'
+import { SAVINGS_NAME, WalletSchema, type Wallet } from '../ledger/ledger.ts'
 import { saveWallet } from '../ledger/repo.ts'
 import { createVault, type Vault } from '../vault/vault.ts'
 
@@ -17,7 +17,7 @@ export interface StartingWallet {
 
 /**
  * Creates the account on this device (My phone mode). Wallets: Cash, every
- * e-wallet that was switched on, and a ₱0 Savings wallet (shown on the Me tab).
+ * e-wallet that was switched on, and a ₱0 "Cash savings" wallet (money kept at home; shown on the Me tab).
  */
 export async function setupAccount(input: {
   userId: string
@@ -31,7 +31,7 @@ export async function setupAccount(input: {
   const wallets: Wallet[] = [
     { id: 'cash', name: 'Cash', type: 'spending', openingCentavos: input.cashCentavos, archived: false },
     ...input.eWallets.map((w): Wallet => ({ id: w.id, name: w.name, type: 'spending', openingCentavos: w.centavos, archived: false })),
-    { id: 'savings', name: 'Savings', type: 'savings', openingCentavos: 0, archived: false },
+    { id: 'savings', name: SAVINGS_NAME, type: 'savings', openingCentavos: 0, archived: false },
   ].map((w) => WalletSchema.parse(w))
 
   const vault = await createVault(input.userId, input.name)
