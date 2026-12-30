@@ -242,7 +242,7 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
                 </span>
                 <span className="mt-1.5 block text-sm font-semibold">
                   {rate
-                    ? tr('≈ {0} a day · {1} a month after the 20% tax. Only an estimate: the balance changes only when you match it.', formatPeso(estimate.day), formatPeso(estimate.month))
+                    ? tr('≈ {0} a day · {1} a month after the 20% tax. A simple estimate: your bank may pay more or less because of balance limits, promos or how often it adds interest. The balance changes only when you match it.', formatPeso(estimate.day), formatPeso(estimate.month))
                     : tr('Use the rate for your balance, from your bank’s app. Leave it empty if it pays none.')}</span>
               </label>
             )}
