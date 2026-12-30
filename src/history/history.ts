@@ -56,7 +56,7 @@ export function describe(tx: Transaction, wallets: Wallet[]): { title: string; d
     // "Match my balance": gray like moves, since it's neither spending nor money in.
     case 'adjust-up':
     case 'adjust-down':
-      return { title: tx.note || tr('Balance adjusted'), detail: `${tr('Balance adjusted')} · ${name(tx.walletId)}`, amount: `${tx.kind === 'adjust-up' ? '+' : '−'}${money}`, tone: 'move' }
+      return { title: tx.note || (tx.reason === 'interest' ? tr('Interest') : tr('Balance adjusted')), detail: `${tx.reason === 'interest' ? tr('Interest') : tr('Balance adjusted')} · ${name(tx.walletId)}`, amount: `${tx.kind === 'adjust-up' ? '+' : '−'}${money}`, tone: 'move' }
   }
 }
 

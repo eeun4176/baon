@@ -7,7 +7,7 @@ The look and feel of Baon, and the rules for adding to it. The tokens live in `s
 - **One number first.** Home answers "how much can I spend today?" before anything else.
 - **Plain words.** Short sentences a student understands at a glance. No technical terms.
 - **Friendly, not childish.** Round shapes, one typeface, one accent color.
-- **Phone first.** Every screen must work at 320px wide, in Filipino, before it is done.
+- **Phone first.** Every screen must work at 320px wide before it is done.
 - **Balanced cards.** Cards in one row share a height, so each stretchable card has one part that grows.
 
 ## Colors
@@ -87,7 +87,8 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Segmented` | Tabs inside a page |
 | `Icon` | Lucide icons; only the ones listed in `kit.tsx` are bundled |
 | `Modal` (`ui/Modal.tsx`) | Pop-up: a bottom sheet on phones, a centered dialog on desktop |
-| `WalletChip`, `WalletTile` (`ui/WalletTile.tsx`) | One wallet on Home and Me: a chip for the phones' sideways row, a tile with an icon on desktop. Savings has a dashed border; a wallet with an interest rate shows "≈ +₱X/mo" |
+| `WalletChip`, `WalletTile` (`ui/WalletTile.tsx`) | One wallet on Home: a chip for the phones' sideways row, a tile on desktop, each with the wallet's badge on its card color. Savings has a dashed border |
+| `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me, and the wallet dialog's preview): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
 | `Step` (`onboarding/Step.tsx`) | The frame around each onboarding step |
 
 Patterns:
@@ -108,8 +109,7 @@ Patterns:
 
 ## Writing
 
-- All on-screen text goes through `tr()`, with a Filipino entry in `src/i18n/fil.ts`.
-- Filipino is casual Taglish, the way students talk, not formal Tagalog.
+- Baon is English only. On-screen text still goes through `tr()` with a plain string, so a language can be added later.
 - Helper text is one short sentence. If it isn't needed, remove it.
 - Sentence case: only the first word starts with a capital ("Works offline", not "Works Offline"). Each part after a "·" starts with a capital too ("My device · Works offline"). Text that continues a number stays lowercase ("12 days in a row", "₱50 spent").
-- A test fails if a text has no Filipino entry, or if an entry is no longer used.
+- A test fails if `tr()` gets anything but a plain string.

@@ -118,7 +118,7 @@ export function WalletsCard() {
         </div>
         {/* Closed: the top 4 tiles + "+N more" in one row. Open: every wallet, as many per row as fit, then Less. */}
         <ul className={`grid min-w-0 gap-2.5 ${open ? 'grid-cols-[repeat(auto-fill,minmax(9.375rem,1fr))]' : hidden > 0 ? 'grid-cols-[repeat(4,minmax(0,1fr))_4.75rem]' : 'grid-flow-col auto-cols-fr'}`}>
-          {(open ? shown : shown.slice(0, TOP)).map((w) => <li key={w.id} className="min-w-0"><WalletTile wallet={w} amount={all.get(w.id)!} stacked /></li>)}
+          {(open ? shown : shown.slice(0, TOP)).map((w) => <li key={w.id} className="min-w-0"><WalletTile wallet={w} amount={all.get(w.id)!} /></li>)}
           {hidden > 0 && (
             <li>
               <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-full min-h-16 w-full flex-col items-center justify-center rounded-[20px] bg-blue-tint text-blue hover:brightness-95">

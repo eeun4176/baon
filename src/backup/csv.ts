@@ -40,7 +40,7 @@ export function toCsv(transactions: Transaction[], wallets: Wallet[]): string {
   const rows = transactions.map((tx) => [
     cell(manilaDate(tx.occurredAt), false),
     cell(time.format(new Date(tx.occurredAt)), false),
-    cell(KIND_LABEL[tx.kind]),
+    cell(tx.reason === 'interest' ? tr('Interest') : KIND_LABEL[tx.kind]),
     cell(tx.categoryId ? categoryLabel(tx.categoryId) : ''),
     cell(walletName(tx.walletId)),
     cell(walletName(tx.toWalletId)),

@@ -3,9 +3,9 @@
  *   Profile card: avatar (pen button: change / remove / Google photo), name, email, level · school,
  *     device mode. Sign out (Lock in Shared phone mode): a small pill by the title on phones, in this card wider.
  *   "Your baon" (dark): amount, how often, next allowance and class days, Edit.
- *   Wallets: total, Move money, Add wallet; phones a sideways row, desktop tiles. Each opens the wallet.
+ *   Wallets: total, Move money, Add wallet; colored wallet cards (phones a sideways row, desktop a grid). Each opens the wallet.
  *   Tabs: Profile (name, school, Senior high / College) · Security (device mode, lock/DeviceModeItems.tsx) ·
- *         Backup (export / restore, backup/BackupPanel.tsx) · Preferences (theme, language, install).
+ *         Backup (export / restore, backup/BackupPanel.tsx) · Preferences (theme, install).
  * Desktop: profile across the top, "Your baon" and Wallets (side by side from 1280px wide), then the tabs. Phones stack them and end
  * with a Help & privacy link (no sidebar there).
  */
@@ -15,7 +15,7 @@ import { streakFlame } from '../streak/flame.ts'
 import { classDaysText, FREQUENCY_TEXT } from '../budget/allowance.ts'
 import { weekday } from '../budget/days.ts'
 import { promptInstall, useCanInstall } from '../install.ts'
-import { balances, byBalance, type Wallet } from '../ledger/ledger.ts'
+import { balances, byBalance, interestEarned, type Wallet } from '../ledger/ledger.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { ThemePicker } from '../shell/ThemePicker.tsx'
@@ -26,13 +26,13 @@ import { RemoveFromPhone } from '../lock/RemoveFromPhone.tsx'
 import { SyncSection } from '../sync/SyncSection.tsx'
 import { useStreak } from '../streak/useStreak.ts'
 import { BigMoney, Card, Icon, Page, Segmented } from '../ui/kit.tsx'
-import { WalletChip, WalletTile } from '../ui/WalletTile.tsx'
+import { WalletCard } from '../ui/WalletCard.tsx'
 import { Avatar } from './Avatar.tsx'
 import { DeleteAccountDialog } from './DeleteAccount.tsx'
 import { AllowanceDialog, WalletDialog } from './MeDialogs.tsx'
 import { imageToDataUrl } from './photo.ts'
 import { checkName, LEVELS, type Profile } from './profile.ts'
-import { language, LOCALE, setLanguage, tr } from '../i18n/i18n.ts'
+import { LOCALE, tr } from '../i18n/i18n.ts'
 
 type Tab = 'profile' | 'security' | 'backup' | 'prefs'
 const TABS = [['profile', tr('Profile')], ['security', tr('Security')], ['backup', tr('Backup')], ['prefs', tr('Preferences')]] as const
@@ -250,9 +250,7 @@ function SecurityTab() {
   )
 }
 
-const LANGUAGES = [['en', 'English'], ['fil', 'Filipino']] as const // each in its own language, so anyone can find theirs
-
-/** Preferences tab: theme, install, language. */
+/** Preferences tab: theme, install. */
 function PrefsTab() {
   const canInstall = useCanInstall()
   return (
@@ -260,9 +258,6 @@ function PrefsTab() {
       <h2 className="text-xl font-black">{tr('Preferences')}</h2>
       <p className={`${label} mt-4 mb-1.5`}>{tr('Theme')}</p>
       <div className="max-w-md"><ThemePicker large /></div>
-      <p className={`${label} mt-5 mb-1.5`}>{tr('Language')}</p>
-      {/* Choosing reloads Baon in that language (every screen, dates included). */}
-      <Segmented options={LANGUAGES} value={language} onChange={setLanguage} label={tr('Language')} className="max-w-md" />
       {canInstall && (
         <button type="button" onClick={() => promptInstall()} className="mt-4 flex min-h-12 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
           <Icon name="download" className="size-5" /> {tr('Install Baon on this device')}</button>
@@ -381,10 +376,10 @@ export function Me() {
             </div>
           </div>
           <ul className="flex gap-2 overflow-x-auto pr-4 [scrollbar-width:none] lg:hidden">
-            {active.map((w) => <li key={w.id} className="shrink-0"><WalletChip wallet={w} amount={all.get(w.id)!} onClick={() => openWallet(w)} /></li>)}
+            {active.map((w) => <li key={w.id} className="shrink-0"><WalletCard wallet={w} amount={all.get(w.id)!} interest={interestEarned(transactions, w.id)} onClick={() => openWallet(w)} /></li>)}
           </ul>
-          <ul className="mt-auto hidden grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-2.5 lg:grid">
-            {active.map((w) => <li key={w.id} className="min-w-0"><WalletTile wallet={w} amount={all.get(w.id)!} showKind onClick={() => openWallet(w)} /></li>)}
+          <ul className="mt-auto hidden grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] gap-2.5 lg:grid">
+            {active.map((w) => <li key={w.id} className="min-w-0"><WalletCard wallet={w} amount={all.get(w.id)!} interest={interestEarned(transactions, w.id)} onClick={() => openWallet(w)} /></li>)}
           </ul>
         </section>
 

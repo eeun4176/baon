@@ -1,0 +1,99 @@
+/* brand.test.ts · Wallet names map to the right bank/e-wallet card, short names don't false-match, card text stays readable. */
+import { describe, expect, it } from 'vitest'
+import { CARD_COLORS, detectBrand, readableText, sameBrand, sameName, suggestType, walletStyle } from './brand.ts'
+
+describe('detectBrand', () => {
+  it.each([
+    ['BPI Savings', 'BPI'],
+    ['gcash', 'G'],
+    ['GCash', 'G'],
+    ['BDO Kabayan', 'BDO'],
+    ['MariBank', 'Mari'],
+    ['Maya Savings', 'M'],
+    ['Security Bank', 'SB'],
+    // Wallets students named before cards existed: any capitals, spaces or dashes.
+    ['GcaSH', 'G'],
+    ['GcasH', 'G'],
+    ['gCASH', 'G'],
+    ['GCASH', 'G'],
+    ['Land Bank', 'LBP'],
+    ['G Cash', 'G'],
+    ['G-Cash', 'G'],
+    ['my gcash', 'G'],
+    ['bdo', 'BDO'],
+    ['Sea Bank', 'Sea'],
+  ])('%s → %s', (name, badge) => {
+    expect(detectBrand(name)?.badge).toBe(badge)
+  })
+
+  it.each(['Club fund', 'Mom', 'Alkansya', 'Cash'])('%s is not a brand', (name) => {
+    expect(detectBrand(name)).toBeNull()
+  })
+})
+
+describe('suggestType', () => {
+  it.each(['BPI Savings', 'Ipon', 'Alkansya', 'GSave'])('%s → savings', (name) => {
+    expect(suggestType(name)).toBe('savings')
+  })
+  it('GCash → spending', () => expect(suggestType('GCash')).toBe('spending'))
+  // Digital banks students mostly keep ipon in; GoTyme and Maya are often spent from (debit card, e-wallet).
+  it.each(['MariBank', 'SeaBank', 'Tonik', 'CIMB', 'mari bank'])('%s → savings', (name) => {
+    expect(suggestType(name)).toBe('savings')
+  })
+  it.each(['GoTyme', 'Maya', 'BPI', 'BDO'])('%s → spending', (name) => {
+    expect(suggestType(name)).toBe('spending')
+  })
+})
+
+describe('sameName and sameBrand', () => {
+  it('the same name written with other spaces, dashes or capitals is the same name', () => {
+    expect(sameName('Mari Bank', 'MariBank')).toBe(true)
+    expect(sameName('mari-bank', 'MARIBANK')).toBe(true)
+    expect(sameName('MariBank Savings', 'MariBank')).toBe(false)
+  })
+  it('two names for one bank are the same brand; GCash and GSave are not', () => {
+    expect(sameBrand('MariBank Savings', 'MariBank')).toBe(true)
+    expect(sameBrand('BPI payroll', 'bpi')).toBe(true)
+    expect(sameBrand('GSave', 'GCash')).toBe(false)
+    expect(sameBrand('Ate fund', 'Ate fund')).toBe(false) // no brand detected: names decide
+  })
+})
+
+describe('readableText', () => {
+  it('dark text on white, white text on navy', () => {
+    expect(readableText('#FFFFFF')).not.toBe('#ffffff')
+    expect(readableText('#0033A0')).toBe('#ffffff')
+  })
+  it('every card color has readable text (contrast ≥ 4.5)', () => {
+    for (const c of CARD_COLORS) expect(contrast(c, readableText(c))).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('walletStyle', () => {
+  const w = (id: string, name: string, type: 'spending' | 'savings' = 'spending', color?: string) => ({ id, name, type, color })
+  it('a chosen color wins over the brand color', () => {
+    expect(walletStyle(w('x', 'BPI', 'spending', '#12a594')).color).toBe('#12a594')
+  })
+  it('without a choice it follows the name, so renaming re-detects', () => {
+    expect(walletStyle(w('x', 'BPI')).badge).toBe('BPI')
+    expect(walletStyle(w('x', 'BDO')).badge).toBe('BDO')
+  })
+  it('Cash and the default Savings get icons', () => {
+    expect(walletStyle(w('cash', 'Cash')).icon).toBe('wallet')
+    expect(walletStyle(w('savings', 'Savings', 'savings')).icon).toBe('piggy')
+  })
+  it('an unknown name gets its initials', () => {
+    expect(walletStyle(w('x', 'Ate Liza fund')).badge).toBe('AL')
+    expect(walletStyle(w('x', 'piggy')).badge).toBe('P')
+  })
+})
+
+/** WCAG contrast ratio of two hex colors. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
