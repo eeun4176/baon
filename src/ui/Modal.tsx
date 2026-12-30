@@ -16,7 +16,11 @@ export function Modal({ title, onClose, children, showClose = true, headerSpacin
   headerSpacing?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => ref.current?.showModal(), [])
+  // showModal() focuses the close button. On desktop, start in the first field instead (phones: that would pop up the keyboard).
+  useEffect(() => {
+    ref.current?.showModal()
+    if (window.matchMedia('(min-width: 768px)').matches) ref.current?.querySelector<HTMLInputElement>('input:not([type=file], [type=checkbox], [type=radio])')?.focus()
+  }, [])
   return (
     <dialog
       ref={ref}

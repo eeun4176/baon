@@ -242,7 +242,7 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 
 **Use case:** Ivy buys a ₱45 notebook and wants to log it in a few seconds.
 
-**How it works:** on phones, a full-screen sheet with a big keypad and category chips; on desktop, a dialog where you type the amount ("Enter to save · Esc to close"). Categories: Fare, Food, Load, School, Snacks, Shopping, Health, Gifts, Fun and Other, plus the student's own (for example "Milk tea"). Every entry can be edited or deleted later.
+**How it works:** on phones, a full-screen sheet with category chips and a big keypad (the keypad and Save stay on screen while the rest scrolls); on desktop, a dialog where you type the amount ("Enter to save · Esc to close"). Categories: Fare, Food, Load, School, Snacks, Shopping, Health, Gifts, Fun and Other, plus the student's own (for example "Milk tea"). Every entry can be edited or deleted later.
 
 **Money in has a source:** Allowance, Scholarship, Salary / sideline, Gift or Other. Only the allowance answers "Did your baon arrive?" and starts a new category-limits cycle.
 

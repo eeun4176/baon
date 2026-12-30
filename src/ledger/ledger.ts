@@ -202,8 +202,8 @@ export function interestEarned(txs: Transaction[], walletId: string, year = mani
     .reduce((sum, t) => sum + t.amountCentavos, 0)
 }
 
-/** Total money in spending wallets ("In wallets" on the How-it's-counted screen). Savings excluded. */
+/** Total money in spending wallets ("In wallets" on the How-it's-counted screen). Savings and removed wallets excluded. */
 export function spendingTotal(wallets: Wallet[], txs: Transaction[]): number {
   const all = balances(wallets, txs)
-  return wallets.filter((w) => w.type === 'spending').reduce((sum, w) => sum + all.get(w.id)!, 0)
+  return wallets.filter((w) => w.type === 'spending' && !w.archived).reduce((sum, w) => sum + all.get(w.id)!, 0)
 }

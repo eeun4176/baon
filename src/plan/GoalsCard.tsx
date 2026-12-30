@@ -2,7 +2,7 @@
  * GoalsCard.tsx · Plan's "Savings goals": each Savings wallet with its goal (what for, how much, by when).
  *   With a goal: a bar of the wallet's balance toward it, and "₱450 a week to reach it by Mar 1".
  *   Without: the card CTA sets the goal. GoalDialog sets, changes or removes it (stored on the wallet, so it syncs).
- * Saving money in is still Add → Save; the goal only reads the balance.
+ * Money goes in with Add → Move; the goal only reads the balance.
  */
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -129,7 +129,7 @@ export function GoalsCard({ className = '' }: { className?: string }) {
         <span className="grid size-10 place-items-center rounded-[14px] bg-blue-tint text-blue" aria-hidden="true"><Icon name="piggy" className="size-5" /></span>
         <span>
           <h2 id="goals-title" className="text-base font-black lg:text-lg">{tr('Savings goals')}</h2>
-          <p className="text-xs font-semibold text-muted lg:text-sm">{tr('Add → Save moves money toward it.')}</p>
+          <p className="text-xs font-semibold text-muted lg:text-sm">{tr('Add → Move puts money toward it.')}</p>
         </span>
       </div>
       {savings.length ? (

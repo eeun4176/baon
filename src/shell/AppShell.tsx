@@ -103,7 +103,7 @@ export function AppShell() {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat || event.isComposing) return
-      if (!window.matchMedia('(min-width: 1024px)').matches || addOpen || document.querySelector('[role="dialog"]')) return
+      if (!window.matchMedia('(min-width: 1024px)').matches || addOpen || document.querySelector('dialog[open]')) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select, [role="textbox"]'))) return
       if (document.getElementById('profile-menu')?.contains(document.activeElement)) return

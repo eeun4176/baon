@@ -48,7 +48,10 @@ function PesoInput({ text, value, onChange, placeholder = '0' }: { text: string;
 }
 
 /** Error line above the main button. */
-const ErrorLine = ({ text }: { text: string }) => (text ? <p role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{text}</p> : null)
+/** Scrolls a message into view when it appears: in a tall dialog it could open below the screen. */
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' })
+
+const ErrorLine = ({ text }: { text: string }) => (text ? <p ref={reveal} role="alert" className="mt-4 rounded-2xl bg-pebble p-3 text-center font-semibold">{text}</p> : null)
 
 /** Edit allowance: amount, frequency, next date. */
 export function AllowanceDialog({ onClose }: { onClose: () => void }) {
@@ -129,6 +132,7 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
   const [actual, setActual] = useState('')
   const [reason, setReason] = useState<'interest' | 'unlogged'>(wallet?.type === 'savings' ? 'interest' : 'unlogged')
   const [error, setError] = useState('')
+  const [nameError, setNameError] = useState('') // shown right under Name
   const [busy, setBusy] = useState(false)
   const [twin, setTwin] = useState<Wallet | null>(null) // a wallet at the same bank, waiting for "Add anyway"
   const [rateText, setRateText] = useState(wallet?.interestRate ? String(wallet.interestRate) : '')
@@ -187,11 +191,13 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
   function save(e?: FormEvent, confirmed = false) {
     e?.preventDefault()
     if (matching) return match()
+    setError('')
+    setTwin(null)
     const clean = name.trim().replace(/\s+/g, ' ')
-    if (!clean) return setError(tr('Name it after your bank or e-wallet, e.g. BPI.'))
-    if (clean.length > 40) return setError(tr('Keep the name under 40 letters.'))
+    if (!clean) return setNameError(tr('Name it after your bank or e-wallet, e.g. BPI.'))
+    if (clean.length > 40) return setNameError(tr('Keep the name under 40 letters.'))
     const others = wallets.filter((w) => !w.archived && w.id !== wallet?.id)
-    if (others.some((w) => sameName(w.name, clean))) return setError(tr('You already have a wallet with that name.'))
+    if (others.some((w) => sameName(w.name, clean))) return setNameError(tr('You already have a wallet with that name.'))
     // Same bank under another name ("MariBank Savings" next to "MariBank"): usually a mistake, sometimes a real second account.
     const sibling = !wallet || !sameName(clean, wallet.name) ? others.find((w) => sameBrand(w.name, clean)) : undefined
     if (sibling && !confirmed) return setTwin(sibling)
@@ -211,9 +217,12 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
         <WalletCard big wallet={{ id: wallet?.id ?? 'new', name, type, color, interestRate: canRate ? rate : undefined }} amount={wallet ? balance : parsePeso(opening) ?? 0} interest={wallet ? interestEarned(transactions, wallet.id) : 0} />
         {!matching && (
           <div className="mt-4 mb-4 space-y-4">
-            <label className={label}>
-              {tr('Name')}<input value={name} maxLength={40} autoFocus onChange={(e) => { setName(e.target.value); setError(''); setTwin(null) }} placeholder={tr('e.g. BPI, SeaBank, GoTyme')} className={`${field} placeholder:text-muted/60`} />
-            </label>
+            <div>
+              <label className={label}>
+                {tr('Name')}<input value={name} maxLength={40} aria-invalid={!!nameError} onChange={(e) => { setName(e.target.value); setError(''); setNameError(''); setTwin(null) }} placeholder={tr('e.g. BPI, SeaBank, GoTyme')} className={`${field} placeholder:text-muted/60`} />
+              </label>
+              <ErrorLine text={nameError} />
+            </div>
             {!wallet && (
               <div>
                 <Segmented options={[['spending', tr('Spending')], ['savings', tr('Savings')]] as const} value={type} onChange={setPickedType} label={tr('Do you spend from it?')} />
@@ -277,7 +286,7 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
         )}
         <ErrorLine text={error} />
         {tooMuch && !error && wallet && (
-          <div role="alert" className="mt-4 rounded-2xl bg-page p-4 text-center">
+          <div ref={reveal} role="alert" className="mt-4 rounded-2xl bg-page p-4 text-center">
             <p className="font-semibold">{tr('That’s more interest than {0} earns in a whole year. Was some of it money that wasn’t logged?', formatPeso(real ?? 0))}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => { setReason('unlogged'); setTooMuch(false) }} className="min-h-12 flex-1 rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2">{tr('Some wasn’t logged')}</button>
@@ -286,7 +295,7 @@ export function WalletDialog({ wallet, onClose }: { wallet?: Wallet; onClose: ()
           </div>
         )}
         {twin && !error && (
-          <div role="alert" className="mt-4 rounded-2xl bg-page p-4 text-center">
+          <div ref={reveal} role="alert" className="mt-4 rounded-2xl bg-page p-4 text-center">
             <p className="font-semibold">{tr('You already have {0} ({1}). Is this a different account?', twin.name, formatPeso(all.get(twin.id) ?? 0))}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => setTwin(null)} className="min-h-12 flex-1 rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2">{tr('Cancel')}</button>

@@ -109,6 +109,11 @@ describe('balances', () => {
     expect(spendingTotal(wallets, txs)).toBe(95000)
   })
 
+  it('a removed wallet never counts, even if it held money (Add a wallet → Undo)', () => {
+    const removed: Wallet = { id: 'mari', name: 'MariBank', type: 'spending', openingCentavos: 9539, archived: true }
+    expect(spendingTotal([...wallets, removed], [])).toBe(105000)
+  })
+
   it('withdrawing from savings makes it spendable again', () => {
     const txs = [
       tx('save', 10000, 'cash', { toWalletId: 'savings' }),

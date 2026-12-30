@@ -1,6 +1,6 @@
 /*
  * QuickAdd.tsx · Add (or edit) an entry: the most important flow.
- *   Phone: full-screen sheet sliding up · big keypad, category chips, Save.
+ *   Phone: full-screen sheet sliding up · category chips, then a big keypad and Save that stay on screen.
  *   Desktop: centered dialog over the dimmed page · type the amount,
  *   "Enter to save · Esc to close", Cancel + Add.
  * Money in has a source (allowance, scholarship, salary…); anything but the allowance can be made
@@ -275,6 +275,8 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const walletTabs = 'min-w-0 flex-wrap rounded-[26px]!' // many wallets wrap instead of running off the screen
+  const moveLabel = 'w-10 shrink-0 pt-3.5 text-sm font-extrabold text-muted'
   const chip = 'flex min-h-11 items-center gap-1.5 rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2'
 
   return (
@@ -283,9 +285,9 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
       aria-label={editing ? tr('Edit entry') : tr('Add')}
       onCancel={(e) => { e.preventDefault(); onClose() }} // Esc
       onClick={(e) => e.target === dialog.current && onClose()} // click on the dimmed backdrop (desktop)
-      className="m-0 h-dvh max-h-none w-full max-w-none animate-sheet overflow-y-auto border-0 bg-page p-0 text-ink md:m-auto md:h-fit md:max-h-[calc(100dvh-2rem)] md:max-w-xl md:animate-dialog md:rounded-[32px] md:bg-card md:shadow-2xl"
+      className="m-0 h-dvh max-h-none w-full max-w-none animate-sheet scroll-pb-80 overflow-y-auto border-0 bg-page p-0 text-ink md:m-auto md:scroll-pb-0 md:h-fit md:max-h-[calc(100dvh-2rem)] md:max-w-xl md:animate-dialog md:rounded-[32px] md:bg-card md:shadow-2xl"
     >
-      <div className="mx-auto flex min-h-full max-w-md flex-col px-4 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)] md:max-w-none md:p-6">
+      <div className="mx-auto flex min-h-full max-w-md flex-col px-4 pt-[max(env(safe-area-inset-top),1rem)] md:max-w-none md:p-6">
         {/* Title row: centered "Add" + round × (phone) / left "Add" + round × (desktop) */}
         <div className="relative flex min-h-12 items-center justify-center md:justify-start">
           <h2 className="text-xl font-black md:text-2xl">{editing ? tr('Edit entry') : tr('Add')}</h2>
@@ -302,10 +304,10 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           : <Segmented options={MODES} value={mode} onChange={changeMode} label={tr('What are you adding?')} className="mt-3" />}
 
         {/* Amount */}
-        <section className="mt-3 rounded-3xl bg-card px-4 py-5 sm:rounded-[28px] text-center md:bg-page md:px-5 md:text-left">
+        <section className="mt-3 rounded-3xl bg-card px-4 py-3 text-center sm:rounded-[28px] md:bg-page md:p-5 md:text-left">
           <p className="font-semibold text-muted">{copy.question}</p>
           {/* Phone: shows what the keypad typed */}
-          <p className="mt-1 text-[clamp(3rem,16vw,4.5rem)] leading-tight font-black md:hidden" aria-live="polite">
+          <p className="text-[clamp(2.5rem,13vw,4rem)] leading-tight font-black md:hidden" aria-live="polite">
             <span className="text-[0.55em] text-muted">₱</span>
             <span className={amount ? '' : 'text-pebble-2'}>{displayAmount(amount)}</span>
           </p>
@@ -387,13 +389,52 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           </fieldset>
         )}
 
+        {/* Wallet(s), date, note */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className={`flex max-w-full items-start gap-2 ${isMove ? 'w-full' : ''}`}>
+            {isMove && <span aria-hidden="true" className={moveLabel}>{tr('From')}</span>}
+            <Segmented
+              options={(isMove ? movable : spending).map((w) => [w.id, w.name] as const)}
+              value={walletId}
+              onChange={(id) => { setWalletId(id); setShort(null); if (id === to?.id) setToWalletId(walletId) }}
+              label={isMove ? tr('From') : tr('Wallet')}
+              className={walletTabs}
+            />
+          </div>
+          {isMove && to && (
+            <div className="flex w-full items-start gap-2">
+              <span aria-hidden="true" className={moveLabel}>{tr('To')}</span>
+              <Segmented
+                options={toOptions.map((w) => [w.id, w.name] as const)}
+                value={to.id}
+                onChange={setToWalletId}
+                label={tr('To')}
+                className={walletTabs}
+              />
+            </div>
+          )}
+          <button type="button" className={chip} onClick={() => dateInput.current?.showPicker?.() ?? dateInput.current?.focus()}>
+            <Icon name="calendar" className="size-4" />
+            {dateLabel(day, today)}
+          </button>
+          <input ref={dateInput} type="date" aria-label={tr('Date')} className="sr-only" max={today} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+          <input
+            maxLength={200}
+            placeholder={tr('Add a note (optional)')}
+            aria-label={tr('Note')}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="min-h-11 min-w-40 flex-1 rounded-full bg-pebble px-4 font-semibold outline-blue placeholder:text-muted"
+          />
+        </div>
+
         {/* Split the bill: the student paid for friends too; their shares become "Lent" utang. */}
         {canSplit && (
           <div className="mt-3 rounded-3xl bg-card p-4 md:bg-page">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="font-extrabold">{tr('Split the bill')}</p>
-                <p className="text-sm font-semibold text-muted">{tr('Paid for friends? They’ll owe you their share.')}</p>
+                <p className="hidden text-sm font-semibold text-muted md:block">{tr('Paid for friends? They’ll owe you their share.')}</p>
               </div>
               <Switch label={tr('Split the bill')} checked={splitOn} onChange={(on) => { setSplitOn(on); setError('') }} />
             </div>
@@ -416,85 +457,53 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
           </div>
         )}
 
-        {/* Wallet(s), date, note */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Segmented
-            options={(isMove ? movable : spending).map((w) => [w.id, w.name] as const)}
-            value={walletId}
-            onChange={(id) => { setWalletId(id); setShort(null); if (id === to?.id) setToWalletId(walletId) }}
-            label={isMove ? tr('From') : tr('Wallet')}
-          />
-          {isMove && to && (
-            <>
-              <Icon name="arrow" className="size-5 text-muted" />
-              <Segmented
-                options={toOptions.map((w) => [w.id, w.name] as const)}
-                value={to.id}
-                onChange={setToWalletId}
-                label={tr('To')}
-              />
-            </>
-          )}
-          <button type="button" className={chip} onClick={() => dateInput.current?.showPicker?.() ?? dateInput.current?.focus()}>
-            <Icon name="calendar" className="size-4" />
-            {dateLabel(day, today)}
-          </button>
-          <input ref={dateInput} type="date" aria-label={tr('Date')} className="sr-only" max={today} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
-          <input
-            maxLength={200}
-            placeholder={tr('Add a note (optional)')}
-            aria-label={tr('Note')}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="min-h-11 min-w-40 flex-1 rounded-full bg-pebble px-4 font-semibold outline-blue placeholder:text-muted"
-          />
-        </div>
-
-        {/* Phone keypad */}
-        <div className="mt-3 grid flex-1 grid-cols-3 content-end gap-2 md:hidden">
-          {KEYS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => press(k)}
-              aria-label={k === 'back' ? tr('Delete') : k === '.' ? tr('Decimal point') : k}
-              className="grid h-[clamp(3rem,7dvh,4rem)] place-items-center rounded-[20px] bg-card text-[1.625rem] font-black active:bg-pebble"
-            >
-              {k === 'back' ? <Icon name="backspace" className="size-7" /> : k}
-            </button>
-          ))}
-        </div>
-
-        {error && <p role="alert" className="mt-3 animate-rise rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
-
-        {/* Wallet short: usually money in that was never logged, so offer to add it first */}
-        {short && !error && (
-          <div role="alert" className="mt-3 animate-rise rounded-3xl bg-card p-4 text-center md:bg-page">
-            <p className="font-semibold">
-              {short.has > 0
-                ? tr('{0} only has {1} ({2} short).', short.name, formatPeso(short.has), formatPeso(short.missing))
-                : short.has === 0 ? tr('{0} is empty.', short.name) : tr('{0} is {1} below zero.', short.name, formatPeso(-short.has))}</p>
-            <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 font-extrabold text-white disabled:opacity-40">
-              {tr('Add the missing {0} as money in, then save', formatPeso(short.missing))}</button>
-            <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2 disabled:opacity-40">
-              {tr('Save anyway')}</button>
+        {/* Phones: the keypad and Save stay at the bottom of the screen while the rest scrolls */}
+        <div className="sticky bottom-0 -mx-4 mt-auto bg-page px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)] md:static md:m-0 md:bg-transparent md:p-0">
+          <div className="grid grid-cols-3 gap-2 md:hidden">
+            {KEYS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => press(k)}
+                aria-label={k === 'back' ? tr('Delete') : k === '.' ? tr('Decimal point') : k}
+                className="grid h-[clamp(3rem,7dvh,4rem)] place-items-center rounded-[20px] bg-card text-[1.625rem] font-black active:bg-pebble"
+              >
+                {k === 'back' ? <Icon name="backspace" className="size-7" /> : k}
+              </button>
+            ))}
           </div>
-        )}
 
-        <div className="mt-3 flex gap-2 md:mt-5">
-          {editing && (
-            <button type="button" onClick={remove} className="flex min-h-14 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
-              <Icon name="trash" className="size-5" />
-              <span className="sr-only md:not-sr-only">{tr('Delete')}</span>
+          {error && <p role="alert" className="mt-3 animate-rise rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
+
+          {/* Wallet short: usually money in that was never logged, so offer to add it first */}
+          {short && !error && (
+            <div role="alert" className="mt-3 animate-rise rounded-3xl bg-card p-4 text-center md:bg-page">
+              <p className="font-semibold">
+                {short.has > 0
+                  ? tr('{0} only has {1} ({2} short).', short.name, formatPeso(short.has), formatPeso(short.missing))
+                  : short.has === 0 ? tr('{0} is empty.', short.name) : tr('{0} is {1} below zero.', short.name, formatPeso(-short.has))}</p>
+              <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 font-extrabold text-white disabled:opacity-40">
+                {tr('Add the missing {0} as money in, then save', formatPeso(short.missing))}</button>
+              <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2 disabled:opacity-40">
+                {tr('Save anyway')}</button>
+            </div>
+          )}
+
+          <div className="mt-3 flex gap-2 md:mt-5">
+            {editing && (
+              <button type="button" onClick={remove} className="flex min-h-14 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
+                <Icon name="trash" className="size-5" />
+                <span className="sr-only md:not-sr-only">{tr('Delete')}</span>
+              </button>
+            )}
+            {!editing && (
+              <button type="button" onClick={onClose} className="hidden min-h-14 flex-1 rounded-full bg-pebble text-lg font-extrabold hover:bg-pebble-2 md:block">
+                {tr('Cancel')}</button>
+            )}
+            <button ref={saveButton} type="button" onClick={() => save()} disabled={busy} className="min-h-14 flex-[2] rounded-full bg-blue text-lg font-extrabold text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40">
+              {busy ? tr('Saving…') : editing ? tr('Save changes') : copy.action}
             </button>
-          )}
-          {!editing && (
-            <button type="button" onClick={onClose} className="hidden min-h-14 flex-1 rounded-full bg-pebble text-lg font-extrabold hover:bg-pebble-2 md:block">
-              {tr('Cancel')}</button>
-          )}
-          <button ref={saveButton} type="button" onClick={() => save()} disabled={busy} className="min-h-14 flex-[2] rounded-full bg-blue text-lg font-extrabold text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40">
-            {busy ? tr('Saving…') : editing ? tr('Save changes') : copy.action}
-          </button>
+          </div>
         </div>
         <p className="mt-3 hidden text-center text-sm font-semibold text-muted md:block">{tr('Tip: press Enter to save · Esc to close')}</p>
       </div>
