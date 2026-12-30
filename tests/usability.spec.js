@@ -17,6 +17,11 @@ async function addWallet(page, name, pesos) {
   await expect(dialog).toBeHidden();
 }
 
+/** Waits until a pop-up has finished sliding in, so positions measured one after another can be compared. */
+async function settled(dialog) {
+  await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+}
+
 test('undoing a new wallet takes its money out of the budget', async ({ page, context }) => {
   await setUp(page, context);
   await page.goto('/me');
@@ -34,6 +39,7 @@ for (const [width, height] of [[390, 844], [390, 664], [320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/?add=1');
     const dialog = page.getByRole('dialog', { name: 'Add' });
+    await settled(dialog);
     for (const key of ['1', '0']) await expect(dialog.getByRole('button', { name: key, exact: true })).toBeInViewport({ ratio: 0.99 });
     await expect(dialog.getByRole('button', { name: 'Save expense' })).toBeInViewport({ ratio: 0.99 });
     await expect(dialog.getByText('How much did you spend?')).toBeInViewport({ ratio: 0.99 });
@@ -53,6 +59,7 @@ test('Move labels both wallets and never scrolls sideways', async ({ page, conte
   for (const name of ['GCash', 'GoTyme', 'MariBank']) await addWallet(page, name, '10');
   await page.goto('/?add=1&mode=transfer');
   const dialog = page.getByRole('dialog', { name: 'Add' });
+  await settled(dialog);
   await expect(dialog.getByText('From', { exact: true })).toBeVisible();
   const label = await dialog.getByText('From', { exact: true }).boundingBox();
   const firstKey = await dialog.getByRole('button', { name: '1', exact: true }).boundingBox();
