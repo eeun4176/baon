@@ -38,7 +38,7 @@ function donutPath(start: number, sweep: number): string {
   return `M ${sx} ${sy} A ${DONUT_RADIUS} ${DONUT_RADIUS} 0 ${sweep > 180 ? 1 : 0} 1 ${ex} ${ey}`
 }
 
-/** The Usual expenses card, with the tip inside. */
+/** The Usual expenses card, with the tip inside (stretches on desktop so both columns end together). */
 export function UsualExpenses() {
   const { transactions } = useSession()
   const [choice, setPicked] = useState<number | null>(null)
@@ -66,7 +66,7 @@ export function UsualExpenses() {
   const sel = picked !== null ? rows[picked] : null
 
   return (
-    <section aria-labelledby="usual-title" className="flex animate-rise flex-col gap-3.5 rounded-[26px] bg-card p-[1.125rem] lg:gap-4 lg:rounded-[32px] lg:p-6">
+    <section aria-labelledby="usual-title" className="flex animate-rise flex-col gap-3.5 rounded-[26px] bg-card p-[1.125rem] lg:grow lg:gap-4 lg:rounded-[32px] lg:p-6">
       <div className="flex items-center gap-2 lg:gap-2.5">
         <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-xl bg-blue-tint text-blue lg:size-10 lg:rounded-[14px]" aria-hidden="true">
           <Icon name="pie" className="size-5" /></span>
@@ -76,7 +76,7 @@ export function UsualExpenses() {
 
       {rows.length ? (
         <>
-          <div className="flex items-center gap-3.5 lg:gap-4">
+          <div className="flex items-center gap-3.5 lg:my-auto lg:gap-4">
             <div role="img" aria-label={tr('{0} spent in the last 7 days', formatPeso(total))} className="relative grid size-[7.375rem] shrink-0 place-items-center rounded-full">
               <svg key={animationKey} viewBox="0 0 120 120" className="absolute inset-0 size-full" aria-hidden="true">
                 {segments.map((segment) => (
@@ -117,7 +117,7 @@ export function UsualExpenses() {
           )}
         </>
       ) : (
-        <p className="text-sm font-semibold text-muted">{tr('Nothing spent in the last 7 days.')}</p>
+        <p className="text-sm font-semibold text-muted lg:my-auto">{tr('Nothing spent in the last 7 days.')}</p>
       )}
 
       <div className="mt-auto flex flex-col gap-1 rounded-[18px] bg-page px-3.5 py-3 lg:gap-1.5 lg:rounded-[20px] lg:px-4 lg:py-3.5">

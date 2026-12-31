@@ -44,11 +44,12 @@ If the account already has records online (from another device), Baon says "Welc
 
 ## Home
 
-**Layout (Home v2):**
+**Layout:** Home answers three things: how much can I spend, what needs attention, and what did I log today?
 
-- **Phones**, one column: Today card → One-tap add → Wallets → Streak + Ipon outlook (side by side) → Usual expenses (with the tipid tip) → reminders → **Activity & plans**: today's entries, spent per day, set aside for school, category limits.
-- **Desktop**, two columns: left = Today, One-tap add, Wallets, Spent per day; right = Streak, Ipon outlook, Usual expenses, Set aside for school. Then reminders, and under **Activity & plans**, today's entries beside category limits.
-- Spent per day and Set aside are drawn in both places, and one copy is always hidden. The columns can't grow wider than the screen, so a long wallet row scrolls inside its card instead of pushing the page sideways (the Playwright test adds 5 wallets to check this).
+- **Phones**, one column: Today card → One-tap add → Heads up (only when something needs attention) → Today's entries → Wallets → Streak + Ipon outlook (side by side) → Usual expenses (with the tipid tip) → backup reminder.
+- **Desktop**, two columns: left = Today, One-tap add, Today's entries, Wallets; right = Heads up, Streak, Ipon outlook, Usual expenses. Then the backup reminder.
+- The storage warning goes above everything. Spending per day is in History → Charts; school set-asides and category limits are in Plan.
+- Heads up is drawn in both places, and one copy is always hidden. The columns can't grow wider than the screen, so a long wallet row scrolls inside its card instead of pushing the page sideways (the Playwright test adds 5 wallets to check this).
 - The phone header has the logo, the streak pill and the profile picture.
 
 ### Safe to spend today
@@ -199,15 +200,12 @@ Under the donut, the top category in words: **Example:** Gio spent ₱820 on Foo
 
 **Code:** `src/home/OneTapAdd.tsx`, `src/add/presets.ts`
 
-### Wallets and "Activity & plans"
+### Today's entries and wallets
 
-- **Wallets** (under One-tap add): biggest balance first, Savings last with a dashed border. Phones: the spendable total, Move, and a sideways row of every wallet. Desktop: one row with "Wallets", the total, "8 wallets · ₱760 spendable", Move money and Manage; under it the top 4 wallets as tiles (icon on top) and "+N more" / "Less". Each wallet shows its card badge (see Wallet cards).
+- **Wallets** (under Today's entries): biggest balance first, Savings last with a dashed border. Phones: the spendable total, Move, and a sideways row of every wallet. Desktop: one row with "Wallets", the total, "8 wallets · ₱760 spendable", Move money and Manage; under it the top 4 wallets as tiles (icon on top) and "+N more" / "Less". Each wallet shows its card badge (see Wallet cards).
 - **Today's entries**, newest first, under a **daily summary** line: what was spent, how it compares with today's budget, and any money that came in today. Examples: "₱135 spent · ₱15 under budget · ₱500 came in", "₱170 spent · ₱20 over budget", and on a day off, "₱135 spent · no class today". (`daySummary` in `src/home/summary.ts`)
-- **Spent per day:** the last 7 days as bars.
-- **Set aside for school:** what's reserved and what's next.
-- **Category limits:** the first two limits with their bars.
 
-**Code:** `src/home/MoneyCards.tsx`, `src/ui/WalletTile.tsx`, `src/home/LimitsCard.tsx`
+**Code:** `src/home/MoneyCards.tsx`, `src/ui/WalletTile.tsx`
 
 ### Reminders
 
@@ -215,9 +213,10 @@ Under the donut, the top category in words: **Example:** Gio spent ₱820 on Foo
 |---|---|---|
 | Backup reminder | No backup yet and 3+ entries, **or** the last backup is 7+ days old and there are newer entries | After a backup, or "Later" (hidden 3 days on this browser) |
 | Storage warning | The phone is almost out of space | When there's space again (it points to a backup meanwhile) |
-| Due soon | A school expense or repeating item (load promo, subscription, rent) is unpaid and due within 3 days, or overdue | When it's paid (Plan → Mark paid) or moved to a later date |
+| Heads up: due items | A school expense or repeating item (load promo, subscription, rent) is unpaid and due within 3 days, or overdue | When it's paid (Plan → Mark paid) or moved to a later date |
+| Heads up: limits | A category limit is at 80% or more (see Category limits) | When a new allowance cycle starts, or the limit is raised or removed |
 
-**Code:** `src/backup/BackupReminder.tsx` (`backupDue` in `src/backup/backup.ts`), `src/home/StorageWarning.tsx`, `src/home/DueSoon.tsx` (`dueSoon` in `src/plan/school.ts`)
+**Code:** `src/backup/BackupReminder.tsx` (`backupDue` in `src/backup/backup.ts`), `src/home/StorageWarning.tsx`, `src/home/HeadsUp.tsx` (`dueSoon` in `src/plan/school.ts`, `limitStatuses` in `src/plan/limits.ts`)
 
 ### Update notice
 
@@ -302,7 +301,7 @@ The top of Plan shows what's **kept out of the daily budget**: school set-asides
 - **Mark paid** creates the expense and releases the set-aside in one step, so it's never counted twice. Deleting that expense in History puts the item back to "Set aside".
 - Quick-add chips: Printing, Project materials, Org / class fee, Uniform / PE, Field trip, Thesis / research, Other.
 - **Repeats:** Once, Every week or Every month, for things like a load promo, a subscription or dorm rent. Marking a repeating item paid adds the next copy with the next due date (same name, amount and status), and the toast says when it's due. One Undo removes the payment and the next copy. Monthly items keep the day of the month, or the month's last day when it's shorter (Jan 31 → Feb 28).
-- Items due within 3 days (or overdue) show on Home as **Due soon**.
+- Items due within 3 days (or overdue) show on Home under **Heads up**.
 
 **Code:** `src/plan/school.ts`, `src/plan/Plan.tsx`, `src/plan/PlanDialogs.tsx`
 
@@ -367,7 +366,7 @@ Part payments add up. A due date shows as a chip ("Today", "2 days late"). An ut
 
 A limit is a reminder, never a block: "Just a reminder. You can still log anything." Students can add their own categories here.
 
-**Code:** `src/plan/limits.ts`, `src/plan/LimitsDialog.tsx`, `src/home/LimitsCard.tsx`
+**Code:** `src/plan/limits.ts`, `src/plan/LimitsDialog.tsx`, `src/plan/LimitRow.tsx`
 
 ---
 

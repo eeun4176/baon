@@ -1,12 +1,14 @@
 /*
  * Home.tsx · Today at a glance (Home v2 design).
- * Phone: logo, streak pill + avatar, date line, greeting; the "Today" card; One-tap add; wallets (sideways row);
- *   streak and Ipon outlook side by side; Usual expenses (donut + tipid tip); reminders (backup,
- *   storage, due soon); then "Activity & plans": today's entries (with the day's summary), spent per
- *   day, set aside for school, category limits.
+ * Answers three things: how much can I spend, what needs attention, what did I log today?
+ * Phone: logo, streak pill + avatar, date line, greeting; the "Today" card; One-tap add; Heads up;
+ *   today's entries; wallets (sideways row); streak and Ipon cast side by side; Usual expenses
+ *   (donut + tipid tip); backup reminder.
  * Desktop: greeting row with a search box (matches show under it; Enter opens History); two columns:
- *   left = Today, One-tap add, Wallets, Spent per day; right = streak, Ipon outlook, Usual expenses,
- *   Set aside; then reminders and "Activity & plans": today's entries beside category limits.
+ *   left = Today, One-tap add, today's entries, Wallets; right = Heads up, streak, Ipon cast,
+ *   Usual expenses; then the backup reminder.
+ * The "device almost full" warning goes above everything: new entries may not save.
+ * Spending charts live in History; school set-asides and category limits in Plan.
  * UpdateNotice: "New version ready" / what's new, at the bottom.
  * The "Today" card: what's safe to spend (or "over" / "spent"), Left until · Class days left ·
  *   This week (with an animated change badge against last week), and a split bar of "left to spend"
@@ -28,10 +30,9 @@ import { useStreak } from '../streak/useStreak.ts'
 import { Pill, Icon, Page, SplitBar, type IconName } from '../ui/kit.tsx'
 import { BackupReminder } from '../backup/BackupReminder.tsx'
 import { AllowanceCheckIn } from './AllowanceCheckIn.tsx'
-import { DueSoon } from './DueSoon.tsx'
 import { firstName, randomGreeting } from './greetings.ts'
-import { LimitsCard } from './LimitsCard.tsx'
-import { EntriesCard, SetAsideCard, SpentPerDayCard, WalletsCard } from './MoneyCards.tsx'
+import { HeadsUp } from './HeadsUp.tsx'
+import { EntriesCard, WalletsCard } from './MoneyCards.tsx'
 import { OneTapAdd } from './OneTapAdd.tsx'
 import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { SavingsCard } from './SavingsCard.tsx'
@@ -362,10 +363,10 @@ export function Home() {
         <HomeSearch />
       </div>
 
-      {/* Home v2. Phone, one column: Today · One-tap add · Wallets · streak + outlook · Usual expenses.
-          Desktop, two columns: left = Today, One-tap add, Wallets, Spent per day; right = streak, outlook,
-          Usual expenses, Set aside. Spent per day and Set aside show again under "Activity & plans" on
-          phones only (one copy is always hidden). min-w-0: a long wallet row must scroll, not widen the page. */}
+      <StorageWarning className="mt-3.5 lg:mt-5" />
+
+      {/* Phone: one column. Desktop: two. Heads up is drawn in both spots (one copy is always hidden).
+          min-w-0: a long wallet row must scroll, not widen the page. */}
       <div className="mt-3.5 flex flex-col gap-3.5 lg:mt-5 lg:flex-row lg:gap-5">
         <div className="flex min-w-0 flex-col gap-3.5 lg:flex-[2] lg:gap-5">
           {t.result.allowanceDue || (checkingIn && t.allowance.lateFrom) ? (
@@ -374,37 +375,21 @@ export function Home() {
             <TodayHero t={t} onCheckIn={() => setCheckingIn(true)} />
           )}
           <OneTapAdd />
+          <HeadsUp today={today} className="lg:hidden" />
+          <EntriesCard today={today} result={t.result} />
           <WalletsCard />
-          {/* Wrapped: the card's own "flex" would beat a "hidden" passed to it. */}
-          <div className="hidden lg:flex lg:flex-1 lg:flex-col"><SpentPerDayCard today={today} budget={t.result.dailyBudget} className="flex-1" /></div>
         </div>
         <div className="flex min-w-0 flex-col gap-3.5 lg:flex-1 lg:gap-5">
+          <HeadsUp today={today} className="hidden lg:block" />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-5">
             <StreakCard today={today} streak={streak} />
             <SavingsCard t={t} />
           </div>
           <UsualExpenses />
-          <div className="hidden lg:flex lg:flex-1 lg:flex-col"><SetAsideCard className="flex-1" /></div>
         </div>
       </div>
 
-      <div className="mt-3.5 space-y-3.5 empty:hidden lg:mt-5 lg:space-y-5">
-        <StorageWarning />
-        <BackupReminder />
-        <DueSoon today={today} />
-      </div>
-
-      <div className="mt-5 mb-3.5 flex items-center gap-2.5 px-1 lg:mt-6 lg:mb-5 lg:gap-3" role="presentation">
-        <span className="text-xs font-black tracking-[0.08em] text-muted uppercase lg:text-[0.8125rem]">{tr('Activity & plans')}</span>
-        <span className="h-px flex-1 bg-pebble-2" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5">
-        <EntriesCard today={today} result={t.result} />
-        <SpentPerDayCard today={today} budget={t.result.dailyBudget} className="lg:hidden" />
-        <SetAsideCard className="lg:hidden" />
-        <LimitsCard />
-      </div>
+      <BackupReminder className="mt-3.5 lg:mt-5" />
       <UpdateNotice />
     </Page>
   )

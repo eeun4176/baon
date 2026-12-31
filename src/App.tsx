@@ -77,6 +77,12 @@ function signedOutFlag(value?: string | null): string | null {
 /** What opening Baon shows: Welcome, the one account, or the picker when there are several. */
 async function boot(): Promise<State> {
   const accounts = await listDeviceAccounts()
+  // DEV ONLY: "?demo=add" with no account here opens a made-up one, so previews need no sign-in.
+  // Left out of the live build, like the rest of src/dev/demo.ts.
+  if (import.meta.env.DEV && !accounts.length && new URLSearchParams(window.location.search).get('demo') === 'add') {
+    const { demoAccount, DEMO_NAME } = await import('./dev/demo.ts')
+    return { kind: 'app', vault: await demoAccount(), name: DEMO_NAME }
+  }
   if (!accounts.length || addingFlag()) return { kind: 'onboarding', adding: accounts.length > 0 }
   if (accounts.length > 1) return { kind: 'picker', accounts }
   return openAccount(accounts[0])
