@@ -5,12 +5,11 @@
  */
 @import "tailwindcss";
 
-/* Nunito weights used by the design (400 regular, 600 body/supporting, 700 Home greeting, 800 labels/actions, 900 headings/key figures).
+/* Nunito weights used by the design (400 regular, 600 body/supporting, 800 labels/actions, 900 headings/key figures).
    Each file loads only the character subsets a page actually uses;
    ₱ (U+20B1) lives in the latin-ext subset. */
 @import "@fontsource/nunito/400.css";
 @import "@fontsource/nunito/600.css";
-@import "@fontsource/nunito/700.css";
 @import "@fontsource/nunito/800.css";
 @import "@fontsource/nunito/900.css";
 
@@ -43,6 +42,7 @@
   --color-map-3: #1e5eff;
   --color-map-over: #1d1f1e;
   --color-chart-amber: #ffb020; /* Usual expenses donut: 4th slice (reads on white and on dark cards) */
+  --color-limit: #e5671a;       /* Heads up: how much of a category limit is used (same in dark) */
 }
 
 /* ── Dark theme (plan C11) ──────────────────────────────────────────
@@ -54,6 +54,7 @@
     --capsule-text: #1d1f1e;
     --capsule-form-bg: #f1f2f3;
     --capsule-form-stamp-opacity: 0.45;
+    --cash-bg: linear-gradient(112deg, #d8e9dc 0%, #e6f2e9 42%, #fafdfb 100%); /* Home's Cash row */
   }
   :root[data-theme='dark'] {
     color-scheme: dark; /* dark date pickers, scrollbars, etc. */
@@ -61,6 +62,7 @@
     --capsule-text: #ffffff;
     --capsule-form-bg: #111112;
     --capsule-form-stamp-opacity: 0.3;
+    --cash-bg: linear-gradient(112deg, #23402f 0%, #1f3026 42%, #1c1e1d 100%);
     --color-ink: #eef0ef;
     --color-page: #111312;
     --color-card: #1c1e1d;
@@ -84,6 +86,7 @@
       --capsule-text: #ffffff;
       --capsule-form-bg: #111112;
       --capsule-form-stamp-opacity: 0.3;
+      --cash-bg: linear-gradient(112deg, #23402f 0%, #1f3026 42%, #1c1e1d 100%);
       --color-ink: #eef0ef;
       --color-page: #111312;
       --color-card: #1c1e1d;
@@ -287,24 +290,85 @@ input[type='search']::-webkit-search-cancel-button {
 .bn-drift-c { animation: bn-drift-c 5s ease-in-out infinite; }
 .bn-spark { animation: bn-spark 2.4s ease-in-out infinite; }
 
-@keyframes usual-donut-sweep {
-  to { stroke-dashoffset: 0; }
+/* ── Home's wallet ─────────────────────────────────────────────────
+ * .fold: a part that opens and closes by height (closed wallet, open wallet, Customize, a card group).
+ * It's shown while it has data-on. Its one child is the content; the clip margin leaves room for shadows. */
+.fold {
+  display: grid;
+  grid-template: 0fr / minmax(0, 1fr);
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: grid-template-rows 550ms var(--ease-soft), opacity 350ms ease, transform 500ms var(--ease-soft), visibility 0s 500ms;
 }
-.usual-donut-segment {
-  animation-name: usual-donut-sweep;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: forwards;
+.fold > * {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 1.625rem;
 }
-@keyframes usual-expense-legend-in {
-  from { opacity: 0; transform: translateX(6px); }
-  to { opacity: 1; transform: translateX(0); }
+.fold[data-on] {
+  grid-template-rows: 1fr;
+  visibility: inherit; /* not "visible": a group inside a closed wallet must stay hidden */
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s; /* visible at once, so focus can move in */
 }
-.usual-expense-legend-row {
-  animation: usual-expense-legend-in 180ms ease-out both;
+
+/* Closed wallet: --spread goes 0 → 1 on hover or keyboard focus. Only transforms change, so the page never moves.
+   Each .slip (bill or card) sets where it rests (--y, --t) and how far it travels (--dy, --dt). */
+.purse {
+  --spread: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  .usual-donut-segment,
-  .usual-expense-legend-row {
-    animation-delay: 0ms !important;
+.purse:has(:focus-visible) {
+  --spread: 1;
+}
+@media (hover: hover) {
+  .purse:hover {
+    --spread: 1;
   }
+}
+.slip,
+.purse-front {
+  transition: transform 500ms cubic-bezier(0.2, 0.9, 0.25, 1.08) var(--delay, 0ms);
+}
+.slip {
+  transform: translateY(calc(var(--y) + var(--spread) * var(--dy))) rotate(calc(var(--t) + var(--spread) * var(--dt)));
+}
+.purse-front {
+  transform: translateY(calc(var(--spread) * 1.6875rem));
+}
+.slip-label {
+  opacity: var(--spread);
+  transition: opacity 250ms ease;
+}
+.slip:last-child .slip-label {
+  opacity: 1; /* the front one always shows its name */
+}
+.pocket-shape {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 134' preserveAspectRatio='none'%3E%3Cpath d='M0 32C0 13 13 2 32 2H132C152 2 154 22 190 22C226 22 228 2 248 2H348C367 2 380 13 380 32V98C380 120 364 134 342 134H38C16 134 0 120 0 98Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* Cards fly out of the wallet when it (or their group) opens. */
+.wallet-card {
+  transition: transform 550ms var(--ease-soft) var(--delay), opacity 300ms ease var(--delay);
+}
+.fold:not([data-on]) .wallet-card {
+  opacity: 0;
+  transform: translate(var(--from-x), -4.375rem) rotate(var(--tilt)) scale(0.86);
+  transition-delay: 0ms;
+}
+
+/* Ipon cast: the line draws, the area fades in, then the dot pops and pulses. */
+@keyframes ipon-draw { from { stroke-dashoffset: 1; } }
+@keyframes ipon-pop { from { transform: scale(0); } }
+@keyframes ipon-pulse { 0% { transform: scale(1); opacity: 0.45; } 70%, 100% { transform: scale(3); opacity: 0; } }
+.ipon-line { stroke-dasharray: 1; animation: ipon-draw 1.5s cubic-bezier(0.45, 0.05, 0.3, 1) backwards; }
+.ipon-area { animation: fade 700ms ease 1.35s backwards; }
+.ipon-dot { animation: ipon-pop 400ms cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s backwards; }
+.ipon-pulse { opacity: 0; animation: ipon-pulse 2s ease-out 1.9s infinite; }
+
+/* The global "Reduce motion" rule shortens every duration; these also skip their waits. */
+@media (prefers-reduced-motion: reduce) {
+  .fold, .slip, .wallet-card { transition-delay: 0ms !important; }
+  .ipon-area, .ipon-dot, .ipon-pulse { animation-delay: 0ms !important; }
 }

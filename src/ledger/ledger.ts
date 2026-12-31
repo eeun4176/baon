@@ -44,6 +44,7 @@ export const WalletSchema = z.object({
   goalCentavos: z.optional(z.int().check(z.positive(), z.maximum(999_999_999))), // savings only: "Laptop ₱20,000" (Plan → Savings goals)
   goalDate: z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), // savings only: reach it by (optional)
   color: z.optional(z.string().check(z.regex(/^#[0-9a-f]{6}$/i))), // card color the student picked; missing = from the name (ui/brand.ts)
+  design: z.optional(z.string().check(z.maxLength(20))), // card design (ui/walletLook.ts); any short text, so one from a newer Baon can't stop the wallets from loading
   archived: z.boolean(),
 })
 export type Wallet = z.infer<typeof WalletSchema>

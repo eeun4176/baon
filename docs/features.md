@@ -46,11 +46,10 @@ If the account already has records online (from another device), Baon says "Welc
 
 **Layout:** Home answers three things: how much can I spend, what needs attention, and what did I log today?
 
-- **Phones**, one column: Today card → One-tap add → Heads up (only when something needs attention) → Today's entries → Wallets → Streak + Ipon outlook (side by side) → Usual expenses (with the tipid tip) → backup reminder.
-- **Desktop**, two columns: left = Today, One-tap add, Today's entries, Wallets; right = Heads up, Streak, Ipon outlook, Usual expenses. Then the backup reminder.
-- The storage warning goes above everything. Spending per day is in History → Charts; school set-asides and category limits are in Plan.
-- Heads up is drawn in both places, and one copy is always hidden. The columns can't grow wider than the screen, so a long wallet row scrolls inside its card instead of pushing the page sideways (the Playwright test adds 5 wallets to check this).
-- The phone header has the logo, the streak pill and the profile picture.
+- **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up (only when something needs attention) → Ipon cast → Usual expenses → backup reminder.
+- **Desktop**, two columns: left = Today, One-tap add, Wallet, Today's entries; right = Spent per day, Heads up, Ipon cast, Usual expenses. Then the backup reminder. The columns never change each other's height, and they stack by themselves when they don't fit side by side.
+- The storage warning goes above everything. **Spent per day** is the last 7 days as thin bars: light blue is within that day's budget, blue is today, dark is over that day's budget, and the dashed line is today's budget (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
+- The phone header has the date and greeting, with the streak, a search button and the profile picture at the top right. The search button opens the search box.
 
 ### Safe to spend today
 
@@ -108,7 +107,7 @@ Every answer can be undone.
 
 **Free pass:** +1 every Monday. A saved pass covers a forgotten class day by itself. You can save up to 1, up to 3 with a 10+ day streak, and up to 5 at 100+.
 
-Home's phone header shows the flame and the number. The streak card shows this week's ✓ row, the best streak and the passes.
+Home's header shows the flame and the number; tapping it opens the Streak page.
 
 The **Streak page** adds:
 
@@ -123,7 +122,7 @@ The **Streak page** adds:
 
 **Code:** `src/streak/streak.ts`, `src/streak/Streak.tsx`, `src/streak/share.ts`
 
-### Ipon outlook
+### Ipon cast
 
 **Use case:** Faye wonders: "If I keep spending like this, how much could I save by the end of the semester?"
 
@@ -144,51 +143,25 @@ What the card shows:
 | Situation | Card says |
 |---|---|
 | Fewer than 5 logged class days in the last 4 weeks | "Log 3 more class days to see this." (so one lucky day doesn't promise too much) |
-| Average left over is above ₱0 | "You could save ₱660/mo" and "₱3,960 in 6 months" |
+| Average left over is above ₱0 | "₱660 a month", and a line from now to "June · ₱3,960" (6 months from today) |
 | Exactly on budget, or less than ₱1 a day left | "Right on budget. ₱20 less a day saves about ₱440 a month." (₱20 × 22 days) |
 | Average is below ₱0 (over budget) | "Over budget lately. ₱20 less a day saves about ₱440 a month." |
 
-The last line always shows **"In Savings now"**: the real balance of all Savings wallets.
+The line is straight because the estimate is the same amount every month. The arrow opens Plan, where the savings goals are.
 
 Each day's budget is the one Baon saved when it was opened that day, so editing an old expense compares it with that day's budget, not today's. A logged day with no saved budget is skipped.
 
 **Code:** `iponOutlook` in `src/home/savings.ts`, card in `src/home/SavingsCard.tsx`
 
-### Tipid tips
-
-**Use case:** Gio spends most of his money on food and wants simple ideas to spend less.
-
-**How it works:** tips are **not random**. They follow a fixed order that changes once a day.
-
-1. **Pick the list.** Find the category with the most spending in the **last 7 days**:
-
-   | Top category | Tips in its list |
-   |---|---|
-   | Food | 3 |
-   | Fare, Load, Snacks, School | 2 each |
-   | Shopping, Fun | 1 each |
-   | Anything else, or nothing logged | the 4 general tips |
-
-2. **Pick today's tip.** Count the days since Jan 1, 2026 and divide by the list's length. The remainder is the tip's position in the list, so the tip moves to the next one each day and loops back after the last one.
-3. **"Another tip"** shows the next tip in the same list, looping back to the first after the last. Reloading Home goes back to today's tip.
-
-**Example:** Gio's top category this week is Food (3 tips). Today he sees Food tip 2. "Another tip" shows tip 3, then tip 1, then tip 2 again. Tomorrow starts on tip 3. If next week Fare is his top category, he gets the Fare tips instead.
-
-Everyone with the same top category sees the same tip on the same day. With only 1 tip (Shopping, Fun), "Another tip" shows the same tip again.
-
-The tip sits at the bottom of the **Usual expenses** card (below).
-
-**Code:** `TIPS` and `pickTip` in `src/home/savings.ts`, shown by `src/home/UsualExpenses.tsx`
-
 ### Usual expenses
 
 **Use case:** Gio wants to see at a glance what eats most of his baon.
 
-**How it works:** a donut of the last 7 days' spending by category: the top 4 categories, plus **Others** for the rest (5 slices at most), biggest first. Each legend row shows its share as a whole percent. Tapping a row shows that category's amount and share in the donut's center and grays out the other slices; tapping it again shows the total.
+**How it works:** a donut of the last 7 days' spending by category: the top 4 categories, plus **Others** for the rest (5 slices at most), biggest first. The list shows each share as a whole percent. Tapping a row shows that category's amount in the donut's center and grays out the other slices; tapping it again shows the total.
 
 **Big amounts:** the donut's middle uses a short amount so it always fits (`formatPesoShort` in `src/ledger/money.ts`): exact under ₱10,000 ("₱8,697.50"), whole pesos under ₱100,000 ("₱99,999"), then "₱123.5K" or "₱1.2M". The sentence under the donut and screen readers get the exact amount. A share that rounds to 0 shows as "<1%".
 
-Under the donut, the top category in words: **Example:** Gio spent ₱820 on Food out of ₱1,200 → "Food took ₱820 of your ₱1,200 in the last 7 days (68%)." Tapping it opens History → Charts (`/history?view=charts`). Then the tipid tip for that category. With nothing spent in the last 7 days, the card says so and still shows a tip.
+Under the donut, the top category in words. **Example:** Gio spent ₱820 on Food out of ₱1,200 → "Food took ₱820 (68%)". Tapping it opens History → Charts (`/history?view=charts`). With nothing spent in the last 7 days, the card says so.
 
 **Code:** `usualExpenses` and `topSpending` in `src/home/savings.ts`, `src/home/UsualExpenses.tsx`
 
@@ -200,12 +173,27 @@ Under the donut, the top category in words: **Example:** Gio spent ₱820 on Foo
 
 **Code:** `src/home/OneTapAdd.tsx`, `src/add/presets.ts`
 
-### Today's entries and wallets
+### Wallet
 
-- **Wallets** (under Today's entries): biggest balance first, Savings last with a dashed border. Phones: the spendable total, Move, and a sideways row of every wallet. Desktop: one row with "Wallets", the total, "8 wallets · ₱760 spendable", Move money and Manage; under it the top 4 wallets as tiles (icon on top) and "+N more" / "Less". Each wallet shows its card badge (see Wallet cards).
-- **Today's entries**, newest first, under a **daily summary** line: what was spent, how it compares with today's budget, and any money that came in today. Examples: "₱135 spent · ₱15 under budget · ₱500 came in", "₱170 spent · ₱20 over budget", and on a day off, "₱135 spent · no class today". (`daySummary` in `src/home/summary.ts`)
+**Use case:** Bea wants to see all her money at a glance, but not while a classmate is looking at her screen.
 
-**Code:** `src/home/MoneyCards.tsx`, `src/ui/WalletTile.tsx`
+**How it works:** every wallet the student keeps, in one wallet with three states. It starts closed after a reload.
+
+- **Closed:** bills for Cash and up to 4 cards in a pocket, with the total. Hovering, or reaching it with the keyboard, spreads the cards without moving the page.
+- **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows.
+- **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto or 8 colors, for the wallet and for each card. Every tap saves right away. Cash is a bill, so it has no look.
+
+**Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card. "How it's counted" on phones is its own page and still shows them. The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
+
+**What is saved:** the wallet's look, cards or list, folded groups and hidden balances are one encrypted settings record (`wallet-prefs`), so they work offline and sync. A card's color and design are on its own wallet record. The color is also used in Me; the design shows on Home only.
+
+**Code:** `src/home/WalletSection.tsx`, `src/home/CustomizeWallet.tsx`, `src/home/WalletArt.tsx`, `src/home/walletPrefs.ts` (saved choices), `src/ui/walletLook.ts` (designs and colors)
+
+### Today's entries
+
+The latest 3 entries of today, titled by category or kind, with the note and time under it and the wallet on the right. Tapping one opens it for editing. Beside the title: money that left (red) and came in (green) today. Moving money between the student's own wallets counts as neither. The arrow opens History.
+
+**Code:** `src/home/TodayEntries.tsx`, `dayTotals` in `src/home/summary.ts`
 
 ### Reminders
 
@@ -216,7 +204,7 @@ Under the donut, the top category in words: **Example:** Gio spent ₱820 on Foo
 | Heads up: due items | A school expense or repeating item (load promo, subscription, rent) is unpaid and due within 3 days, or overdue | When it's paid (Plan → Mark paid) or moved to a later date |
 | Heads up: limits | A category limit is at 80% or more (see Category limits) | When a new allowance cycle starts, or the limit is raised or removed |
 
-**Code:** `src/backup/BackupReminder.tsx` (`backupDue` in `src/backup/backup.ts`), `src/home/StorageWarning.tsx`, `src/home/HeadsUp.tsx` (`dueSoon` in `src/plan/school.ts`, `limitStatuses` in `src/plan/limits.ts`)
+**Code:** `src/backup/BackupReminder.tsx` (`backupDue` in `src/backup/backup.ts`), `src/home/StorageWarning.tsx`, `src/home/HeadsUp.tsx` (`dueSoon` in `src/plan/school.ts`, `limitStatuses` in `src/plan/limits.ts`). Heads up shows 3 items at most, due items first; Plan has them all.
 
 ### Update notice
 
@@ -390,9 +378,9 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 - **Spending or Savings:** Savings is suggested when the name says savings, ipon or alkansya, or is a digital bank students mostly save in (MariBank, SeaBank, Tonik, CIMB, GSave). GoTyme and Maya stay Spending (often spent from). The student can switch. A Savings wallet is their ipon: never counted as spendable. Money goes in and out with Add → Move. The type can't change after the wallet exists.
 - **No doubles:** a name that differs only in spaces, dashes or capitals ("Mari Bank" next to "MariBank") is blocked. A new name for a bank the student already has ("MariBank Savings") asks "You already have MariBank (₱1,000). Is this a different account?" with Add anyway / Cancel, so a real second account still works.
 - **Card color:** Auto follows the name (so renaming re-detects); picking one of 8 colors stores it on the wallet. Card text is white or dark, whichever reads better.
-- **Where:** Me shows full cards; Home's wallet tiles show the badge. Wallets made before cards look detected right away (nothing to migrate). Cash and **Cash savings** (the savings wallet every account starts with: money kept at home) can't be removed; other wallets can once they're empty. Accounts made before 2026-12-30 called it "Savings"; Baon renames it to "Cash savings" when the account opens, but only while it still has that exact name.
+- **Where:** Me shows full cards; Home has its own wallet (see Wallet). Wallets made before cards look detected right away (nothing to migrate). Cash and **Cash savings** (the savings wallet every account starts with: money kept at home) can't be removed; other wallets can once they're empty. Accounts made before 2026-12-30 called it "Savings"; Baon renames it to "Cash savings" when the account opens, but only while it still has that exact name.
 
-**Code:** `src/ui/brand.ts` (`detectBrand`, `suggestType`, `walletStyle`), `src/ui/WalletCard.tsx`, `src/ui/WalletTile.tsx`, `src/me/MeDialogs.tsx` (`WalletDialog`)
+**Code:** `src/ui/brand.ts` (`detectBrand`, `suggestType`, `walletStyle`), `src/ui/WalletCard.tsx`, `src/me/MeDialogs.tsx` (`WalletDialog`)
 
 ### Match my balance, interest rate and interest earned
 
@@ -400,7 +388,7 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 
 **How it works:**
 
-- **Match my balance** (Me → any wallet but Cash → "Doesn't match your app?"): type what the app shows. Baon saves the difference as one entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon outlook and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged).
+- **Match my balance** (Me → any wallet but Cash → "Doesn't match your app?"): type what the app shows. Baon saves the difference as one entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon cast and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged).
 - **Why is it higher?** When the balance went up, the student picks **Interest** (default on Savings wallets) or **Not logged**. Interest entries show as "Interest" in History and the CSV, and the wallet card shows **"₱48 interest this year"** (Manila calendar year). Older adjustments count as not logged.
 - **Interest rate (optional)** on every wallet but Cash, up to 20% a year, "the rate for your balance, from your bank's app". The card shows **"≈ ₱25/mo at 3.75% · estimate"** and the dialog "≈ ₱0.82 a day · ₱25.00 a month", with a note that the bank may pay more or less (balance limits, promos, how often it adds interest). Formula, after the 20% tax on deposit interest (same for banks and e-wallet savings): balance × rate ÷ 100 × 0.8, ÷ 12 a month, ÷ 365 a day, rounded to the centavo. **It never changes the balance**: adding a guess every day would drift from the bank (tiers, daily compounding, tax rounding).
 - **Too much interest?** If an Interest match is more than a whole year's worth on that balance (at the wallet's rate, or 5% without one), Baon asks: "That's more interest than ₱100 earns in a whole year. Was some of it money that wasn't logged?" → **Some wasn't logged** (switches to Not logged) or **It was all interest**.

@@ -12,6 +12,16 @@ export async function saveWallet(vault: Vault, wallet: Wallet): Promise<void> {
   await vault.put('wallet', wallet.id, WalletSchema.parse(wallet))
 }
 
+/**
+ * Changes only a wallet's card color and design (none = Auto, plain), on its newest stored copy, so a tap on a
+ * color can't undo a change made in another window or just synced. Returns the saved wallet.
+ */
+export async function saveWalletLook(vault: Vault, id: string, look: Pick<Wallet, 'color' | 'design'>): Promise<Wallet> {
+  const wallet = { ...WalletSchema.parse(await vault.get(id)), color: look.color, design: look.design }
+  await saveWallet(vault, wallet)
+  return wallet
+}
+
 /** Loads and validates every wallet (Cash first, savings last). */
 export async function loadWallets(vault: Vault): Promise<Wallet[]> {
   return sortWallets(z.array(WalletSchema).parse(await vault.list('wallet')))

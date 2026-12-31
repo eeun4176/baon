@@ -1,59 +1,68 @@
 /*
- * SavingsCard.tsx · Home's "Ipon outlook" (Home v2 design): about how much the student could save in
- * a month (and 6 months) if they keep spending like the last 4 weeks, and what's in Savings now.
- * Phone: a compact card beside the streak card. Desktop: a taller card in the right column.
- * The tipid tip now lives in the Usual expenses card (UsualExpenses.tsx). The math is in savings.ts.
+ * SavingsCard.tsx · Home's "Ipon cast": about how much the student could save in a month, and by 6 months
+ * from now, if they keep spending like the last 4 weeks. The line is straight because the estimate is the
+ * same amount every month. Hovering plays it again. The math is in savings.ts.
  */
-import { balances } from '../ledger/ledger.ts'
-import { useStreak } from '../streak/useStreak.ts'
+import { useState } from 'react'
+import { addMonth } from '../budget/days.ts'
 import { formatPeso } from '../ledger/money.ts'
-import { useSession } from '../session.ts'
-import { Icon } from '../ui/kit.tsx'
+import { useStreak } from '../streak/useStreak.ts'
+import { PanelTitle } from './PanelTitle.tsx'
 import { iponOutlook, MIN_DAYS } from './savings.ts'
 import type { Today } from './useToday.ts'
-import { tr } from '../i18n/i18n.ts'
+import { LOCALE, tr } from '../i18n/i18n.ts'
 
-/** Ipon outlook card. */
+const monthName = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
+
+/** "June": the month 6 months after `today`. */
+function inSixMonths(today: string): string {
+  let day = today
+  for (let i = 0; i < 6; i++) day = addMonth(day)
+  return monthName.format(new Date(`${day}T00:00:00Z`))
+}
+
+/** Ipon cast card. */
 export function SavingsCard({ t }: { t: Today }) {
-  const { wallets, transactions } = useSession()
+  const [play, setPlay] = useState(0) // a new key restarts the drawing
   const o = iponOutlook(useStreak().days, t.allowance, t.result.today)
-  const all = balances(wallets, transactions)
-  const inSavings = wallets.filter((w) => w.type === 'savings').reduce((s, w) => s + (all.get(w.id) ?? 0), 0)
-  const ready = o.count >= MIN_DAYS
+  const month = inSixMonths(t.result.today)
+  const less = formatPeso(2000 * o.daysPerMonth)
 
   return (
-    <section aria-labelledby="ipon-title" className="flex h-full animate-rise flex-col gap-2 rounded-[26px] bg-card p-4 lg:gap-3.5 lg:rounded-[32px] lg:p-6">
-      <div className="flex items-center gap-2 lg:gap-2.5">
-        <span className="grid size-[2.125rem] shrink-0 place-items-center rounded-xl bg-blue-tint text-blue lg:size-10 lg:rounded-[14px]" aria-hidden="true">
-          <Icon name="piggy" className="size-5 lg:size-[1.375rem]" />
-        </span>
-        <h2 id="ipon-title" className="font-black lg:text-lg">{tr('Ipon cast')}</h2>
-      </div>
-
-      {!ready ? (
-        <p className="text-sm font-semibold text-muted">{tr('Log {0} more class days to see this.', MIN_DAYS - o.count)}</p>
-      ) : o.perDay > 0 ? (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-extrabold text-muted lg:text-sm">
-            <span className="lg:hidden">{tr('You could save')}</span>
-            <span className="hidden lg:inline">{tr('If you keep this up, you could save')}</span>
-          </span>
-          <span className="text-[1.625rem] leading-none font-black tracking-tight text-blue lg:text-4xl lg:leading-tight">
-            {formatPeso(o.perMonth)}
-            <span className="text-sm tracking-normal lg:hidden">{tr('/mo')}</span>
-            <span className="hidden text-xl tracking-normal lg:inline"> {tr('a month')}</span>
-          </span>
-        </div>
-      ) : (
+    <section aria-labelledby="ipon-title" onMouseEnter={() => setPlay((n) => n + 1)} className="flex animate-rise flex-col gap-2.5 rounded-[1.75rem] bg-card p-[1.375rem]">
+      <PanelTitle id="ipon-title" title={tr('Ipon cast')} to="/plan" label={tr('Open savings goals in Plan')} />
+      {o.count < MIN_DAYS ? (
+        <p className="text-sm font-semibold text-muted">{MIN_DAYS - o.count === 1 ? tr('Log 1 more class day to see this.') : tr('Log {0} more class days to see this.', MIN_DAYS - o.count)}</p>
+      ) : o.perDay <= 0 ? (
         <p className="text-sm font-semibold">
-          {o.over
-            ? tr('Over budget lately. ₱20 less a day saves about {0} a month.', formatPeso(2000 * o.daysPerMonth))
-            : tr('Right on budget. ₱20 less a day saves about {0} a month.', formatPeso(2000 * o.daysPerMonth))}</p>
+          {o.over ? tr('Over budget lately. ₱20 less a day saves about {0} a month.', less) : tr('Right on budget. ₱20 less a day saves about {0} a month.', less)}</p>
+      ) : (
+        <>
+          <p className="flex flex-wrap items-baseline gap-x-1.5 font-black">
+            <span className="text-[2.5rem] leading-none tracking-[-0.03em] text-blue">{formatPeso(o.perMonth)}</span> {tr('a month')}</p>
+          <div key={play} role="img" aria-label={tr('Your savings could grow by {0} by {1}', formatPeso(o.sixMonths), month)} className="relative mt-1.5">
+            <svg viewBox="0 0 292 120" aria-hidden="true" className="block w-full overflow-visible" fill="none">
+              <defs>
+                <linearGradient id="ipon-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--color-blue)" stopOpacity="0.34" />
+                  <stop offset="1" stopColor="var(--color-blue)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 27H292M0 65H292M0 103H292" stroke="var(--color-pebble-2)" strokeWidth="1.5" strokeDasharray="5 6" />
+              <path className="ipon-area" fill="url(#ipon-fill)" d="M5 98L277 10V118H5Z" />
+              <path className="ipon-line" pathLength="1" d="M5 98L277 10" stroke="var(--color-blue)" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            <span className="ipon-dot absolute top-[8.33%] left-[94.86%] size-0">
+              <span className="ipon-pulse absolute -top-[7px] -left-[7px] size-3.5 rounded-full bg-blue" />
+              <span className="absolute -top-[9px] -left-[9px] size-[18px] rounded-full border-4 border-card bg-blue" />
+            </span>
+          </div>
+          <p className="flex justify-between gap-2.5 text-[0.8125rem] font-extrabold text-muted">
+            <span>{tr('Now')}</span>
+            <span>{month} · <span className="font-black text-ink">{formatPeso(o.sixMonths)}</span></span>
+          </p>
+        </>
       )}
-      <p className="mt-auto text-xs leading-snug font-semibold text-ink/80 lg:mt-0 lg:text-sm">
-        {ready && o.perDay > 0 && <>{tr('{0} in 6 months', formatPeso(o.sixMonths))} · </>}
-        {tr('In Savings now: {0}', formatPeso(inSavings))}</p>
-      {ready &&<p className="hidden text-xs font-semibold text-muted lg:block">{tr('Based on your last 4 weeks.')}</p>}
     </section>
   )
 }

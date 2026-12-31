@@ -1,20 +1,21 @@
 /*
- * HeadsUp.tsx · Home's "Heads up" card: what needs attention now. Hidden when there's nothing.
- *   - school expenses and repeating items (load promo, subscription, rent) due within 3 days or
+ * HeadsUp.tsx · Home's "Heads up" card: what needs attention now, 3 at most. Hidden when there's nothing.
+ *   - first, school expenses and repeating items (load promo, subscription, rent) due within 3 days or
  *     overdue, and not paid yet
- *   - category limits that are almost or fully used (80% and up)
+ *   - then category limits that are almost or fully used (80% and up), with a bar
  * Plan has the full lists.
  */
-import { useId } from 'react'
-import { Link } from 'react-router'
 import { categoryLabel } from '../add/categories.ts'
 import { daysBetween } from '../budget/days.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { limitStatuses } from '../plan/limits.ts'
-import { dueSoon } from '../plan/school.ts'
+import { dueSoon, templateLabel } from '../plan/school.ts'
 import { useSession } from '../session.ts'
-import { Icon } from '../ui/kit.tsx'
+import { CategoryTile } from './CategoryTile.tsx'
+import { PanelTitle } from './PanelTitle.tsx'
 import { tr } from '../i18n/i18n.ts'
+
+const MAX = 3
 
 /** "Today", "Tomorrow", "In 3 days", "1 day late" or "2 days late". */
 function whenDue(dueDate: string, today: string): string {
@@ -25,34 +26,42 @@ function whenDue(dueDate: string, today: string): string {
   return days > 0 ? tr('In {0} days', days) : tr('{0} days late', -days)
 }
 
-/** The "Heads up" card: up to 3 due items, then up to 2 limits (nothing when all is well). */
-export function HeadsUp({ today, className = '' }: { today: string; className?: string }) {
+/** The "Heads up" card: due items first, then limits (nothing when all is well). */
+export function HeadsUp({ today }: { today: string }) {
   const { schoolExpenses, limits, transactions } = useSession()
-  const id = useId() // Home renders this card twice (phone / desktop spot), so ids must differ
-  const items = dueSoon(schoolExpenses, transactions, today).slice(0, 3)
-  const nearLimits = limitStatuses(limits, transactions).filter((s) => s.level !== 'ok').slice(0, 2)
-  if (!items.length && !nearLimits.length) return null
-  const row = 'flex min-h-12 items-center justify-between gap-3'
+  const rows = [
+    ...dueSoon(schoolExpenses, transactions, today).map((i) => ({
+      id: i.id, categoryId: 'school', title: i.title, sub: templateLabel(i.template), // paying one logs it under School
+      amount: formatPeso(i.estimatedCentavos), status: whenDue(i.dueDate, today), late: i.dueDate < today, used: 0,
+    })),
+    ...limitStatuses(limits, transactions).filter((s) => s.level !== 'ok').map((s) => ({
+      id: s.categoryId, categoryId: s.categoryId, title: tr('{0} limit', categoryLabel(s.categoryId)), sub: categoryLabel(s.categoryId),
+      amount: s.left >= 0 ? tr('{0} left', formatPeso(s.left)) : tr('{0} over', formatPeso(-s.left)), status: tr('of {0}', formatPeso(s.limit)), late: false, used: Math.min(100, Math.round((s.spent / s.limit) * 100)),
+    })),
+  ].slice(0, MAX)
+  if (!rows.length) return null
   return (
-    <section aria-labelledby={id} className={`animate-rise rounded-[26px] bg-card p-[1.125rem] lg:rounded-[32px] lg:p-6 ${className}`}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 id={id} className="flex items-center gap-2 text-base font-black lg:text-lg">
-          <Icon name="info" className="size-5 text-blue" />{tr('Heads up')}</h2>
-        <Link to="/plan" className="text-[0.8125rem] font-extrabold text-blue hover:underline lg:text-sm">{tr('Open Plan')}</Link>
-      </div>
-      <ul className="mt-2 divide-y divide-page">
-        {items.map((i) => (
-          <li key={i.id} className={row}>
-            <span className="min-w-0 truncate font-black">{i.title}</span>
-            <span className="shrink-0 text-sm font-extrabold">
-              <span className={i.dueDate < today ? 'text-trend-up' : 'text-muted'}>{whenDue(i.dueDate, today)}</span> · {formatPeso(i.estimatedCentavos)}</span>
-          </li>
-        ))}
-        {nearLimits.map((s) => (
-          <li key={s.categoryId} className={row}>
-            <span className="min-w-0 truncate font-black">{tr('{0} limit', categoryLabel(s.categoryId))}</span>
-            <span className="shrink-0 text-sm font-extrabold">
-              {s.left >= 0 ? tr('{0} left', formatPeso(s.left)) : tr('{0} over', formatPeso(-s.left))} <span className="text-muted">· {tr('of {0}', formatPeso(s.limit))}</span></span>
+    <section aria-labelledby="heads-title" className="animate-rise rounded-[1.75rem] bg-card p-[1.375rem] pb-3">
+      <PanelTitle id="heads-title" title={tr('Heads up')} to="/plan" label={tr('Open Plan')} />
+      <ul className="mt-1 divide-y divide-pebble">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-col gap-2.5 py-3">
+            <div className="flex items-center gap-3">
+              <CategoryTile categoryId={r.categoryId} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span title={r.title} className="truncate text-[0.9375rem] font-black">{r.title}</span>
+                <span className="truncate text-[0.8125rem] font-semibold text-muted">{r.sub}</span>
+              </span>
+              <span className="flex shrink-0 flex-col items-end">
+                <span className="text-[0.9375rem] font-black">{r.amount}</span>
+                <span className={`text-[0.8125rem] font-extrabold ${r.late ? 'text-trend-up' : 'text-muted'}`}>{r.status}</span>
+              </span>
+            </div>
+            {r.used > 0 && (
+              <div role="img" aria-label={tr('{0}% of the limit used', r.used)} className="h-1.5 overflow-hidden rounded-full bg-pebble">
+                <span className="block h-full origin-left animate-grow-x rounded-full bg-limit" style={{ width: `${r.used}%` }} />
+              </div>
+            )}
           </li>
         ))}
       </ul>

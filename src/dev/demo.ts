@@ -12,7 +12,7 @@
  * What it adds, all in Cash:
  *   - a ₱3,000 scholarship from 14 days ago, made to "last until" 20 days from now
  *   - an expense on each class day of the last 14 days (more last week than this week → green ↓),
- *     each with that day's budget (₱150), so the Ipon outlook has 5+ days to work with
+ *     each with that day's budget (₱150), so the Ipon cast has 5+ days to work with
  *   - three entries for today, and for Home's "Heads up": a bill 1 day late, a set-aside due tomorrow
  *     and (only if you have no limits yet) a Food limit about 90% used
  *   - utang: borrowed ₱200 from Rei (due in 3 days, ₱50 paid back), lent ₱150 to Kiel (overdue)

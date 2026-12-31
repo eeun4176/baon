@@ -6,31 +6,34 @@
  */
 import type { Wallet } from '../ledger/ledger.ts'
 
-type Brand = { badge: string; color: string; aliases: string[]; savings?: true } // savings: mostly where students keep ipon
+/** Where a wallet is listed on Home. */
+export type WalletGroup = 'cash' | 'banks' | 'ewallets' | 'other'
+
+type Brand = { badge: string; color: string; group: 'banks' | 'ewallets'; aliases: string[]; savings?: true } // savings: mostly where students keep ipon
 
 /** Philippine banks and e-wallets students use. Colors are close to each brand's, not exact. */
 const BRANDS: Brand[] = [
-  { badge: 'G', color: '#0070E0', aliases: ['gcash'] },
-  { badge: 'GS', color: '#0070E0', aliases: ['gsave'], savings: true },
-  { badge: 'M', color: '#00A859', aliases: ['maya', 'paymaya'] },
-  { badge: 'GT', color: '#01A3A4', aliases: ['gotyme'] },
-  { badge: 'Mari', color: '#EE6A24', aliases: ['maribank'], savings: true },
-  { badge: 'Sea', color: '#EE6A24', aliases: ['seabank'], savings: true },
-  { badge: 'BPI', color: '#B11116', aliases: ['bpi'] },
-  { badge: 'BDO', color: '#0033A0', aliases: ['bdo'] },
-  { badge: 'MB', color: '#003DA5', aliases: ['metrobank'] },
-  { badge: 'LBP', color: '#1B7A3E', aliases: ['landbank', 'lbp'] },
-  { badge: 'PNB', color: '#0A2D6E', aliases: ['pnb'] },
-  { badge: 'UB', color: '#E8661C', aliases: ['unionbank'] },
-  { badge: 'SB', color: '#0089C7', aliases: ['securitybank'] },
-  { badge: 'RCBC', color: '#00539B', aliases: ['rcbc'] },
-  { badge: 'CIMB', color: '#D71920', aliases: ['cimb'], savings: true },
-  { badge: 'T', color: '#6B2BD9', aliases: ['tonik'], savings: true },
-  { badge: 'SP', color: '#EE4D2D', aliases: ['shopeepay'] },
-  { badge: 'C', color: '#1E5EFF', aliases: ['coinsph', 'coins'] },
-  { badge: 'CBC', color: '#C8102E', aliases: ['chinabank'] },
-  { badge: 'EW', color: '#5E2A84', aliases: ['eastwest'] },
-  { badge: 'PS', color: '#003B7A', aliases: ['psbank'] },
+  { badge: 'G', color: '#0070E0', group: 'ewallets', aliases: ['gcash'] },
+  { badge: 'GS', color: '#0070E0', group: 'ewallets', aliases: ['gsave'], savings: true },
+  { badge: 'M', color: '#00A859', group: 'ewallets', aliases: ['maya', 'paymaya'] },
+  { badge: 'GT', color: '#01A3A4', group: 'banks', aliases: ['gotyme'] },
+  { badge: 'Mari', color: '#EE6A24', group: 'banks', aliases: ['maribank'], savings: true },
+  { badge: 'Sea', color: '#EE6A24', group: 'banks', aliases: ['seabank'], savings: true },
+  { badge: 'BPI', color: '#B11116', group: 'banks', aliases: ['bpi'] },
+  { badge: 'BDO', color: '#0033A0', group: 'banks', aliases: ['bdo'] },
+  { badge: 'MB', color: '#003DA5', group: 'banks', aliases: ['metrobank'] },
+  { badge: 'LBP', color: '#1B7A3E', group: 'banks', aliases: ['landbank', 'lbp'] },
+  { badge: 'PNB', color: '#0A2D6E', group: 'banks', aliases: ['pnb'] },
+  { badge: 'UB', color: '#E8661C', group: 'banks', aliases: ['unionbank'] },
+  { badge: 'SB', color: '#0089C7', group: 'banks', aliases: ['securitybank'] },
+  { badge: 'RCBC', color: '#00539B', group: 'banks', aliases: ['rcbc'] },
+  { badge: 'CIMB', color: '#D71920', group: 'banks', aliases: ['cimb'], savings: true },
+  { badge: 'T', color: '#6B2BD9', group: 'banks', aliases: ['tonik'], savings: true },
+  { badge: 'SP', color: '#EE4D2D', group: 'ewallets', aliases: ['shopeepay'] },
+  { badge: 'C', color: '#1E5EFF', group: 'ewallets', aliases: ['coinsph', 'coins'] },
+  { badge: 'CBC', color: '#C8102E', group: 'banks', aliases: ['chinabank'] },
+  { badge: 'EW', color: '#5E2A84', group: 'banks', aliases: ['eastwest'] },
+  { badge: 'PS', color: '#003B7A', group: 'banks', aliases: ['psbank'] },
 ]
 
 /** Colors the student can pick for any wallet. */
@@ -68,6 +71,11 @@ function findBrand(name: string): Brand | undefined {
   const parts = words(name)
   const joined = parts.join('')
   return BRANDS.find((b) => b.aliases.some((a) => parts.includes(a) || (a.length >= 5 && joined.includes(a))))
+}
+
+/** The group a wallet is listed in: Cash by its id (it can be renamed), the rest by the brand in the name. */
+export function walletGroup(w: Pick<Wallet, 'id' | 'name'>): WalletGroup {
+  return w.id === 'cash' ? 'cash' : findBrand(w.name)?.group ?? 'other'
 }
 
 /**

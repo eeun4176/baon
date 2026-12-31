@@ -29,9 +29,10 @@ Colors are tokens. Use the token (`bg-card`, `text-muted`), never a raw color, s
 | `red` | `#dc2626` | same | Destructive actions only |
 | `trend-up` | `#c81e1e` | `#f87171` | Text only: spending went up (with an up arrow and words) |
 | `trend-down` | `#15803d` | `#4ade80` | Text only: spending went down (with a down arrow and words) |
-| `amber`, `amber-tint` | `#8a4b0f` on `#fff4e5` | `#f5b969` on `#3a2a14` | Heads-up chips: "Limit reached", "Today", "2 days late", "Over today" |
+| `amber`, `amber-tint` | `#8a4b0f` on `#fff4e5` | `#f5b969` on `#3a2a14` | Warning chips and notes, like "Over today" on Home and what is due in Plan |
 | `bar` | `#cfd0d0` | `#3a3e3c` | Gray chart bars, switch "off" track |
 | `map-0` to `map-3`, `map-over` | gray, light blue, mid blue, blue, ink | | Spending map shades |
+| `limit` | `#e5671a` | same | Heads up: how much of a category limit is used |
 
 Notes:
 - Blue text on dark cards uses a lighter blue (`#7ea2ff`) so it stays readable.
@@ -53,8 +54,8 @@ Notes:
 - **Buttons and chips:** fully round (pill). Main buttons are at least 56px tall.
 - **Tap targets:** at least 44px.
 - **Gaps:** 16px between cards on phones, 20px on desktop.
-- **Layouts:** one column on phones; a 12-column grid on desktop (1024px and wider). Home and Plan (v2) use 3 columns on desktop: a wide card (2) beside a narrow one (1).
-- **Home and Plan cards (v2):** corner radius 26px on phones and 32px on desktop; the main card on each page ("Today", "Kept out of your daily budget") is 30px on phones. Gray stat tiles inside cards use `page`.
+- **Layouts:** one column on phones; a 12-column grid on desktop (1024px and wider). Plan (v2) uses 3 columns on desktop: a wide card (2) beside a narrow one (1). Home has two columns, wide and narrow, that stack by themselves and never stretch each other.
+- **Home and Plan cards (v2):** corner radius 26px on phones and 32px on desktop; the main card on each page ("Today", "Kept out of your daily budget") is 30px on phones. Home's other cards (Spent per day, Heads up, Ipon cast, Usual expenses, Customize) are 28px everywhere. Gray stat tiles inside cards use `page`.
 
 ## Motion
 
@@ -67,6 +68,9 @@ Short and soft, with one easing everywhere. Students who turn on "Reduce motion"
 | `animate-sheet` | Phone pop-ups sliding up from the bottom |
 | `animate-dialog` | Desktop pop-ups scaling in |
 | `animate-grow-x`, `animate-grow-y` | Chart bars |
+| `fold` | A part that opens and closes by height (Home's wallet). Shown while it has `data-on`; also set `inert` when closed |
+| `purse`, `slip`, `wallet-card` | Home's wallet: cards spreading on hover, and flying out when it opens |
+| `ipon-*` | The Ipon cast line drawing itself |
 | `bn-*` | The onboarding picture (buddy bobbing, coins floating) |
 
 ## Shared components
@@ -87,7 +91,6 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Segmented` | Tabs inside a page |
 | `Icon` | Lucide icons; only the ones listed in `kit.tsx` are bundled |
 | `Modal` (`ui/Modal.tsx`) | Pop-up: a bottom sheet on phones, a centered dialog on desktop |
-| `WalletChip`, `WalletTile` (`ui/WalletTile.tsx`) | One wallet on Home: a chip for the phones' sideways row, a tile on desktop, each with the wallet's badge on its card color. Savings has a dashed border |
 | `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me, and the wallet dialog's preview): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
 | `Step` (`onboarding/Step.tsx`) | The frame around each onboarding step |
 
