@@ -65,6 +65,27 @@ test.describe('functional', () => {
     await expect(page.getByRole('button', { name: /^Lunch test, −₱50, Food/ })).toBeVisible();
   });
 
+  test('Heads up is quiet until a category limit is almost used', async ({ page, context }) => {
+    await setUp(page, context);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await nav.getByRole('link', { name: 'Plan', exact: true }).click();
+    await page.getByRole('button', { name: 'Add a limit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Category limits' });
+    await dialog.getByLabel(/^Food/).fill('100');
+    await dialog.getByRole('button', { name: 'Save limits' }).click();
+    await expect(dialog).toBeHidden();
+
+    await nav.getByRole('link', { name: 'Home', exact: true }).click();
+    const headsUp = page.getByRole('region', { name: 'Heads up' });
+    await addExpense(page, 50, 'Food', 'Lunch');
+    await expect(page.getByText(/Saved ₱50 · Lunch/)).toBeVisible();
+    await expect(headsUp).toContainText('All quiet');
+    await addExpense(page, 40, 'Food', 'Snack');
+    await expect(headsUp).toContainText('Food limit');
+    await expect(headsUp).not.toContainText('All quiet');
+    await expect(headsUp).toContainText('₱10 left');
+  });
+
   test('records stay after closing and reopening the app', async ({ page, context }) => {
     await setUp(page, context);
     await addExpense(page, 75, 'Fare', 'Jeep test');

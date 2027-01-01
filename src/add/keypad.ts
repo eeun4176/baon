@@ -1,27 +1,60 @@
 /*
- * keypad.ts · What each key on the Quick Add keypad does to the amount being typed.
- * The amount stays a string ("15.5") while typing and becomes centavos only on save
- * (parsePeso), so there is never float math. Also used for physical keyboards on desktop.
+ * keypad.ts · The Add window's calculator: what each key does to the text being typed ("200+10%"), and its
+ * live total. Plain functions, never eval. The text becomes centavos only on save (amountCentavos).
+ * acceptTyped, centavosToText and displayAmount also serve the app's plain amount boxes.
  */
+import { MAX_CENTAVOS } from '../ledger/money.ts'
 
-export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | 'back'
+export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '00' | '.' | '+' | '-' | '*' | '/' | '%' | '=' | 'back' | 'ac'
 
-/** Returns the new amount text after pressing `key`. Ignores presses that would make it invalid. */
-export function pressKey(current: string, key: Key): string {
-  if (key === 'back') return current.slice(0, -1)
-  if (key === '.') {
-    if (current.includes('.')) return current
-    return current === '' ? '0.' : `${current}.`
-  }
-  const [whole, cents] = current.split('.')
-  if (cents !== undefined) return cents.length >= 2 ? current : current + key // max 2 decimals
-  if (whole === '0') return key // no leading zeros: "0" then "5" → "5"
-  return whole.length >= 7 ? current : current + key // up to ₱9,999,999
+/** Adds one key to the typed text. Presses that would make it invalid are ignored. */
+export function pressKey(text: string, key: Key): string {
+  if (key === 'ac') return ''
+  if (key === 'back') return text.slice(0, -1)
+  if (key === '=') { const v = total(text); return /[-+*/%]/.test(text) && v >= 0 ? (v ? String(v) : '') : text } // folds the sum into its answer
+  const last = text.split(/[-+*/]/).pop()!
+  let next: string
+  if (/^[-+*/]$/.test(key)) { next = text.replace(/[.]$/, ''); return next ? next.replace(/[-+*/]$/, '') + key : '' }
+  if (key === '%') { next = text.replace(/[.]$/, ''); return /\d$/.test(next) ? next + '%' : text }
+  if (last.endsWith('%')) return text
+  if (key === '.') return last.includes('.') ? text : text + (last ? '.' : '0.')
+  const [whole, cents] = last.split('.')
+  if (cents !== undefined ? cents.length + key.length > 2 : whole.length + key.length > 6) return text // up to 999,999 and 2 decimals
+  if (key === '00' && (!last || last === '0')) return text
+  next = last === '0' ? text.slice(0, -1) + key : text + key
+  return next.length > 60 ? text : next
 }
 
+/** The live total in pesos. × and ÷ go first. A percent after + or − is a share of the total so far: 200 + 10% = 220. NaN when dividing by 0. */
+export function total(text: string): number {
+  let sum = 0, sign = 1, term = 0, percent = false, first = true, op = ''
+  const add = () => { sum += sign * (percent ? (first ? term / 100 : sum * term / 100) : term); first = false }
+  for (const [, n, p, o] of text.replace(/[-+*/.]+$/, '').matchAll(/([0-9.]+)(%?)|([-+*/])/g)) {
+    if (o === '+' || o === '-') { add(); sign = o === '+' ? 1 : -1; op = ''; percent = false }
+    else if (o) { if (percent) { term /= 100; percent = false } op = o }
+    else { const v = Number(n), share = p ? v / 100 : v; if (op) term = op === '*' ? term * share : term / share; else { term = v; percent = !!p } }
+  }
+  add()
+  return isFinite(sum) ? Math.round(sum * 100) / 100 : NaN
+}
+
+/** True while the text is a sum ("200+10%"), not just a number. */
+export const isSum = (text: string): boolean => /[-+*/%]/.test(text)
+
+/** The total as centavos to save, or null when it can't be saved: nothing, ₱0, below zero, divided by 0, or too big. */
+export function amountCentavos(text: string): number | null {
+  const centavos = Math.round(total(text) * 100)
+  return centavos > 0 && centavos <= MAX_CENTAVOS ? centavos : null
+}
+
+const SIGN: Record<string, string> = { '+': '+', '-': '−', '*': '×', '/': '÷' }
+
+/** A sum as it's shown: "200+10%*3" → "200 + 10% × 3". */
+export const spaced = (text: string): string => text.replace(/[-+*/]/g, (c) => ` ${SIGN[c]} `)
+
 /**
- * Desktop: the amount is a real text box. Returns the cleaned text if what was typed
- * follows the same rules as the keypad (≤ 7 digits, ≤ 2 decimals), else null (ignore it).
+ * For amounts typed in a real text box. Returns the cleaned text if it has at most
+ * 7 digits and 2 decimals, else null (ignore it).
  */
 export function acceptTyped(typed: string): string | null {
   const text = typed.replace(/[,\s₱]/g, '')

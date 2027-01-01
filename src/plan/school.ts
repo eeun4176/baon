@@ -7,7 +7,7 @@
  *     So paying creates the expense and releases the reservation in one step, it can
  *     never be counted twice, and deleting that expense in History puts it back to "Set aside".
  * Repeating items (every week / every month: load promo, subscription, dorm rent): paying one adds
- * the next copy with the next due date. Items due within 3 days show on Home ("Due soon").
+ * the next copy with the next due date. Items due within 3 days show on Home ("Heads up").
  */
 import * as z from 'zod/mini'
 import { addDays, addMonth } from '../budget/days.ts'
@@ -44,7 +44,7 @@ export function nextRepeat(item: SchoolExpense): SchoolExpense | null {
   return { ...item, id: crypto.randomUUID(), dueDate }
 }
 
-/** Unpaid items due within `days` days (or overdue), soonest first: Home's "Due soon" reminder. */
+/** Unpaid items due within `days` days (or overdue), soonest first: Home's "Heads up" card. */
 export function dueSoon(items: SchoolExpense[], txs: Transaction[], today: string, days = 3): SchoolExpense[] {
   const until = addDays(today, days)
   return sortForList(items, txs).filter((i) => statusOf(i, txs) !== 'paid' && i.dueDate <= until)

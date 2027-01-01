@@ -1,6 +1,6 @@
 /* brand.test.ts · Wallet names map to the right bank/e-wallet card, short names don't false-match, card text stays readable. */
 import { describe, expect, it } from 'vitest'
-import { CARD_COLORS, detectBrand, readableText, sameBrand, sameName, suggestType, walletStyle } from './brand.ts'
+import { CARD_COLORS, detectBrand, readableText, sameBrand, sameName, suggestType, walletGroup, walletStyle } from './brand.ts'
 
 describe('detectBrand', () => {
   it.each([
@@ -85,6 +85,19 @@ describe('walletStyle', () => {
   it('an unknown name gets its initials', () => {
     expect(walletStyle(w('x', 'Ate Liza fund')).badge).toBe('AL')
     expect(walletStyle(w('x', 'piggy')).badge).toBe('P')
+  })
+})
+
+describe('walletGroup', () => {
+  it.each([
+    ['GCash', 'ewallets'], ['my gcash', 'ewallets'], ['GSave', 'ewallets'], ['Maya', 'ewallets'], ['ShopeePay', 'ewallets'], ['Coins.ph', 'ewallets'],
+    ['BPI', 'banks'], ['BPI Savings', 'banks'], ['MariBank', 'banks'], ['Sea Bank', 'banks'], ['GoTyme', 'banks'],
+    ['Cash savings', 'other'], ['Alkansya', 'other'], ['Cash', 'other'], // only the real Cash wallet (its id) is cash
+  ])('%s → %s', (name, group) => {
+    expect(walletGroup({ id: 'w1', name })).toBe(group)
+  })
+  it('Cash is cash by its id, whatever the student names it', () => {
+    for (const name of ['Cash', 'Pitaka ko', 'GCash']) expect(walletGroup({ id: 'cash', name })).toBe('cash')
   })
 })
 

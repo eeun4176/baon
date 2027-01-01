@@ -90,9 +90,9 @@ Use cases and worked examples for every feature are in [Features](features.md).
 
 **This week's trend.** Under the daily budget: what was spent this week so far (Sunday to today), against the same days last week. A green down arrow means less, a red up arrow means more, and the words say it too ("₱80 less than last week"). It's in pesos, not percent: a percent rise has no ceiling, so a small last week made a normal week read "2,019% more". No arrow when last week had nothing to compare with (`weekTrend` in `src/history/history.ts`).
 
-**Ipon outlook** (`src/home/savings.ts`). On each logged class day of the last 4 weeks, what was left of that day's budget (budget − spent). The average, times the budget days in the next 30 days, is shown as "If you keep this up: ₱600 a month · ₱3,600 in 6 months". It needs 5 such days first. If the average isn't above ₱0, it shows how much ₱20 less a day would save instead, starting with "Right on budget" (₱0 to under ₱1 a day left) or "Over budget lately" (below ₱0).
+**Ipon cast** (`src/home/savings.ts`). On each logged class day of the last 4 weeks, what was left of that day's budget (budget − spent). The average, times the budget days in the next 30 days, is shown as "₱600 a month" with a line to "₱3,600" 6 months from now. It needs 5 such days first. If the average isn't above ₱0, it shows how much ₱20 less a day would save instead, starting with "Right on budget" (₱0 to under ₱1 a day left) or "Over budget lately" (below ₱0).
 
-**Tipid tips.** One tip for the category spent on most in the last 7 days (general tips otherwise). Not random: it moves to the next tip in that list once a day, and "Another tip" shows the next one, looping back to the first after the last.
+**Wallet looks.** Home's wallet choices (look, cards or list, folded groups, hidden balances) are one settings record, `wallet-prefs` (`src/home/walletPrefs.ts`). They are only looks, so a damaged field gets its default and never stops Baon from opening. A card's color and design are optional fields on its wallet record.
 
 ## Money that isn't the allowance
 
@@ -113,7 +113,7 @@ Part payments add up. An utang with payments can't be deleted until its payments
 
 **Split the bill** (Add → Expense) adds no new entry type: the student's share is an `expense` and each friend's share is a `lend`, saved together (`src/add/split.ts`).
 
-**Optional fields added later** (older records simply don't have them): a Savings wallet's goal (`goalName`, `goalCentavos`, `goalDate`, see `src/plan/goals.ts`) and a school expense's `repeat` (`weekly` / `monthly`). An older Baon drops fields it doesn't know when it reads a record, so editing that wallet or item on an old version would remove them.
+**Optional fields added later** (older records simply don't have them): a Savings wallet's goal (`goalName`, `goalCentavos`, `goalDate`, see `src/plan/goals.ts`), a wallet's card `design` and a school expense's `repeat` (`weekly` / `monthly`). An older Baon drops fields it doesn't know when it reads a record, so editing that wallet or item on an old version would remove them.
 
 **Record versions.** Each saved record carries the version of Baon that wrote it (`SCHEMA_VERSION` in `src/vault/vault.ts`, now 2). An older Baon skips records from a newer one while syncing, instead of failing on entries it can't read. After it updates, its next sync downloads everything again to pick them up.
 

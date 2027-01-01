@@ -9,8 +9,8 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
-  Ellipsis, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, Lock, LogOut, Mail, Monitor, Moon, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Plus, Printer,
+  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calculator, Calendar, CalendarClock, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CirclePause, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
+  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Printer, RefreshCw,
   Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
@@ -217,11 +217,18 @@ const ICONS = {
   home: House,
   history: History,
   calendar: Calendar,
+  'calendar-clock': CalendarClock,
   'calendar-days': CalendarDays,
   user: User,
   'user-round': UserRound,
   'user-round-pen': UserRoundPen,
   plus: Plus,
+  minus: Minus,
+  percent: Percent,
+  divide: Divide,
+  equal: Equal,
+  calculator: Calculator,
+  enter: CornerDownLeft,
   sidebar: PanelLeftClose,
   check: Check,
   bus: Bus,
@@ -238,6 +245,8 @@ const ICONS = {
   'banknote-arrow-down': BanknoteArrowDown,
   info: Info,
   pause: Pause,
+  'circle-pause': CirclePause,
+  'refresh-cw': RefreshCw,
   flame: Flame,
   cloud: CloudUpload,
   help: CircleHelp,
@@ -250,6 +259,7 @@ const ICONS = {
   book: Book,
   cup: Coffee,
   dots: Ellipsis,
+  'dots-vertical': EllipsisVertical,
   'circle-ellipsis': CircleEllipsis,
   wallet: Wallet,
   'shopping-bag': ShoppingBag,
@@ -274,6 +284,12 @@ const ICONS = {
   star: Star,
   'check-circle': CircleCheck,
   lock: Lock,
+  palette: Palette,
+  eye: Eye,
+  'eye-off': EyeOff,
+  grid: LayoutGrid,
+  list: List,
+  banknote: Banknote,
 } as const
 
 /** Icon name type, for components that take an icon as a prop. */

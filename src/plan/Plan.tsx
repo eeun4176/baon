@@ -16,7 +16,7 @@
 import { useMemo, useState } from 'react'
 import { breakOn } from '../budget/allowance.ts'
 import { addDays, daysBetween, manilaDate } from '../budget/days.ts'
-import { LimitRow } from '../home/LimitsCard.tsx'
+import { LimitRow } from './LimitRow.tsx'
 import { formatPeso } from '../ledger/money.ts'
 import { utangList } from '../ledger/utang.ts'
 import { useSession } from '../session.ts'

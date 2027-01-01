@@ -1,11 +1,11 @@
 /*
- * OneTapAdd.tsx · Home's "One-tap add" card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
+ * OneTapAdd.tsx · Home's "One-tap add", straight on the page without a card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
  * Load ₱50). One tap logs the expense right away (the button's wallet, else the
  * last-used one), then shows Undo for 5 seconds (plan criterion C1: ≤ 2 taps).
- * The edit icon opens the button editor; after the same expense is logged 3 times the card
- * offers to make it a button.
+ * The buttons scroll sideways, with faded edges; on phones each is as wide as its text, up to half the row.
+ * The edit icon opens the button editor; after the same expense is logged 3 times it offers to make it a button.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { lastUsedWalletId } from '../add/categories.ts'
 import { suggestPreset, type Preset } from '../add/presets.ts'
 import { formatPeso } from '../ledger/money.ts'
@@ -16,7 +16,7 @@ import { Icon } from '../ui/kit.tsx'
 import { PresetEditor } from './PresetEditor.tsx'
 import { tr } from '../i18n/i18n.ts'
 
-/** Grid of one-tap buttons + edit action + the "Make it a button?" suggestion. */
+/** Row of one-tap buttons + edit action + the "Make it a button?" suggestion. */
 export function OneTapAdd() {
   const { transactions, wallets, presets, savePresets, addTransaction, removeTransaction, showToast } = useSession()
   const [busy, setBusy] = useState<string | null>(null)
@@ -45,12 +45,12 @@ export function OneTapAdd() {
       row.removeEventListener('scroll', updateScrollEdges)
       observer.disconnect()
     }
-  }, [presets.items.length])
+  }, [presets.items]) // a rename can change a width too
 
   /** Logs a button as an expense now, with Undo. */
   async function log(p: Preset) {
     const fixed = wallets.find((w) => w.id === p.walletId && w.type === 'spending' && !w.archived)
-    const walletId = fixed?.id ?? lastUsedWalletId(transactions, wallets.find((w) => w.type === 'spending')?.id ?? 'cash')
+    const walletId = fixed?.id ?? lastUsedWalletId(transactions, wallets)
     const id = crypto.randomUUID()
     setBusy(p.id)
     try {
@@ -80,16 +80,16 @@ export function OneTapAdd() {
   }
 
   return (
-    <section aria-labelledby="onetap-title" className="animate-rise rounded-[26px] bg-card p-[1.125rem] lg:rounded-[32px] lg:px-[1.625rem] lg:py-[1.375rem]">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="onetap-title" className="text-base font-black lg:text-lg">{tr('One-tap add')}</h2>
-        <button type="button" onClick={() => setEditor('list')} aria-label={tr('Edit')} title={tr('Edit')} className="-mr-2 grid size-9 place-items-center rounded-xl text-blue hover:bg-page">
-          <Icon name="pencil-line" className="size-5" />
+    <section aria-labelledby="onetap-title" className="animate-rise py-1">
+      <div className="flex items-center justify-between gap-3 px-1.5">
+        <h2 id="onetap-title" className="text-[1.0625rem] font-black">{tr('One-tap add')}</h2>
+        <button type="button" onClick={() => setEditor('list')} aria-label={tr('Edit')} title={tr('Edit')} className="relative grid size-9 place-items-center rounded-full text-blue before:absolute before:-inset-1.5 hover:bg-card">
+          <Icon name="pencil-line" className="size-[1.125rem]" />
         </button>
       </div>
 
-      <div className="relative mt-3 lg:mt-3.5">
-        <div ref={oneTapRef} tabIndex={0} aria-label={tr('One-tap add')} className="grid grid-flow-col auto-cols-[calc((100%_-_0.5rem)/2)] gap-2 overflow-x-auto pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue sm:auto-cols-[calc((100%_-_1rem)/3)] lg:auto-cols-[calc((100%_-_1.875rem)/4)] lg:gap-2.5">
+      <div className="relative mt-2">
+        <div ref={oneTapRef} tabIndex={0} aria-label={tr('One-tap add')} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue sm:grid sm:grid-flow-col sm:auto-cols-[calc((100%_-_1rem)/3)] lg:auto-cols-[max(9.5rem,calc((100%_-_1.875rem)/4))] lg:gap-2.5">
           {presets.items.map((p, i) => (
             <button
               key={p.id}
@@ -97,8 +97,8 @@ export function OneTapAdd() {
               disabled={busy !== null}
               onClick={() => log(p)}
               aria-label={tr('Add {0}, {1}', p.label, formatPeso(p.amountCentavos))}
-              className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
-              style={{ ...capsuleStyle(p.categoryId), animationDelay: `${i * 30}ms` }}
+              className={`${CAPSULE_CLASS} min-h-[3.375rem] min-w-0 animate-rise rounded-[20px] max-sm:max-w-[calc((100%_-_0.5rem)/2)] max-sm:min-w-[9rem] max-sm:flex-none sm:w-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--wash)_60%,transparent)] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
+              style={{ ...capsuleStyle(p.categoryId), '--capsule-bg': 'var(--color-card)', animationDelay: `${i * 30}ms` } as CSSProperties}
             >
               <CategoryCapsuleContent categoryId={p.categoryId} label={p.label} suffix={formatPeso(p.amountCentavos)} variant="stamp-only" />
             </button>
@@ -108,8 +108,8 @@ export function OneTapAdd() {
               <Icon name="plus" className="size-5" /> {tr('Add a one-tap button')}</button>
           )}
         </div>
-        {scrollEdges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-card to-transparent sm:w-8" />}
-        {scrollEdges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-card to-transparent sm:w-8" />}
+        {scrollEdges.left && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-page to-transparent sm:w-8" />}
+        {scrollEdges.right && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-page to-transparent sm:w-8" />}
       </div>
 
       {suggestion && (

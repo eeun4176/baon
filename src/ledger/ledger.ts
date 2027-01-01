@@ -44,6 +44,7 @@ export const WalletSchema = z.object({
   goalCentavos: z.optional(z.int().check(z.positive(), z.maximum(999_999_999))), // savings only: "Laptop ₱20,000" (Plan → Savings goals)
   goalDate: z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), // savings only: reach it by (optional)
   color: z.optional(z.string().check(z.regex(/^#[0-9a-f]{6}$/i))), // card color the student picked; missing = from the name (ui/brand.ts)
+  design: z.optional(z.string().check(z.maxLength(20))), // card design (ui/walletLook.ts); any short text, so one from a newer Baon can't stop the wallets from loading
   archived: z.boolean(),
 })
 export type Wallet = z.infer<typeof WalletSchema>
@@ -116,10 +117,10 @@ export function renamedOldSavings(wallets: Wallet[]): Wallet | null {
 /** Kinds that move money between two of the student's own wallets. */
 const MOVES = new Set<Transaction['kind']>(['transfer', 'save', 'withdraw'])
 
-/** The kind for a Move between two wallets (Add has one Move tab; save/withdraw follow the wallet types). */
+/** The kind for a Move between two wallets (Add has one Move tab): the same type on both sides is a transfer, else save or withdraw. */
 export function moveKind(from: Wallet | undefined, to: Wallet | undefined): 'transfer' | 'save' | 'withdraw' {
-  if (from?.type === 'savings') return 'withdraw'
-  return to?.type === 'savings' ? 'save' : 'transfer'
+  if (from?.type === to?.type) return 'transfer'
+  return to?.type === 'savings' ? 'save' : 'withdraw'
 }
 
 /**
@@ -153,8 +154,8 @@ export function checkTransaction(tx: Transaction, wallets: Wallet[]): string | n
   const to = wallets.find((w) => w.id === tx.toWalletId)
   if (!to) return tr('Pick where the money goes.')
   if (to.id === from.id) return tr('Pick two different wallets.')
-  if (tx.kind === 'transfer' && (from.type !== 'spending' || to.type !== 'spending'))
-    return tr('Moves are between spending wallets. Use Save or Withdraw for savings.')
+  if (tx.kind === 'transfer' && from.type !== to.type)
+    return tr('Pick two spending wallets or two savings wallets.')
   if (tx.kind === 'save' && (from.type !== 'spending' || to.type !== 'savings'))
     return tr('Saving moves money from a spending wallet into savings.')
   if (tx.kind === 'withdraw' && (from.type !== 'savings' || to.type !== 'spending'))

@@ -49,11 +49,10 @@ function WalletPick({ value, onChange, title }: { value: string; onChange: (id: 
 /** Add an utang: "I borrowed" (money in, held back) or "I lent" (money out, not spending). */
 export function NewUtangDialog({ onClose }: { onClose: () => void }) {
   const { wallets, transactions, addTransaction, removeTransaction, showToast } = useSession()
-  const spending = wallets.filter((w) => w.type === 'spending' && !w.archived)
   const [kind, setKind] = useState<'borrow' | 'lend'>('borrow')
   const [person, setPerson] = useState('')
   const [amount, setAmount] = useState('')
-  const [walletId, setWalletId] = useState(() => lastUsedWalletId(transactions, spending[0]?.id ?? 'cash'))
+  const [walletId, setWalletId] = useState(() => lastUsedWalletId(transactions, wallets))
   const [due, setDue] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

@@ -30,7 +30,6 @@ const BackupPanel = lazy(() => loadPage(import('./backup/BackupPanel.tsx')).then
 const SyncSection = lazy(() => loadPage(import('./sync/SyncSection.tsx')).then((m) => ({ default: m.SyncSection })))
 const Help = lazy(() => loadPage(import('./help/Help.tsx')).then((m) => ({ default: m.Help })))
 const History = lazy(() => loadPage(import('./history/History.tsx')).then((m) => ({ default: m.History })))
-const Breakdown = lazy(() => loadPage(import('./home/Breakdown.tsx')).then((m) => ({ default: m.Breakdown })))
 const Me = lazy(() => loadPage(import('./me/Me.tsx')).then((m) => ({ default: m.Me })))
 const Onboarding = lazy(() => loadPage(import('./onboarding/Onboarding.tsx')).then((m) => ({ default: m.Onboarding })))
 const Plan = lazy(() => loadPage(import('./plan/Plan.tsx')).then((m) => ({ default: m.Plan })))
@@ -77,6 +76,12 @@ function signedOutFlag(value?: string | null): string | null {
 /** What opening Baon shows: Welcome, the one account, or the picker when there are several. */
 async function boot(): Promise<State> {
   const accounts = await listDeviceAccounts()
+  // DEV ONLY: "?demo=add" with no account here opens a made-up one, so previews need no sign-in.
+  // Left out of the live build, like the rest of src/dev/demo.ts.
+  if (import.meta.env.DEV && !accounts.length && new URLSearchParams(window.location.search).get('demo') === 'add') {
+    const { demoAccount, DEMO_NAME } = await import('./dev/demo.ts')
+    return { kind: 'app', vault: await demoAccount(), name: DEMO_NAME }
+  }
   if (!accounts.length || addingFlag()) return { kind: 'onboarding', adding: accounts.length > 0 }
   if (accounts.length > 1) return { kind: 'picker', accounts }
   return openAccount(accounts[0])
@@ -147,7 +152,6 @@ function SignedInApp({ vault, name, onSignOut }: { vault: Vault; name: string; o
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<Home />} />
-            <Route path="breakdown" element={<Breakdown />} />
             <Route path="history" element={<History />} />
             <Route path="plan" element={<Plan />} />
             <Route path="streak" element={<Streak />} />

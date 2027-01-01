@@ -5,8 +5,9 @@ import { CategoryIcon } from './CategoryIcon.tsx'
 import type { IconName } from './kit.tsx'
 import { Icon } from './kit.tsx'
 
-/** Decorative stamp positioned at the right edge of a capsule. */
-export function CapsuleStamp({ src, size = 'regular' }: { src: string; size?: 'regular' | 'form' }) {
+/** Decorative stamp positioned at the right edge of a capsule. `grid`: the Add window's chips, tucked in the corner. */
+export function CapsuleStamp({ src, size = 'regular' }: { src: string; size?: 'regular' | 'form' | 'grid' }) {
+  if (size === 'grid') return <img src={src} alt="" aria-hidden="true" className="pointer-events-none absolute right-0.5 bottom-0.5 z-[-1] size-7 -rotate-8 opacity-55 select-none sm:size-12" />
   const formStamp = size === 'form'
   return (
     <img
@@ -34,7 +35,7 @@ export function CapsuleOption({ label, stamp, selected, onSelect, style, layout 
     : style
   const layoutClass = layout === 'form'
     ? 'h-12 w-full min-w-0 justify-start rounded-full px-4'
-    : 'min-h-12 w-full min-w-0 rounded-[18px] py-[9px] pr-12 pl-5'
+    : 'h-10 w-full min-w-0 rounded-[0.875rem] px-3 text-[0.8125rem]! font-black! sm:h-13 sm:rounded-[1.1875rem] sm:px-5 sm:text-base!'
   return (
     <button
       type="button"
@@ -42,11 +43,11 @@ export function CapsuleOption({ label, stamp, selected, onSelect, style, layout 
       aria-checked={layout === 'form' ? undefined : selected}
       aria-pressed={layout === 'form' ? selected : undefined}
       onClick={onSelect}
-      className={`${CAPSULE_CLASS} ${layoutClass} hover:brightness-110 ${selected ? 'ring-2 ring-blue' : ''}`}
+      className={`${CAPSULE_CLASS} ${layoutClass} hover:brightness-110 ${selected ? (layout === 'form' ? 'ring-2 ring-blue' : 'ring-[2.5px] ring-blue') : ''}`}
       style={optionStyle}
     >
       {children ?? <span className="relative z-0 min-w-0 truncate">{label}</span>}
-      {stamp && <CapsuleStamp src={stamp} size={layout === 'form' ? 'form' : 'regular'} />}
+      {stamp && <CapsuleStamp src={stamp} size={layout} />}
     </button>
   )
 }

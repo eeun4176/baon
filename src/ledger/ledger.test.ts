@@ -171,6 +171,7 @@ describe('checkTransaction', () => {
     ['spending straight from savings', tx('expense', 1500, 'savings')],
     ['transfer to the same wallet', tx('transfer', 1000, 'cash', { toWalletId: 'cash' })],
     ['transfer into savings (must be "save")', tx('transfer', 1000, 'cash', { toWalletId: 'savings' })],
+    ['transfer out of savings (must be "withdraw")', tx('transfer', 1000, 'savings', { toWalletId: 'cash' })],
     ['save into a spending wallet', tx('save', 1000, 'cash', { toWalletId: 'gcash' })],
     ['withdraw from a spending wallet', tx('withdraw', 1000, 'cash', { toWalletId: 'gcash' })],
     ['move with no destination', tx('transfer', 1000, 'cash')],

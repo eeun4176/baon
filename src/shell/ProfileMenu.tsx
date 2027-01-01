@@ -3,11 +3,11 @@
  * a small menu above it: Light / Dark / Device theme, Install baon (when the browser
  * allows it) and Sign out. Closes on outside click or Esc.
  */
-import { useEffect, useRef, useState } from 'react'
 import { promptInstall, useCanInstall } from '../install.ts'
 import { Avatar } from '../me/Avatar.tsx'
 import { useSession } from '../session.ts'
 import { Icon } from '../ui/kit.tsx'
+import { useDropdown } from '../ui/useDropdown.ts'
 import { ThemePicker } from './ThemePicker.tsx'
 import { tr } from '../i18n/i18n.ts'
 
@@ -15,21 +15,7 @@ import { tr } from '../i18n/i18n.ts'
 export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   const { name, signOut, vault } = useSession()
   const canInstall = useCanInstall()
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-
-  // Close when clicking anywhere else or pressing Esc.
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  const [open, setOpen, box] = useDropdown()
 
   const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-extrabold hover:bg-page'
 

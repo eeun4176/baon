@@ -31,8 +31,8 @@ export default defineConfig(({ isPreview }) => ({
         // (latin + latin-ext, which has ₱), so text looks right offline.
         globPatterns: [
           '**/*.{js,css,html,svg,png}',
-          '**/nunito-latin-{600,800,900}-normal-*.woff2',
-          '**/nunito-latin-ext-{600,800,900}-normal-*.woff2',
+          '**/nunito-latin-{600,700,800,900}-normal-*.woff2',
+          '**/nunito-latin-ext-{600,700,800,900}-normal-*.woff2',
         ],
       },
       manifest: {
