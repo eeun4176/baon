@@ -17,6 +17,13 @@ const walletOf = (page) => page.getByRole('region', { name: 'Wallets', exact: tr
 const live = (scope, role, name) =>
   scope.getByRole(role, { name, exact: true }).and(scope.page().locator(':not([inert], [inert] *)'));
 
+/** Phone: picks something from the open wallet's ⋮ menu. */
+async function pickOption(wallet, name) {
+  await live(wallet, 'button', 'Wallet options').click();
+  await live(wallet, 'button', name).click();
+  await expect(live(wallet, 'button', name)).toHaveCount(0); // the menu closes
+}
+
 /** Setup plus a few wallets (through Me's own dialog), ending on Home. */
 async function setUpWallets(page, context, wallets = WALLETS) {
   await setUp(page, context);
@@ -99,10 +106,10 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
     for (const name of ['Close wallet', 'Hide BPI balance', 'Customize BPI', 'Done']) await expect(live(wallet, 'button', name)).toHaveCount(0);
   });
 
-  await test.step('open: buttons sit in two rows on the right edge', async () => {
+  await test.step('open: ⋮, Move and Close in line with the total; Customize and view are in the ⋮ menu', async () => {
     await live(wallet, 'button', 'Show cards').click();
     await expect(live(wallet, 'button', 'Close wallet')).toHaveCount(1);
-    for (const name of ['Open wallet', 'Show cards', 'Grid view']) await expect(live(wallet, 'button', name)).toHaveCount(0);
+    for (const name of ['Open wallet', 'Show cards', 'Customize wallet and cards', 'Customize', 'List view', 'Grid view']) await expect(live(wallet, 'button', name)).toHaveCount(0);
     await expect(live(wallet, 'group', 'View')).toHaveCount(0); // phone: one button, not two
     await still(page);
     const box = async (role, name) => {
@@ -110,13 +117,21 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
       if (!b) throw new Error(`${name} is not on screen`);
       return { left: b.x, right: b.x + b.width, middle: b.y + b.height / 2 };
     };
-    const [move, close, customize, view] = [await box('link', 'Move money'), await box('button', 'Close wallet'), await box('button', 'Customize wallet and cards'), await box('button', 'List view')];
-    expect(move.right).toBeLessThanOrEqual(close.left);
-    expect(Math.abs(move.middle - close.middle)).toBeLessThanOrEqual(2);
-    expect(customize.right).toBeLessThanOrEqual(view.left);
-    expect(Math.abs(customize.middle - view.middle)).toBeLessThanOrEqual(2);
-    expect(customize.middle).toBeGreaterThan(move.middle);
-    expect(Math.abs(close.right - view.right)).toBeLessThanOrEqual(2);
+    const row = [await box('button', 'Hide balances'), await box('button', 'Wallet options'), await box('link', 'Move money'), await box('button', 'Close wallet')];
+    for (const [i, b] of row.entries()) {
+      if (i) expect(row[i - 1].right).toBeLessThanOrEqual(b.left);
+      expect(Math.abs(b.middle - row[0].middle)).toBeLessThanOrEqual(2); // the eye is on the total's line
+    }
+    await live(wallet, 'button', 'Wallet options').click();
+    for (const name of ['Customize', 'List view']) await expect(live(wallet, 'button', name)).toBeInViewport({ ratio: 0.99 });
+    await live(wallet, 'button', 'Customize').press('Escape');
+    await expect(live(wallet, 'button', 'Customize')).toHaveCount(0);
+    await expect(live(wallet, 'button', 'Wallet options')).toBeFocused();
+    await live(wallet, 'button', 'Wallet options').click();
+    await live(wallet, 'button', 'Close wallet').press('Enter');
+    await live(wallet, 'button', 'Show cards').click();
+    await expect(live(wallet, 'button', 'Customize')).toHaveCount(0); // the menu doesn't stay open
+    await still(page);
   });
 
   await test.step('folding a group keeps its total', async () => {
@@ -132,15 +147,15 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
   });
 
   await test.step('grid → list', async () => {
-    await saves(page, 'settings', () => live(wallet, 'button', 'List view').click());
-    await expect(live(wallet, 'button', 'Grid view')).toHaveCount(1);
-    await expect(live(wallet, 'button', 'List view')).toHaveCount(0);
+    await saves(page, 'settings', () => pickOption(wallet, 'List view'));
   });
 
   await test.step('after a reload it is closed, still a list, still folded', async () => {
     await page.reload();
     await live(wallet, 'button', 'Show cards').click();
-    await expect(live(wallet, 'button', 'Grid view')).toHaveCount(1);
+    await live(wallet, 'button', 'Wallet options').click();
+    await expect(live(wallet, 'button', 'Grid view')).toHaveCount(1); // offers the other one
+    await expect(live(wallet, 'button', 'List view')).toHaveCount(0);
     const banks = wallet.getByRole('button', { name: /^Banks/ });
     await expect(banks).toHaveAttribute('aria-expanded', 'false');
     await saves(page, 'settings', () => banks.click());
@@ -175,13 +190,13 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 700 });
       await fitsWidth(page, `the open wallet (list) at ${width}px`);
-      await live(wallet, 'button', 'Grid view').click();
+      await pickOption(wallet, 'Grid view');
       await fitsWidth(page, `the open wallet (grid) at ${width}px`);
-      await live(wallet, 'button', 'Customize wallet and cards').click();
+      await pickOption(wallet, 'Customize');
       await expect(page.getByRole('region', { name: 'Customize', exact: true })).toBeVisible();
       await fitsWidth(page, `Customize at ${width}px`);
       await page.getByRole('button', { name: 'Done', exact: true }).click();
-      await live(wallet, 'button', 'List view').click();
+      await pickOption(wallet, 'List view');
     }
   });
 });
@@ -318,7 +333,11 @@ test('phone header: no logo or name; streak, search and account; search fits sma
   expect(me.right).toBeGreaterThan(390 - 40); // top right
   expect(Math.abs(streak.middle - me.middle)).toBeLessThanOrEqual(4);
   const greeting = await main.getByRole('heading', { level: 1 }).boundingBox();
-  expect(greeting?.y ?? 0).toBeGreaterThanOrEqual(me.bottom - 4); // the greeting sits below that row
+  const date = await main.locator('header > p').boundingBox();
+  const dateBottom = (date?.y ?? 0) + (date?.height ?? 0);
+  expect(date?.y ?? 0).toBeGreaterThanOrEqual(me.bottom + 12); // a gap, then the date
+  expect(greeting?.y ?? 0).toBeGreaterThanOrEqual(dateBottom);
+  expect((greeting?.y ?? 0) - dateBottom).toBeLessThanOrEqual(12); // the greeting right under it
 
   const seen = main.getByText('Lunch test').filter({ visible: true });
   const before = await seen.count();
@@ -339,6 +358,45 @@ test('phone header: no logo or name; streak, search and account; search fits sma
   await fitsWidth(page, 'search results at 320px');
   await box.press('Enter');
   await expect(page).toHaveURL(/\/history\?q=lunch/);
+});
+
+test('one-tap buttons on a phone: short ones are narrow, longer names get more room, up to half the row', async ({ page, context }) => {
+  await setUp(page, context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const section = page.locator('section[aria-labelledby="onetap-title"]');
+  const row = section.locator('[aria-label="One-tap add"]');
+  const half = await row.evaluate((el) => (el.clientWidth - 8) / 2); // 8px: the gap between two
+  /** Each button's width, and which of its texts (name, amount) are cut off. */
+  const pills = async () => {
+    await still(page);
+    return row.getByRole('button').evaluateAll((all) => all.map((b) => ({
+      width: b.getBoundingClientRect().width,
+      cut: [...b.querySelectorAll('span > span')].filter((s) => s.scrollWidth > s.clientWidth).map((s) => s.textContent),
+    })));
+  };
+
+  const short = await pills();
+  expect(short).toHaveLength(4);
+  for (const { width, cut } of short) {
+    expect(width).toBeLessThan(half - 10);
+    expect(Math.abs(width - short[0].width)).toBeLessThanOrEqual(1);
+    expect(cut).toEqual([]);
+  }
+
+  await section.getByRole('button', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog');
+  for (const [from, to] of [['Jeep ₱15', 'Tricycle'], ['Lunch ₱80', 'Lunch with my classmates']]) {
+    await dialog.getByRole('button', { name: from }).click();
+    await dialog.getByLabel('Name').fill(to);
+    await dialog.getByRole('button', { name: 'Done' }).click();
+  }
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const [tricycle, long] = await pills();
+  expect(tricycle.cut, 'a name that fits in half the row is cut off').toEqual([]);
+  expect(Math.abs(long.width - half), 'a long name does not get half the row').toBeLessThanOrEqual(1);
+  expect(long.cut).toEqual(['Lunch with my classmates']); // the amount stays whole
+  await fitsWidth(page, 'Home at 390px');
 });
 
 test('keyboard: focus stays on a visible control, and Tab never reaches a hidden state', async ({ page, context, browserName }) => {

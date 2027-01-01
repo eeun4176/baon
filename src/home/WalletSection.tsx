@@ -3,7 +3,7 @@
  *   closed     a stack of bills and cards in a pocket; hover or keyboard focus spreads them (index.css)
  *              without moving the page. Total, hide balances, Move money, Customize.
  *   open       Cash as a bill, then Banks / E-wallets / Other, as cards (grid) or rows (list). Groups fold;
- *              their totals stay. Each balance can be hidden.
+ *              their totals stay. Each balance can be hidden. On phones, Customize and grid/list are in a ⋮ menu.
  *   customize  CustomizeWallet.tsx; Done goes back to closed or open, whichever it came from.
  * All three stay in the page so they can animate; the ones not shown are inert (no Tab, no screen reader).
  * Grid/list, folded groups and hidden balances are saved in walletPrefs; after a reload it starts closed.
@@ -15,6 +15,7 @@ import { formatPeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { walletGroup } from '../ui/brand.ts'
 import { Icon, type IconName } from '../ui/kit.tsx'
+import { useDropdown } from '../ui/useDropdown.ts'
 import { cardPaint, pursePaint } from '../ui/walletLook.ts'
 import { CustomizeWallet } from './CustomizeWallet.tsx'
 import { Bill, Pocket } from './WalletArt.tsx'
@@ -48,6 +49,9 @@ function MoveLink({ className }: { className: string }) {
 
 /** Text size for an amount: smaller when it's long, so ₱9,999,999.99 still fits. */
 const amountSize = (text: string, [normal, long, longest]: [string, string, string]) => (text.length <= 8 ? normal : text.length <= 10 ? long : longest)
+
+// The open wallet's total shares its line with three buttons: smaller below 360px.
+const OPEN_TOTAL: [string, string, string] = ['text-2xl min-[22.5rem]:text-[1.875rem]', 'text-xl min-[22.5rem]:text-[1.625rem]', 'text-[0.9375rem] min-[22.5rem]:text-xl']
 
 /** "Spending" or "Savings". */
 const kindOf = (w: Wallet) => (w.type === 'savings' ? tr('Savings') : tr('Spending'))
@@ -165,18 +169,20 @@ export function WalletSection() {
       <div {...fold('open')}>
         <div>
           <div className="flex flex-col gap-[1.125rem] py-1">
-            <div className="flex items-center justify-between gap-2.5 px-1.5">
+            <div className="flex items-end justify-between gap-2.5 px-1.5 lg:items-center">
               <div className="min-w-0">
                 <span className="block text-[0.8125rem] font-extrabold text-muted">{tr('Wallets')}</span>
-                <span className="flex items-center gap-1.5">
-                  <span className={`leading-tight font-black tracking-[-0.03em] whitespace-nowrap ${amountSize(total, ['text-[1.875rem]', 'text-[1.625rem]', 'text-xl'])}`}>{total}</span>
+                <span className="flex items-center gap-1.5 max-lg:min-h-10">
+                  <span className={`leading-tight font-black tracking-[-0.03em] whitespace-nowrap ${amountSize(total, OPEN_TOTAL)}`}>{total}</span>
                   {hideAllButton('text-muted')}
                 </span>
               </div>
-              {/* Phone: Move and close above, Customize and grid/list below, on the right edge. Desktop: one row. */}
-              <div className="grid shrink-0 grid-cols-2 gap-2 lg:flex lg:items-center">
-                <RoundButton label={tr('Customize wallet and cards')} icon="palette" onClick={() => customize(cards[0]?.id ?? 'wallet')} className="bg-card max-lg:order-3" />
-                <MoveLink className="bg-card max-lg:order-1" />
+              {/* One row, in line with the total on phones. Customize and grid/list: a ⋮ menu on phones, buttons on desktop. */}
+              <div className="flex shrink-0 items-center gap-2">
+                <RoundButton label={tr('Customize wallet and cards')} icon="palette" onClick={() => customize(cards[0]?.id ?? 'wallet')} className="bg-card max-lg:hidden" />
+                {/* key: starts closed each time the wallet opens */}
+                <WalletMenu key={mode} view={other} onView={() => saveWalletPrefs({ ...prefs, view: other })} onCustomize={() => customize(cards[0]?.id ?? 'wallet')} />
+                <MoveLink className="bg-card" />
                 <div role="group" aria-label={tr('View')} className="hidden gap-0.5 rounded-full bg-pebble-2 p-1 lg:flex">
                   {(['grid', 'list'] as const).map((view) => (
                     <button key={view} type="button" aria-pressed={prefs.view === view} aria-label={view === 'grid' ? tr('Grid view') : tr('List view')} title={view === 'grid' ? tr('Grid view') : tr('List view')} onClick={() => saveWalletPrefs({ ...prefs, view })}
@@ -185,8 +191,7 @@ export function WalletSection() {
                     </button>
                   ))}
                 </div>
-                <RoundButton label={other === 'grid' ? tr('Grid view') : tr('List view')} icon={other} onClick={() => saveWalletPrefs({ ...prefs, view: other })} className="order-4 bg-card lg:hidden" />
-                <RoundButton data-focus="open" label={tr('Close wallet')} icon="chevron-up" onClick={() => setOpen(false)} className="bg-ink text-card max-lg:order-2" />
+                <RoundButton data-focus="open" label={tr('Close wallet')} icon="chevron-up" onClick={() => setOpen(false)} className="bg-ink text-card" />
               </div>
             </div>
 
@@ -232,6 +237,27 @@ export function WalletSection() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Phone: the ⋮ button and its menu. `view` is the one to switch to. */
+function WalletMenu({ view, onView, onCustomize }: { view: 'grid' | 'list'; onView: () => void; onCustomize: () => void }) {
+  const [open, setOpen, box] = useDropdown()
+  const item = (icon: IconName, text: string, onPick: () => void) => (
+    <button type="button" onClick={() => { box.current?.querySelector('button')?.focus(); setOpen(false); onPick() }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-extrabold hover:bg-page">
+      <Icon name={icon} className="size-5" /> {text}
+    </button>
+  )
+  return (
+    <div ref={box} className="relative lg:hidden">
+      <RoundButton label={tr('Wallet options')} icon="dots-vertical" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)} className="bg-card" />
+      {open && (
+        <div className="absolute top-full right-0 z-30 mt-2 w-44 animate-rise rounded-2xl border border-pebble bg-card p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]">
+          {item('palette', tr('Customize'), onCustomize)}
+          {item(view, view === 'grid' ? tr('Grid view') : tr('List view'), onView)}
+        </div>
+      )}
+    </div>
   )
 }
 

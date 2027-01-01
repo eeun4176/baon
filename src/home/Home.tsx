@@ -301,11 +301,11 @@ export function Home() {
 
   return (
     <Page>
-      {/* Phone: date and tools on one row, the greeting under it, then the search box while it's open.
+      {/* Phone: tools on top, a gap, the date with the greeting under it, then the search box while it's open.
           Desktop: date and greeting on the left, streak and search on the right. */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-1 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-3.5 lg:px-0">
-        <p className="text-xs font-extrabold tracking-[0.08em] text-muted uppercase lg:text-[0.8125rem]">{dateLine.format(new Date())}</p>
-        <div className="flex items-center gap-3.5 lg:row-span-2 lg:self-end">
+        <p className="text-xs font-bold tracking-[0.08em] text-muted uppercase max-lg:col-span-2 lg:text-[0.8125rem]">{dateLine.format(new Date())}</p>
+        <div className="flex items-center gap-3.5 max-lg:order-first max-lg:col-span-2 max-lg:mb-5 max-lg:justify-self-end lg:row-span-2 lg:self-end">
           <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="relative grid size-12 shrink-0 place-items-center rounded-full bg-card">
             <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-[1.6875rem]" />
             <span className="absolute -top-1.5 -right-2 grid h-[1.375rem] min-w-6 place-items-center rounded-full bg-pebble-2 px-1.5 text-xs font-black ring-[3px] ring-page">{streak.current}</span>
@@ -315,11 +315,11 @@ export function Home() {
           </button>
           <Link to="/me" aria-label={tr('Me')} title={tr('Me')} className="rounded-full lg:hidden"><Avatar className="size-12" /></Link>
         </div>
-        <h1 className="mt-1 truncate text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] max-lg:col-span-2 lg:row-start-2 lg:text-[2.125rem]" title={greeting}>
+        <h1 className="mt-0.5 truncate text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] max-lg:col-span-2 lg:row-start-2 lg:text-[2.125rem]" title={greeting}>
           {greetingNameStart < 0 ? greeting : (
             <>
               {greeting.slice(0, greetingNameStart)}
-              <strong className="font-black">{greetingName}</strong>
+              <strong className="font-extrabold">{greetingName}</strong>
               {greeting.slice(greetingNameStart + greetingName.length)}
             </>
           )}

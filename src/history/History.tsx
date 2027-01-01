@@ -9,7 +9,7 @@
  * left, a category dropdown at the right edge. The Spent total and By category follow the chips
  * (All keeps this week's numbers). Opens with ?q= from Home's search.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, manilaDate } from '../budget/days.ts'
 import { useToday } from '../home/useToday.ts'
@@ -17,6 +17,7 @@ import { formatPeso } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { useAddDialog } from '../shell/useAddDialog.ts'
 import { Card, Icon, Page, PageHeader, Segmented } from '../ui/kit.tsx'
+import { useDropdown } from '../ui/useDropdown.ts'
 import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { CategoryBars, SpentPerDay } from './Charts.tsx'
 import { ShareSpendingDialog } from './ShareSpendingDialog.tsx'
@@ -65,21 +66,8 @@ function Search({ value, onChange, className = '' }: { value: string; onChange: 
  * student has entries in, their own ones included. Closes on a pick, a click elsewhere or Esc.
  */
 function CategoryFilter({ value, options, onChange }: { value: string | null; options: { categoryId: string; label: string }[]; onChange: (id: string | null) => void }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
+  const [open, setOpen, box] = useDropdown()
   const current = options.find((o) => o.categoryId === value)
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
 
   /** One row of the menu; the picked one is bold with a check. */
   const item = (id: string | null, text: string) => (

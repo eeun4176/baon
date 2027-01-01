@@ -44,7 +44,7 @@ Notes:
 ## Type
 
 - **Typeface:** Nunito only, bundled with the app so it works offline.
-- **Weights:** 600 body, 800 labels, 900 titles and money.
+- **Weights:** 600 body, 700 Home's date, 800 labels, 900 titles and money.
 - **Base size:** 15px on phones and tablets, 14px on laptops (1024px and wider). Sizes are in `rem`, so the student's own browser text size still applies.
 - **Money:** weight 900, with a smaller gray ₱ in front.
 
@@ -91,6 +91,7 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Segmented` | Tabs inside a page |
 | `Icon` | Lucide icons; only the ones listed in `kit.tsx` are bundled |
 | `Modal` (`ui/Modal.tsx`) | Pop-up: a bottom sheet on phones, a centered dialog on desktop |
+| `useDropdown` (`ui/useDropdown.ts`) | Open/closed state for a small menu under a button; a click elsewhere or Esc closes it |
 | `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me, and the wallet dialog's preview): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
 | `Step` (`onboarding/Step.tsx`) | The frame around each onboarding step |
 

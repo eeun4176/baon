@@ -2,8 +2,8 @@
  * OneTapAdd.tsx · Home's "One-tap add", straight on the page without a card (design: Jeep ₱15, Lunch ₱80, Print ₱5,
  * Load ₱50). One tap logs the expense right away (the button's wallet, else the
  * last-used one), then shows Undo for 5 seconds (plan criterion C1: ≤ 2 taps).
- * The buttons scroll sideways, with faded edges. The edit icon opens the button editor; after the same
- * expense is logged 3 times it offers to make it a button.
+ * The buttons scroll sideways, with faded edges; on phones each is as wide as its text, up to half the row.
+ * The edit icon opens the button editor; after the same expense is logged 3 times it offers to make it a button.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { lastUsedWalletId } from '../add/categories.ts'
@@ -45,7 +45,7 @@ export function OneTapAdd() {
       row.removeEventListener('scroll', updateScrollEdges)
       observer.disconnect()
     }
-  }, [presets.items.length])
+  }, [presets.items]) // a rename can change a width too
 
   /** Logs a button as an expense now, with Undo. */
   async function log(p: Preset) {
@@ -89,7 +89,7 @@ export function OneTapAdd() {
       </div>
 
       <div className="relative mt-2">
-        <div ref={oneTapRef} tabIndex={0} aria-label={tr('One-tap add')} className="grid grid-flow-col auto-cols-[calc((100%_-_0.5rem)/2)] gap-2 overflow-x-auto pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue sm:auto-cols-[calc((100%_-_1rem)/3)] lg:auto-cols-[max(9.5rem,calc((100%_-_1.875rem)/4))] lg:gap-2.5">
+        <div ref={oneTapRef} tabIndex={0} aria-label={tr('One-tap add')} className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-blue sm:grid sm:grid-flow-col sm:auto-cols-[calc((100%_-_1rem)/3)] lg:auto-cols-[max(9.5rem,calc((100%_-_1.875rem)/4))] lg:gap-2.5">
           {presets.items.map((p, i) => (
             <button
               key={p.id}
@@ -97,7 +97,7 @@ export function OneTapAdd() {
               disabled={busy !== null}
               onClick={() => log(p)}
               aria-label={tr('Add {0}, {1}', p.label, formatPeso(p.amountCentavos))}
-              className={`${CAPSULE_CLASS} min-h-[3.375rem] w-full min-w-0 animate-rise rounded-[20px] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--wash)_60%,transparent)] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
+              className={`${CAPSULE_CLASS} min-h-[3.375rem] min-w-0 animate-rise rounded-[20px] max-sm:max-w-[calc((100%_-_0.5rem)/2)] max-sm:min-w-[9rem] max-sm:flex-none sm:w-full shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--wash)_60%,transparent)] px-3.5 pr-12 py-[13px] text-[14px] hover:brightness-110 active:brightness-95 disabled:opacity-60`}
               style={{ ...capsuleStyle(p.categoryId), '--capsule-bg': 'var(--color-card)', animationDelay: `${i * 30}ms` } as CSSProperties}
             >
               <CategoryCapsuleContent categoryId={p.categoryId} label={p.label} suffix={formatPeso(p.amountCentavos)} variant="stamp-only" />

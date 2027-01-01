@@ -49,7 +49,7 @@ If the account already has records online (from another device), Baon says "Welc
 - **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up (only when something needs attention) → Ipon cast → Usual expenses → backup reminder.
 - **Desktop**, two columns: left = Today, One-tap add, Wallet, Today's entries; right = Spent per day, Heads up, Ipon cast, Usual expenses. Then the backup reminder. The columns never change each other's height, and they stack by themselves when they don't fit side by side.
 - The storage warning goes above everything. **Spent per day** is the last 7 days as thin bars: light blue is within that day's budget, blue is today, dark is over that day's budget, and the dashed line is today's budget (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
-- The phone header has the date and greeting, with the streak, a search button and the profile picture at the top right. The search button opens the search box.
+- The phone header has the streak, a search button and the profile picture at the top right, then the date and greeting together below them. The search button opens the search box.
 
 ### Safe to spend today
 
@@ -180,7 +180,7 @@ Under the donut, the top category in words. **Example:** Gio spent ₱820 on Foo
 **How it works:** every wallet the student keeps, in one wallet with three states. It starts closed after a reload.
 
 - **Closed:** bills for Cash and up to 4 cards in a pocket, with the total. Hovering, or reaching it with the keyboard, spreads the cards without moving the page.
-- **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows.
+- **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows. On phones, Customize and cards/list are in the ⋮ menu beside the total.
 - **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto or 8 colors, for the wallet and for each card. Every tap saves right away. Cash is a bill, so it has no look.
 
 **Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card. "How it's counted" on phones is its own page and still shows them. The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
