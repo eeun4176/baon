@@ -14,9 +14,11 @@ test('undoing a new wallet takes its money out of the budget', async ({ page, co
   await addWallet(page, 'BPI', '500');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: /^Edit BPI/ })).toHaveCount(0);
-  await page.goto('/breakdown');
-  await expect(page.getByText('₱1,000', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('₱1,500', { exact: true })).toHaveCount(0);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'How it’s counted', exact: true }).click();
+  const how = page.getByRole('dialog', { name: 'How it’s counted', exact: true });
+  await expect(how.getByText('₱1,000', { exact: true }).first()).toBeVisible();
+  await expect(how.getByText('₱1,500', { exact: true })).toHaveCount(0);
 });
 
 for (const [width, height] of [[390, 844], [390, 664], [320, 568]]) {

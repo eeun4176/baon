@@ -44,7 +44,7 @@ Notes:
 ## Type
 
 - **Typeface:** Nunito only, bundled with the app so it works offline.
-- **Weights:** 600 body, 700 Home's date, 800 labels, 900 titles and money.
+- **Weights:** 600 body, 700 Home's date and small supporting text, 800 labels, 900 titles and money.
 - **Base size:** 15px on phones and tablets, 14px on laptops (1024px and wider). Sizes are in `rem`, so the student's own browser text size still applies.
 - **Money:** weight 900, with a smaller gray ₱ in front.
 

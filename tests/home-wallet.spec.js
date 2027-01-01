@@ -520,19 +520,32 @@ test('on a 320px phone, the card picker and the top category link are 44px targe
   }
 });
 
-test('Hide balances also hides every amount on the Today card, and shows them again', async ({ page, context }) => {
+test('Hide balances also hides every amount on the Today card and in its pop-up, and shows them again', async ({ page, context }) => {
   await setUpWallets(page, context);
   const today = page.getByRole('region', { name: 'Today', exact: true });
-  await today.locator('button', { hasText: 'How it’s counted' }).evaluate((b) => b.click()); // desktop's sum, also checked here
+  /** Amounts in the "How it's counted" pop-up; it closes again, because the eye is behind it. */
+  const inPopUp = async () => {
+    await today.getByRole('button', { name: 'How it’s counted', exact: true }).click();
+    const how = page.getByRole('dialog', { name: 'How it’s counted', exact: true });
+    await expect(how).toBeVisible();
+    const amounts = await amountsIn(how);
+    await page.keyboard.press('Escape');
+    await expect(how).toBeHidden();
+    return amounts;
+  };
   expect((await amountsIn(today)).length).toBeGreaterThan(0);
+  expect((await inPopUp()).length).toBeGreaterThan(0);
   await saves(page, 'settings', () => live(walletOf(page), 'button', 'Hide balances').click());
   await expect.poll(() => amountsIn(today)).toEqual([]);
   await expect(today).toContainText('••••');
+  expect(await inPopUp()).toEqual([]);
   await page.reload();
   await expect(today).toContainText('••••');
   expect(await amountsIn(today)).toEqual([]);
+  expect(await inPopUp()).toEqual([]);
   await live(walletOf(page), 'button', 'Show balances').click();
   await expect.poll(async () => (await amountsIn(today)).length).toBeGreaterThan(0);
+  expect((await inPopUp()).length).toBeGreaterThan(0);
 });
 
 test('Usual expenses: tapping a row shows its amount in the donut, tapping again the total', async ({ page, context }) => {

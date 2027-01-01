@@ -7,7 +7,6 @@ import { tr } from './i18n/i18n.ts'
 export const HOME_TITLE = tr('Baon | Student Budget Tracker')
 
 const PAGES: Record<string, string> = {
-  '/breakdown': tr('How it’s counted'),
   '/history': tr('History'),
   '/plan': tr('Plan'),
   '/streak': tr('Streak'),

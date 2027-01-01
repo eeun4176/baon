@@ -51,7 +51,7 @@ const TAG_CLASS: Record<Topic, string> = {
 
 /** `more` is shown after the answer (a link). */
 const FAQ: { topic: Topic; q: string; a: string; more?: ReactNode }[] = [
-  { topic: 'budget', q: tr('How is “Safe to spend today” counted?'), a: tr('Your money left, minus what’s held back, divided by the days until your next baon.'), more: <> <Link to="/breakdown" className="font-extrabold text-blue hover:underline">{tr('See the breakdown')}</Link>.</> },
+  { topic: 'budget', q: tr('How is “Safe to spend today” counted?'), a: tr('Your money left, minus what’s held back, divided by the days until your next baon.'), more: <> <Link to="/" className="font-extrabold text-blue hover:underline">{tr('See “How it’s counted” on Home')}</Link>.</> },
   { topic: 'streak', q: tr('I went over my budget. Is my streak gone?'), a: tr('No. A logged class day still counts. Tomorrow’s budget just gets smaller.') },
   { topic: 'streak', q: tr('What is the free pass?'), a: tr('It covers a class day you forgot to log. You get 1 every Monday, and can save up to 3 (10+ day streak) or 5 (100+).') },
   { topic: 'budget', q: tr('How does Ipon cast work?'), a: tr('It looks at what was left of each day’s budget on your logged class days in the last 4 weeks. That average, times your budget days in the next 30 days, is about what you could save in a month if you keep it up. It shows after 5 logged class days. It’s only an estimate: nothing moves to Savings by itself.') },

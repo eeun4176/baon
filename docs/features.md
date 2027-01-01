@@ -48,7 +48,7 @@ If the account already has records online (from another device), Baon says "Welc
 
 - **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up → Ipon cast → Usual expenses → backup reminder.
 - **Desktop**, two columns: left = Today, One-tap add, Wallet, Today's entries; right = Spent per day, Heads up, Ipon cast, Usual expenses. Then the backup reminder. The columns never change each other's height, and they stack by themselves when they don't fit side by side.
-- The storage warning goes above everything. **Spent per day** is the last 7 days as thin bars: light blue is within that day's budget, blue is today, dark is over that day's budget, and the dashed line is today's budget (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
+- The storage warning goes above everything. **Spent per day** is the average of the last 7 days beside 7 slim bars. A full bar is that day's whole budget: light blue is within it, blue is today, dark is over it. A day with no budget of its own (no class, or none saved) is never dark. Pointing at or tapping a day shows that day (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
 - The phone header has the streak, a search button and the profile picture at the top right, then the date and greeting together below them. The search button opens the search box.
 - **Nothing yet:** a section with no real data shows a small drawing, what it is for, and how to start (`src/home/EmptyState.tsx`):
 
@@ -57,7 +57,7 @@ If the account already has records online (from another device), Baon says "Welc
 | Today | No entries at all, ₱0 to spend and nothing held back. The stats are replaced; Add entry and How it's counted stay | Add allowance → Add window, Money in |
 | Wallet (open) | No bank or no e-wallet yet: one dashed tile for each | Add a bank, Add an e-wallet → Me |
 | Today's entries | Nothing logged today | Add entry |
-| Spent per day | Nothing spent in the last 7 days: dashed bars, no budget line | None |
+| Spent per day | Nothing spent in the last 7 days: ₱0, "Nothing yet" and empty bars, no drawing | None |
 | Heads up | Nothing due and no limit almost used | Add a bill → Plan |
 | Ipon cast | No logged class day in the last 4 weeks | Start saving → Plan |
 | Usual expenses | Nothing spent in the last 7 days | None |
@@ -79,11 +79,11 @@ Left for today   = Daily budget - what was spent today
 
 **Example:** ₱1,000 in wallets, ₱100 set aside for printing, 6 class days left → (₱1,000 − ₱100) / 6 = **₱150 a day**. After a ₱60 lunch, Home shows **₱90 left today**.
 
-Going over never blocks anything. Home shows "₱30 over", and the next days' budget gets a little smaller. "How it's counted" opens the breakdown (on desktop it sits beside the number).
+Going over never blocks anything. Home shows "₱30 over", and the next days' budget gets a little smaller. "How it's counted" opens a pop-up with the sum: today's number, the spending wallets, what is held back (the 2 nearest plans, then the rest added up, when there are more than 3), what is ready to spend, and today with the next 4 days in one row (fewer when the next allowance is closer). One day is open and shows its amount (today at first); the others show their weekday and date, and a tap opens one and closes the other. A day that doesn't count is gray and says "No class".
 
 The "Today" card also shows: "Left until Saturday", "Class days left", and this week's spending against last week's (a green ↓ is less, a red ↑ is more). A split bar shows "left to spend" against "held back".
 
-**Code:** `src/budget/safeToSpend.ts`, `src/home/Home.tsx`, `src/home/Breakdown.tsx`
+**Code:** `src/budget/safeToSpend.ts`, `src/home/Home.tsx`, `src/home/HowItsCounted.tsx`, `src/home/howCounted.ts`
 
 ### "Did your baon arrive?"
 
@@ -195,7 +195,7 @@ Under the donut, the top category in words. **Example:** Gio spent ₱820 on Foo
 - **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows. On phones, Customize and cards/list are in the ⋮ menu beside the total.
 - **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto, 8 colors or a custom one (mixed with three sliders: Color, Vividness, Brightness), for the wallet and for each card. Text on it turns white or dark, whichever reads better. Every tap saves right away. Cash is a bill, so it has no look.
 
-**Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card. "How it's counted" on phones is its own page and still shows them. The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
+**Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card and in "How it's counted". The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
 
 **What is saved:** the wallet's look, cards or list, folded groups and hidden balances are one encrypted settings record (`wallet-prefs`), so they work offline and sync. A card's color and design are on its own wallet record. The color is also used in Me; the design shows on Home only.
 

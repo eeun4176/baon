@@ -310,7 +310,7 @@ test('with no money yet, Today’s Add allowance opens Money in and fills the ca
   await setUp(page, context, { cash: '0' });
   const today = todayCard(page);
   await expect(today.getByRole('button', { name: 'Add entry', exact: true })).toBeVisible();
-  await expect(today.getByRole('link', { name: 'How it’s counted' })).toBeVisible();
+  await expect(today.getByRole('button', { name: 'How it’s counted', exact: true })).toBeVisible();
   const addAllowance = today.getByRole('link', { name: 'Add allowance' });
   await addAllowance.click();
   const dialog = addWindow(page);
@@ -324,7 +324,7 @@ test('with no money yet, Today’s Add allowance opens Money in and fills the ca
   await expect(addAllowance).toHaveCount(0);
   await showsTotal(page, '₱1,500');
   await expect(today.getByRole('button', { name: 'Add entry', exact: true })).toBeVisible();
-  await expect(today.getByRole('link', { name: 'How it’s counted' })).toBeVisible();
+  await expect(today.getByRole('button', { name: 'How it’s counted', exact: true })).toBeVisible();
 });
 
 test.describe('desktop', () => {

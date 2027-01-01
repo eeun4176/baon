@@ -7,8 +7,8 @@
 import { expect } from '@playwright/test';
 import { fakeNeon } from './fake-neon.js';
 
-/** Signs in (fake) and answers the setup questions: ₱1,500 weekly, class days off, `cash` pesos in the wallet. */
-export async function setUp(page, context, { cash = '1000' } = {}) {
+/** Signs in (fake) and answers the setup questions: ₱1,500 weekly, `cash` pesos in the wallet; `classDays`: count only Monday to Saturday; `next`: the next allowance's day ("YYYY-MM-DD"), if it isn't the coming Sunday. */
+export async function setUp(page, context, { cash = '1000', classDays = false, next = '' } = {}) {
   const neon = await fakeNeon(context);
   await page.goto('/');
   // Already signed in, so setup skips Welcome and Sign in.
@@ -18,7 +18,8 @@ export async function setUp(page, context, { cash = '1000' } = {}) {
 
   await expect(page.getByRole('heading', { name: 'Tell us about your baon' })).toBeVisible();
   await page.getByLabel('How much do you get?').fill('1500');
-  await page.getByRole('switch', { name: 'Count only class days' }).click();
+  if (next) await page.getByLabel('Next allowance').fill(next);
+  if (!classDays) await page.getByRole('switch', { name: 'Count only class days' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByRole('heading', { name: 'How much do you have now?' })).toBeVisible();
@@ -65,13 +66,14 @@ export const amountsIn = (region) => region.evaluate((el) =>
 export const settled = (dialog) => dialog.evaluate((element) => Promise.allSettled(
   element.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)));
 
-/** Adds an expense with the phone number pad: amount in whole pesos, a category, and a note. */
-export async function addExpense(page, pesos, category, note) {
+/** Adds an expense with the phone number pad: amount in pesos, a category, a note, and a "YYYY-MM-DD" day if it isn't today. */
+export async function addExpense(page, pesos, category, note, day = '') {
   await page.getByRole('button', { name: 'Add entry', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add' });
-  for (const digit of String(pesos)) await dialog.getByRole('button', { name: digit, exact: true }).click();
+  for (const digit of String(pesos)) await dialog.getByRole('button', { name: digit === '.' ? 'Point' : digit, exact: true }).click();
   await dialog.getByRole('radio', { name: category }).click();
   await dialog.getByLabel('Note').fill(note);
+  if (day) await dialog.locator('input[type="date"]').fill(day);
   await dialog.getByRole('button', { name: /^Save ₱/ }).click();
   await expect(dialog).toBeHidden();
 }

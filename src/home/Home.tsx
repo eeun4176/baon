@@ -14,8 +14,9 @@
  *   This week (with a change badge against last week), and a split bar of "left to spend"
  *   vs "held back" (school, utang, money for later), drawn like Plan's. Its amounts are hidden while the
  *   wallet's "Hide balances" is on. Before any money or entry it asks for the allowance instead of the stats.
+ *   "How it's counted" opens a pop-up with the sum (HowItsCounted.tsx).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { manilaDate, weekday } from '../budget/days.ts'
 import { filterEntries, weekTrend } from '../history/history.ts'
@@ -32,6 +33,7 @@ import { AllowanceCheckIn } from './AllowanceCheckIn.tsx'
 import { EmptyState, WalletArt } from './EmptyState.tsx'
 import { firstName, randomGreeting } from './greetings.ts'
 import { HeadsUp } from './HeadsUp.tsx'
+import { HowItsCounted } from './HowItsCounted.tsx'
 import { OneTapAdd } from './OneTapAdd.tsx'
 import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { SavingsCard } from './SavingsCard.tsx'
@@ -107,8 +109,8 @@ function WeekTile({ today, peso }: { today: string; peso: (centavos: number) => 
   )
 }
 
-/** Blue-tint note with an info icon (or a link when `to` is given). */
-function Note({ children, to }: { children: ReactNode; to?: string }) {
+/** Blue-tint note with an info icon (a button that opens a pop-up when `onClick` is given). */
+function Note({ children, onClick }: { children: ReactNode; onClick?: (e: MouseEvent<HTMLButtonElement>) => void }) {
   const body = (
     <>
       <Icon name="info" className="mt-0.5 size-[1.125rem] shrink-0" />
@@ -117,7 +119,7 @@ function Note({ children, to }: { children: ReactNode; to?: string }) {
   )
   // No flex-basis here: notes sit in a column, where a basis would set their height, not width.
   const cls = 'flex items-start gap-2 rounded-2xl bg-blue-tint px-3 py-2.5 text-blue lg:rounded-[18px] lg:px-3.5 lg:py-3'
-  return to ? <Link to={to} className={`${cls} hover:underline`}>{body}</Link> : <p className={cls}>{body}</p>
+  return onClick ? <button type="button" aria-haspopup="dialog" onClick={onClick} className={`${cls} text-left hover:underline`}>{body}</button> : <p className={cls}>{body}</p>
 }
 
 /** The "Today" card. `onCheckIn`: "It came" while waiting after "Not yet". */
@@ -142,6 +144,12 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
     : over ? ['info', tr('Over today'), 'amber'] : ['calendar', tr('Class day'), 'gray']
   const [amount, suffix] = empty ? [0, tr('left today')] : over ? [-r.leftToday, tr('over')] : spentOnDayOff ? [r.spentToday, tr('spent')] : r.isClassDay ? [r.leftToday, tr('left today')] : [0, tr('planned')]
 
+  /** Opens "How it's counted". Safari doesn't focus a tapped button, and the pop-up gives focus back to what had it. */
+  function openHow(e: MouseEvent<HTMLButtonElement>) {
+    e.currentTarget.focus()
+    setShowHow(true)
+  }
+
   /** "No spending today": counts as logged for the streak, with Undo. */
   async function markNoSpend() {
     const today = snap ?? { date: r.today, dailyBudgetCentavos: r.dailyBudget, isClassDay: r.isClassDay }
@@ -154,7 +162,7 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
     spentOnDayOff && <Note key="off">{tr('Comes out of your next class days. Streak is safe.')}</Note>,
     t.breakUntil && <Note key="break">{tr('{0} · Streak paused', t.breakUntil === r.today ? tr('No classes today') : tr('No classes until {0}', breakDay.format(new Date(`${t.breakUntil}T00:00:00Z`))))}</Note>,
     r.overspent && <Note key="overspent">{tr('{0} more spent than you have. Log any money that came in.', peso(-r.inWallets))}</Note>,
-    r.holdsExceedMoney && <Note key="holds" to="/breakdown">{tr('{0} more held back than you have. See how it’s counted', peso(-r.readyToSpend))}</Note>,
+    r.holdsExceedMoney && <Note key="holds" onClick={openHow}>{tr('{0} more held back than you have. See how it’s counted', peso(-r.readyToSpend))}</Note>,
   ].filter(Boolean)
 
   return (
@@ -200,19 +208,10 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
       <div className="mt-auto flex flex-wrap gap-2 lg:gap-2.5">
         <button type="button" onClick={() => open()} className="flex min-h-[3.125rem] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-blue px-3.5 font-extrabold text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] lg:flex-none lg:px-6">
           <Icon name="plus" className="size-5 shrink-0" /> {tr('Add entry')}</button>
-        {/* Phone: its own screen. Desktop: the sum opens right here. */}
-        <Link to="/breakdown" className="flex min-h-[3.125rem] flex-1 items-center justify-center whitespace-nowrap rounded-full bg-pebble px-3.5 font-extrabold hover:bg-pebble-2 lg:hidden">{tr('How it’s counted')}</Link>
-        <button type="button" aria-expanded={showHow} onClick={() => setShowHow((s) => !s)} className="hidden min-h-[3.125rem] items-center rounded-full bg-pebble px-6 font-extrabold hover:bg-pebble-2 lg:flex">
+        <button type="button" aria-haspopup="dialog" onClick={openHow} className="flex min-h-[3.125rem] flex-1 items-center justify-center whitespace-nowrap rounded-full bg-pebble px-3.5 font-extrabold hover:bg-pebble-2 lg:flex-none lg:px-6">
           {tr('How it’s counted')}</button>
       </div>
-      {showHow && (
-        <p className="hidden animate-rise flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-[20px] bg-page px-4 py-3.5 text-sm font-semibold lg:flex">
-          <span>{tr('{0} spendable', peso(r.inWallets))}</span><span className="text-muted">−</span>
-          <span>{tr('{0} held back', peso(held))}</span><span className="text-muted">=</span>
-          <span className="font-black text-blue">{tr('{0} for {1}', peso(left), daysText(t))}</span>
-          <Link to="/breakdown" className="ml-auto font-extrabold text-blue hover:underline">{tr('Details')}</Link>
-        </p>
-      )}
+      {showHow && <HowItsCounted t={t} amount={amount} word={over ? tr('over today') : suffix} peso={peso} onClose={() => setShowHow(false)} />}
 
       {(t.allowance.lateFrom && onCheckIn) || offerNoSpend ? (
         <div className="-mt-1 flex flex-wrap gap-x-4">
@@ -347,7 +346,7 @@ export function Home() {
             <TodayEntries today={today} />
           </div>
           <div className="flex min-w-[min(100%,18.125rem)] flex-[1_1_15.625rem] flex-col gap-3.5 lg:gap-[1.125rem]">
-            <SpentPerDay today={today} budget={t.result.dailyBudget} />
+            <SpentPerDay t={t} />
             <HeadsUp today={today} />
             <SavingsCard t={t} />
             <UsualExpenses />
