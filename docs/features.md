@@ -83,7 +83,18 @@ Going over never blocks anything. Home shows "₱30 over", and the next days' bu
 
 The "Today" card also shows: "Left until Saturday", "Class days left", and this week's spending against last week's (a green ↓ is less, a red ↑ is more). A split bar shows "left to spend" against "held back".
 
-**Code:** `src/budget/safeToSpend.ts`, `src/home/Home.tsx`, `src/home/HowItsCounted.tsx`, `src/home/howCounted.ts`
+**Notes:** a small "i" beside the day label opens the notes for today over the card. It shows the count when there are 2 or 3 (never more), is red when one is about a money problem and blue otherwise, and is not there without notes. Top to bottom:
+
+| Note | Shows when |
+|---|---|
+| **₱14.92 below zero** · Log money in → Add window, Money in | The spending wallets add up to below ₱0 |
+| **₱50 short** · for plans · See why → How it's counted | The wallets are fine, but more is held back than they hold |
+| **It's okay** · Tomorrow's budget adjusts | Over today's budget on a day that counts |
+| **Streak is safe** · Taken from next class days | Spent on a no-class day |
+| **Spent in advance** · from next class days | Over today's budget while on a break |
+| **Streak paused** · until Nov 20 (or "No classes today" when the break ends today) | On a break |
+
+**Code:** `src/budget/safeToSpend.ts`, `src/home/Home.tsx`, `src/home/HowItsCounted.tsx`, `src/home/howCounted.ts`, `src/home/TodayNotes.tsx`, `src/home/notes.ts`
 
 ### "Did your baon arrive?"
 

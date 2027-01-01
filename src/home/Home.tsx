@@ -14,7 +14,8 @@
  *   This week (with a change badge against last week), and a split bar of "left to spend"
  *   vs "held back" (school, utang, money for later), drawn like Plan's. Its amounts are hidden while the
  *   wallet's "Hide balances" is on. Before any money or entry it asks for the allowance instead of the stats.
- *   "How it's counted" opens a pop-up with the sum (HowItsCounted.tsx).
+ *   "How it's counted" opens a pop-up with the sum (HowItsCounted.tsx). Notes about today wait behind a
+ *   small "i" beside the day label (TodayNotes.tsx).
  */
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -34,11 +35,13 @@ import { EmptyState, WalletArt } from './EmptyState.tsx'
 import { firstName, randomGreeting } from './greetings.ts'
 import { HeadsUp } from './HeadsUp.tsx'
 import { HowItsCounted } from './HowItsCounted.tsx'
+import { isOver, isSpentOnDayOff, todayNotes } from './notes.ts'
 import { OneTapAdd } from './OneTapAdd.tsx'
 import { useSearchShortcut } from '../ui/useSearchShortcut.ts'
 import { SavingsCard } from './SavingsCard.tsx'
 import { SpentPerDay } from './SpentPerDay.tsx'
 import { TodayEntries } from './TodayEntries.tsx'
+import { TodayNotes } from './TodayNotes.tsx'
 import { UpdateNotice } from './UpdateNotice.tsx'
 import { UsualExpenses } from './UsualExpenses.tsx'
 import { StorageWarning } from './StorageWarning.tsx'
@@ -49,7 +52,6 @@ import { LOCALE, tr } from '../i18n/i18n.ts'
 
 const LONG = [tr('Sunday'), tr('Monday'), tr('Tuesday'), tr('Wednesday'), tr('Thursday'), tr('Friday'), tr('Saturday')]
 const shortDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' }) // phones: "Left until Sat"
-const breakDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 const dateLine = new Intl.DateTimeFormat(LOCALE, { timeZone: 'Asia/Manila', weekday: 'long', month: 'short', day: 'numeric' })
 
 /** "4 class days", "1 day"… the days the money covers. */
@@ -109,19 +111,6 @@ function WeekTile({ today, peso }: { today: string; peso: (centavos: number) => 
   )
 }
 
-/** Blue-tint note with an info icon (a button that opens a pop-up when `onClick` is given). */
-function Note({ children, onClick }: { children: ReactNode; onClick?: (e: MouseEvent<HTMLButtonElement>) => void }) {
-  const body = (
-    <>
-      <Icon name="info" className="mt-0.5 size-[1.125rem] shrink-0" />
-      <span className="text-[0.8125rem] leading-snug font-semibold lg:text-sm">{children}</span>
-    </>
-  )
-  // No flex-basis here: notes sit in a column, where a basis would set their height, not width.
-  const cls = 'flex items-start gap-2 rounded-2xl bg-blue-tint px-3 py-2.5 text-blue lg:rounded-[18px] lg:px-3.5 lg:py-3'
-  return onClick ? <button type="button" aria-haspopup="dialog" onClick={onClick} className={`${cls} text-left hover:underline`}>{body}</button> : <p className={cls}>{body}</p>
-}
-
 /** The "Today" card. `onCheckIn`: "It came" while waiting after "Not yet". */
 function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
   const { open } = useAddDialog()
@@ -130,8 +119,9 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
   const peso = hidden ? () => MASK : formatPeso
   const [showHow, setShowHow] = useState(false)
   const r = t.result
-  const over = r.isClassDay && r.leftToday < 0
-  const spentOnDayOff = !r.isClassDay && r.spentToday > 0 // not "over": it comes out of the next class days
+  const over = isOver(r)
+  const spentOnDayOff = isSpentOnDayOff(r)
+  const notes = todayNotes(r, !!t.breakUntil)
   const snap = snapshots.find((s) => s.date === r.today)
   const held = r.setAside + r.owed + r.forLater
   const left = Math.max(0, r.readyToSpend)
@@ -157,29 +147,21 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
     showToast({ message: tr('Logged: no spending today'), undo: () => saveSnapshot({ ...today, noSpend: false }) })
   }
 
-  const notes = [
-    over && <Note key="over">{tr('It’s okay. Tomorrow’s budget adjusts.')}</Note>,
-    spentOnDayOff && <Note key="off">{tr('Comes out of your next class days. Streak is safe.')}</Note>,
-    t.breakUntil && <Note key="break">{tr('{0} · Streak paused', t.breakUntil === r.today ? tr('No classes today') : tr('No classes until {0}', breakDay.format(new Date(`${t.breakUntil}T00:00:00Z`))))}</Note>,
-    r.overspent && <Note key="overspent">{tr('{0} more spent than you have. Log any money that came in.', peso(-r.inWallets))}</Note>,
-    r.holdsExceedMoney && <Note key="holds" onClick={openHow}>{tr('{0} more held back than you have. See how it’s counted', peso(-r.readyToSpend))}</Note>,
-  ].filter(Boolean)
-
   return (
     <section aria-labelledby="today-title" className="flex animate-rise flex-col gap-3.5 rounded-[30px] bg-card px-5 py-[1.375rem] lg:gap-[1.125rem] lg:rounded-[2rem] lg:p-[1.625rem]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
         <h2 id="today-title" className="font-black lg:text-[1.0625rem]">{tr('Today')}</h2>
-        <Pill tone={chipTone} className="h-7 gap-1.5 px-2.5 lg:h-8 lg:px-3 lg:text-[0.8125rem]"><Icon name={chipIcon} className="size-3.5 lg:size-4" />{chipText}</Pill>
+        <div className="flex flex-wrap items-center justify-end gap-[6px]">
+          <Pill tone={chipTone} className="h-7 gap-1.5 px-2.5 lg:h-8 lg:px-3 lg:text-[0.8125rem]"><Icon name={chipIcon} className="size-3.5 lg:size-4" />{chipText}</Pill>
+          {notes.length > 0 && <TodayNotes notes={notes} t={t} peso={peso} onSeeWhy={() => setShowHow(true)} />}
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
-        <p className="flex items-baseline gap-1 font-black tracking-tighter lg:gap-1.5" aria-live="polite">
-          <span className="text-[1.875rem] text-muted/80 lg:text-4xl">₱</span>
-          <span key={amount} className={`animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem] ${empty ? 'text-bar' : ''}`}>{peso(amount).slice(1).trim()}</span>
-          <span className="ml-1 text-lg tracking-normal lg:text-xl">{suffix}</span>
-        </p>
-        {notes.length > 0 && <div className="flex min-w-60 flex-1 flex-col gap-2 lg:mb-1.5">{notes}</div>}
-      </div>
+      <p className="flex items-baseline gap-1 font-black tracking-tighter lg:gap-1.5" aria-live="polite">
+        <span className="text-[1.875rem] text-muted/80 lg:text-4xl">₱</span>
+        <span key={amount} className={`animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem] ${empty ? 'text-bar' : ''}`}>{peso(amount).slice(1).trim()}</span>
+        <span className="ml-1 text-lg tracking-normal lg:text-xl">{suffix}</span>
+      </p>
 
       {empty ? (
         <EmptyState row art={<WalletArt />} title={tr('When does your baon arrive?')} text={tr('Add your allowance and Baon splits it into a daily budget.')}

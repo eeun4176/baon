@@ -9,8 +9,8 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calculator, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
-  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Printer,
+  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calculator, Calendar, CalendarClock, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CirclePause, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
+  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Printer, RefreshCw,
   Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
@@ -217,6 +217,7 @@ const ICONS = {
   home: House,
   history: History,
   calendar: Calendar,
+  'calendar-clock': CalendarClock,
   'calendar-days': CalendarDays,
   user: User,
   'user-round': UserRound,
@@ -244,6 +245,8 @@ const ICONS = {
   'banknote-arrow-down': BanknoteArrowDown,
   info: Info,
   pause: Pause,
+  'circle-pause': CirclePause,
+  'refresh-cw': RefreshCw,
   flame: Flame,
   cloud: CloudUpload,
   help: CircleHelp,

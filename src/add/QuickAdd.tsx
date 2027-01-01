@@ -14,7 +14,7 @@
  * so the phone's Back button closes it. Uses the native <dialog> element, which
  * traps focus and handles Esc for keyboard and screen-reader users.
  */
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { afterAllowanceLogged } from '../budget/allowance.ts'
 import { spentThisCycle } from '../plan/limits.ts'
 import { addDays, manilaDate } from '../budget/days.ts'
@@ -190,9 +190,12 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
 
   // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses the first
   // tab, so move focus to the window itself: typing and Enter then go to the amount and Save.
-  useEffect(() => {
-    dialog.current?.showModal()
-    dialog.current?.focus({ preventScroll: true })
+  // A layout effect: its close() still finds the window on the page, and gives focus back to what opened it.
+  useLayoutEffect(() => {
+    const el = dialog.current
+    el?.showModal()
+    el?.focus({ preventScroll: true })
+    return () => el?.close()
   }, [])
 
   /** Applies a number pad key and clears any old error. */

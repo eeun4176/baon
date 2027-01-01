@@ -296,12 +296,18 @@ test('Held back closes when its last item goes away while the pop-up is open', a
 test('the note about too much held back opens the pop-up too', async ({ page, context }) => {
   await setUp(page, context, { cash: '30' });
   await holdBack(page, 'Lab fee', '50');
-  const note = todayCard(page).getByRole('button', { name: /more held back than you have/ });
-  await note.click();
-  await expect(howWindow(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(howWindow(page)).toBeHidden();
-  await expect(note).toBeFocused();
+  const icon = todayCard(page).getByRole('button', { name: '1 note for today', exact: true });
+  const seeWhy = todayCard(page).getByRole('button', { name: 'See why', exact: true });
+  for (const open of [() => seeWhy.click(), () => seeWhy.press('Enter')]) {
+    await icon.click();
+    await expect(todayCard(page).getByRole('listitem')).toHaveText('₱20 shortfor plans · See why');
+    await open();
+    await expect(howWindow(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(howWindow(page)).toBeHidden();
+    await expect(seeWhy).toHaveCount(0); // the list closed too
+    await expect(icon).toBeFocused();
+  }
 });
 
 test('the pop-up has the Today card’s number, before and after an expense and when over', async ({ page, context }) => {

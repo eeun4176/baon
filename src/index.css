@@ -30,7 +30,7 @@
   --color-coin: #ffc94d;      /* logo only */
   --color-hero: #1d1f1e;      /* dark hero cards + toast: stay dark in both themes */
   --color-bar: #cfd0d0;       /* gray chart bars, switch "off" track */
-  --color-red: #dc2626;       /* destructive actions only (Delete account); white text passes 4.5:1 */
+  --color-red: #dc2626;       /* destructive actions (Delete account), and at 10% behind money problems on Home; white text passes 4.5:1 */
   --color-trend-up: #c81e1e;  /* text: spending went up vs last week (passes 4.5:1 on page and white) */
   --color-trend-down: #15803d; /* text: spending went down vs last week (passes 4.5:1 on page and white) */
   --color-amber: #8a4b0f;      /* text of heads-up chips: "Limit reached", "Due today", "2 days late" */

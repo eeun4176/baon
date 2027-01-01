@@ -26,8 +26,8 @@ Colors are tokens. Use the token (`bg-card`, `text-muted`), never a raw color, s
 | `blue-tint` | `#e8efff` | `#1a2747` | Soft badges, active navigation item |
 | `hero` | `#1d1f1e` | `#2a2d2c` | Dark hero cards and toasts (dark in both themes) |
 | `coin` | `#ffc94d` | same | The logo's coin |
-| `red` | `#dc2626` | same | Destructive actions only |
-| `trend-up` | `#c81e1e` | `#f87171` | Text only: spending went up (with an up arrow and words) |
+| `red` | `#dc2626` | same | Destructive actions. At 10%, behind `trend-up` text: a money problem in Home's notes |
+| `trend-up` | `#c81e1e` | `#f87171` | Text only: spending went up (with an up arrow and words), or a money problem |
 | `trend-down` | `#15803d` | `#4ade80` | Text only: spending went down (with a down arrow and words) |
 | `amber`, `amber-tint` | `#8a4b0f` on `#fff4e5` | `#f5b969` on `#3a2a14` | Warning chips and notes, like "Over today" on Home and what is due in Plan |
 | `bar` | `#cfd0d0` | `#3a3e3c` | Gray chart bars, switch "off" track |
