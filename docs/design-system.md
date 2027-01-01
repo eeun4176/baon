@@ -71,6 +71,9 @@ Short and soft, with one easing everywhere. Students who turn on "Reduce motion"
 | `fold` | A part that opens and closes by height (Home's wallet). Shown while it has `data-on`; also set `inert` when closed |
 | `purse`, `slip`, `wallet-card` | Home's wallet: cards spreading on hover, and flying out when it opens |
 | `ipon-*` | The Ipon cast line drawing itself |
+| `flame` | Home's streak flame: flicker, glow and sparks on hover, focus or press only. Nothing changes size |
+| `art-float`, `art-sway` | The moving part of an empty section's drawing |
+| `add-caret` | The blinking line after the amount in the Add window |
 | `bn-*` | The onboarding picture (buddy bobbing, coins floating) |
 
 ## Shared components
@@ -93,23 +96,27 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Modal` (`ui/Modal.tsx`) | Pop-up: a bottom sheet on phones, a centered dialog on desktop |
 | `useDropdown` (`ui/useDropdown.ts`) | Open/closed state for a small menu under a button; a click elsewhere or Esc closes it |
 | `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me, and the wallet dialog's preview): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
+| `EmptyState` (`home/EmptyState.tsx`) | A Home section with no data yet: a drawing, a title, one sentence, and a button that starts it. `row` puts the text beside the drawing |
 | `Step` (`onboarding/Step.tsx`) | The frame around each onboarding step |
 
 Patterns:
 - **Short info goes in a pop-up**, not a new page.
 - **Destructive actions are red** and ask first.
-- **After a save or delete, show a toast**, with Undo where it makes sense.
+- **After a save or delete, show a toast**, with Undo where it makes sense. It is as wide as its message, and long text is cut with "…".
+- **An empty section says what it is for** and offers the first step. Show this only when there is no real data.
 
 ## The streak flame
 
-| Streak | Flame |
-|---|---|
-| Today not logged yet (class day) | Gray |
-| 0 to 29 days | Orange |
-| 30 to 99 days | Blue |
-| 100 days and up | Violet |
+| Streak | Home | Other screens |
+|---|---|---|
+| 0 days | Gray, never moves | Orange |
+| 1 to 29 days | Orange | Orange |
+| 30 to 99 days | Blue | Blue |
+| 100 days and up | Violet | Violet |
+| Today not logged yet (class day) | Keeps its color | Gray |
 
-`streakFlame()` in `src/streak/flame.ts` picks the picture. The share picture always uses the colored flame.
+- **Home** draws its own flame (`src/streak/StreakFlame.tsx`). The number, glow and sparks follow the flame's color; the colors are in `src/index.css` (`.flame`).
+- **Other screens** use the pictures that `streakFlame()` in `src/streak/flame.ts` picks. The share picture always uses the colored flame.
 
 ## Writing
 

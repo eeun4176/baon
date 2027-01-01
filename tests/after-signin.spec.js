@@ -65,7 +65,7 @@ test.describe('functional', () => {
     await expect(page.getByRole('button', { name: /^Lunch test, −₱50, Food/ })).toBeVisible();
   });
 
-  test('Heads up shows on Home only once a category limit is almost used', async ({ page, context }) => {
+  test('Heads up is quiet until a category limit is almost used', async ({ page, context }) => {
     await setUp(page, context);
     const nav = page.getByRole('navigation', { name: 'Main' });
     await nav.getByRole('link', { name: 'Plan', exact: true }).click();
@@ -79,9 +79,10 @@ test.describe('functional', () => {
     const headsUp = page.getByRole('region', { name: 'Heads up' });
     await addExpense(page, 50, 'Food', 'Lunch');
     await expect(page.getByText(/Saved ₱50 · Lunch/)).toBeVisible();
-    await expect(headsUp).toHaveCount(0);
+    await expect(headsUp).toContainText('All quiet');
     await addExpense(page, 40, 'Food', 'Snack');
     await expect(headsUp).toContainText('Food limit');
+    await expect(headsUp).not.toContainText('All quiet');
     await expect(headsUp).toContainText('₱10 left');
   });
 

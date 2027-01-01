@@ -1,13 +1,14 @@
 /*
  * CustomizeWallet.tsx · "Customize" in Home's wallet: pick the wallet or one of its cards, then a design
- * and a color. Every tap shows and saves at once: the wallet's look in walletPrefs, a card's on its own
+ * and a color, or any color mixed in ColorMixer. Every tap shows and saves at once: the wallet's look in walletPrefs, a card's on its own
  * wallet record. Cash is a bill, so it has no look.
  */
 import { useRef, useState } from 'react'
 import type { Wallet } from '../ledger/ledger.ts'
 import { useSession } from '../session.ts'
 import { Icon } from '../ui/kit.tsx'
-import { cardPaint, DESIGNS, LOOK_COLORS, pursePaint, type Look } from '../ui/walletLook.ts'
+import { cardPaint, DESIGNS, LOOK_COLORS, pursePaint, RAINBOW, type Look } from '../ui/walletLook.ts'
+import { ColorMixer } from './ColorMixer.tsx'
 import { MiniWallet } from './WalletArt.tsx'
 import { walletIcon } from './walletParts.ts'
 import { tr } from '../i18n/i18n.ts'
@@ -28,21 +29,28 @@ export function CustomizeWallet({ cards, amountOf, total, target, onTarget, onDo
   const { walletPrefs, saveWalletPrefs, saveWalletLook, showToast } = useSession()
   // A card's record updates only after it's stored, so its newest look waits here: a quick second tap builds on it.
   const [unsaved, setUnsaved] = useState<Record<string, Look>>({})
+  const [trying, setTrying] = useState<{ target: string; color: string } | null>(null) // while a slider is dragged: shown, not saved yet
+  const [mixing, setMixing] = useState(false) // the custom color sliders are open
   const queue = useRef(Promise.resolve())
   const done = useRef<HTMLButtonElement>(null)
 
   const card = cards.find((w) => w.id === target) // none = the wallet itself
-  const lookOf = (w: Wallet): Look => unsaved[w.id] ?? { color: w.color, design: w.design }
-  const look = card ? lookOf(card) : walletPrefs.look
+  /** Puts the color being tried on top of a saved look. */
+  const withTry = (id: string, saved: Look): Look => (trying?.target === id ? { ...saved, color: trying.color } : saved)
+  const lookOf = (w: Wallet): Look => withTry(w.id, unsaved[w.id] ?? { color: w.color, design: w.design })
+  const purseLook = withTry('wallet', walletPrefs.look)
+  const look = card ? lookOf(card) : purseLook
+  const custom = look.color && !LOOK_COLORS.some((c) => c.hex.toLowerCase() === look.color?.toLowerCase()) ? look.color : undefined
   const design = DESIGNS.some((d) => d.id === look.design) ? look.design : 'plain'
   const paintOf = (l: Look, strong?: boolean) => (card ? cardPaint(card, l, strong) : pursePaint(l, strong))
   const paint = paintOf(look)
   const auto = paintOf({})
   const name = card ? card.name : tr('Wallet')
-  const mini = { purse: pursePaint(walletPrefs.look), cards: cards.map((w) => cardPaint(w, lookOf(w))) }
+  const mini = { purse: pursePaint(purseLook), cards: cards.map((w) => cardPaint(w, lookOf(w))) }
 
   /** Shows a look now and saves it, one save after another so the last tap wins. */
   function pick(next: Look) {
+    setTrying(null)
     if (!card) return void saveWalletPrefs({ ...walletPrefs, look: next })
     setUnsaved((u) => ({ ...u, [card.id]: next }))
     queue.current = queue.current
@@ -121,17 +129,22 @@ export function CustomizeWallet({ cards, amountOf, total, target, onTarget, onDo
 
       <div role="group" aria-label={tr('Color')} className="flex flex-col gap-3.5">
         <span className={LABEL}>{tr('Color')}</span>
-        <div className="grid grid-cols-[repeat(auto-fill,3rem)] justify-between gap-x-3 gap-y-3.5 lg:grid-cols-[repeat(auto-fill,2.75rem)] lg:gap-x-[max(0.75rem,(100%-25rem)/8)]">
+        <div className="grid grid-cols-[repeat(auto-fill,3rem)] justify-between gap-x-3 gap-y-3.5 lg:grid-cols-[repeat(auto-fill,2.75rem)] lg:gap-x-[max(0.75rem,(100%-27.75rem)/9)]">
           {[{ hex: undefined, name: tr('Auto') }, ...LOOK_COLORS].map((c) => {
             const on = look.color?.toLowerCase() === c.hex?.toLowerCase()
             return (
-              <button key={c.name} type="button" aria-pressed={on} aria-label={c.name} title={c.name} onClick={() => pick({ ...look, color: c.hex })}
+              <button key={c.name} type="button" aria-pressed={on} aria-label={c.name} title={c.name} onClick={() => { setMixing(false); pick({ ...look, color: c.hex }) }}
                 className={`size-12 rounded-full text-[0.8125rem] font-black lg:size-11 ${on ? RING : 'shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]'}`} style={{ background: c.hex ?? auto.base, color: auto.text }}>
                 {!c.hex && c.name}
               </button>
             )
           })}
+          <button type="button" aria-pressed={!!custom} aria-expanded={mixing} aria-label={tr('Custom')} title={tr('Custom')} onClick={() => setMixing(!mixing)}
+            className={`grid size-12 place-items-center rounded-full lg:size-11 ${custom ? RING : ''}`} style={{ background: RAINBOW }}>
+            <span className="grid size-8 place-items-center rounded-full bg-card text-ink lg:size-7" style={custom ? { background: custom, color: paint.text } : undefined}><Icon name="palette" className="size-4" /></span>
+          </button>
         </div>
+        {mixing && <ColorMixer color={(look.color ?? LOOK_COLORS[0].hex).toLowerCase()} onTry={(color) => setTrying({ target: card?.id ?? 'wallet', color })} onPick={(color) => pick({ ...look, color })} />}
       </div>
     </section>
   )

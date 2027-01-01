@@ -1,26 +1,12 @@
 // @ts-check
 /*
  * usability.spec.js · Add and wallet pop-ups are easy to use, with a fake Neon (tests/fake-neon.js):
- * undoing a new wallet takes its money back, Save stays on screen on small phones, Move says From and To,
+ * undoing a new wallet takes its money back, the amount, number pad and Save stay put on small phones while
+ * the middle scrolls, Move says From and To,
  * wallet names get their error in view, and typing in a desktop pop-up never opens another page.
  */
 import { test, expect } from '@playwright/test';
-import { setUp } from './steps.js';
-
-/** Me → Add a wallet, saved with a name and an amount. */
-async function addWallet(page, name, pesos) {
-  await page.getByRole('button', { name: /^Add (a )?wallet$/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add a wallet' });
-  await dialog.getByLabel('Name').fill(name);
-  await dialog.getByLabel('How much is in it now?').fill(pesos);
-  await dialog.getByRole('button', { name: 'Add wallet' }).click();
-  await expect(dialog).toBeHidden();
-}
-
-/** Waits until a pop-up has finished sliding in, so positions measured one after another can be compared. */
-async function settled(dialog) {
-  await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
-}
+import { addWallet, setUp, settled } from './steps.js';
 
 test('undoing a new wallet takes its money out of the budget', async ({ page, context }) => {
   await setUp(page, context);
@@ -34,21 +20,35 @@ test('undoing a new wallet takes its money out of the budget', async ({ page, co
 });
 
 for (const [width, height] of [[390, 844], [390, 664], [320, 568]]) {
-  test(`Save, the keypad and the amount fit on a ${width}×${height} phone`, async ({ page, context }) => {
+  test(`the amount, number pad and Save stay put on a ${width}×${height} phone`, async ({ page, context }) => {
     await setUp(page, context);
     await page.setViewportSize({ width, height });
     await page.goto('/?add=1');
     const dialog = page.getByRole('dialog', { name: 'Add' });
     await settled(dialog);
-    for (const key of ['1', '0']) await expect(dialog.getByRole('button', { name: key, exact: true })).toBeInViewport({ ratio: 0.99 });
-    await expect(dialog.getByRole('button', { name: 'Save expense' })).toBeInViewport({ ratio: 0.99 });
-    await expect(dialog.getByText('How much did you spend?')).toBeInViewport({ ratio: 0.99 });
+    const fixed = [
+      dialog.getByRole('status').filter({ hasText: /^Amount/ }),
+      ...['Clear all', '1', '0', 'Equals'].map((key) => dialog.getByRole('button', { name: key, exact: true })),
+      dialog.getByRole('button', { name: 'Save expense' }),
+    ];
+    for (const part of fixed) await expect(part).toBeInViewport({ ratio: 0.99 });
     // The wallet must not hide behind the keypad on a common phone, or money comes out of the wrong one unnoticed.
     if (height > 800) {
-      const wallet = await dialog.getByRole('tab', { name: 'Cash', exact: true }).boundingBox();
-      const key = await dialog.getByRole('button', { name: '1', exact: true }).boundingBox();
+      const wallet = await dialog.getByRole('button', { name: /^Pay from: Cash/ }).boundingBox();
+      const key = await dialog.getByRole('button', { name: 'Clear all', exact: true }).boundingBox();
       expect((wallet?.y ?? 9999) + (wallet?.height ?? 0)).toBeLessThanOrEqual(key?.y ?? 0);
     }
+
+    // With every category out, the last choice can be scrolled to, and only the middle moves.
+    await dialog.getByRole('button', { name: 'More', exact: true }).click();
+    const places = () => Promise.all(fixed.map((part) => part.boundingBox()));
+    await dialog.getByLabel('Note').scrollIntoViewIfNeeded();
+    const before = await places();
+    const split = dialog.getByRole('switch', { name: 'Split the bill' });
+    await split.scrollIntoViewIfNeeded();
+    await expect(split).toBeInViewport({ ratio: 0.99 });
+    expect(await places()).toEqual(before);
+    for (const part of fixed) await expect(part).toBeInViewport({ ratio: 0.99 });
   });
 }
 

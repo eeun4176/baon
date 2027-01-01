@@ -9,10 +9,11 @@
  * The "device almost full" warning goes above everything: new entries may not save.
  * School set-asides and category limits live in Plan; bigger charts in History.
  * UpdateNotice: "New version ready" / what's new, at the bottom.
+ * A section with no data yet shows a drawing and how to start it (EmptyState.tsx).
  * The "Today" card: what's safe to spend (or "over" / "spent"), Left until · Class days left ·
  *   This week (with a change badge against last week), and a split bar of "left to spend"
  *   vs "held back" (school, utang, money for later), drawn like Plan's. Its amounts are hidden while the
- *   wallet's "Hide balances" is on.
+ *   wallet's "Hide balances" is on. Before any money or entry it asks for the allowance instead of the stats.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -23,11 +24,12 @@ import { formatPeso } from '../ledger/money.ts'
 import { Avatar } from '../me/Avatar.tsx'
 import { useSession } from '../session.ts'
 import { useAddDialog } from '../shell/useAddDialog.ts'
-import { streakFlame } from '../streak/flame.ts'
+import { StreakFlame } from '../streak/StreakFlame.tsx'
 import { useStreak } from '../streak/useStreak.ts'
 import { Pill, Icon, Page, SplitBar, type IconName } from '../ui/kit.tsx'
 import { BackupReminder } from '../backup/BackupReminder.tsx'
 import { AllowanceCheckIn } from './AllowanceCheckIn.tsx'
+import { EmptyState, WalletArt } from './EmptyState.tsx'
 import { firstName, randomGreeting } from './greetings.ts'
 import { HeadsUp } from './HeadsUp.tsx'
 import { OneTapAdd } from './OneTapAdd.tsx'
@@ -87,7 +89,7 @@ function WeekTile({ today, peso }: { today: string; peso: (centavos: number) => 
           <span key={w.diff} className={`hidden h-6 animate-pop items-center gap-0.5 rounded-full px-2 text-xs font-black tracking-normal whitespace-nowrap lg:inline-flex ${tone}`}>
             <Icon name={up ? 'arrow-up' : 'arrow-down'} className="size-[0.8125rem] shrink-0" />{up ? tr('{0} more', diff) : tr('{0} less', diff)}</span>
         )}
-        {w.diff === null && <span className="hidden text-xs font-extrabold tracking-normal text-muted lg:inline">{tr('Nothing to compare yet')}</span>}
+        {w.diff === null && <span className="hidden text-xs font-extrabold tracking-normal whitespace-nowrap text-muted lg:inline">{tr('No trend')}</span>}
       </span>}
       sub={w.diff === null
         ? <span className="text-muted lg:hidden">{tr('No comparison')}</span>
@@ -129,15 +131,16 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
   const over = r.isClassDay && r.leftToday < 0
   const spentOnDayOff = !r.isClassDay && r.spentToday > 0 // not "over": it comes out of the next class days
   const snap = snapshots.find((s) => s.date === r.today)
-  const nothingLogged = !snap?.noSpend && !transactions.some((tx) => manilaDate(tx.occurredAt) === r.today)
   const held = r.setAside + r.owed + r.forLater
   const left = Math.max(0, r.readyToSpend)
+  const empty = !transactions.length && r.inWallets === 0 && held === 0 // no money and no entry yet
+  const offerNoSpend = !empty && r.isClassDay && !t.breakUntil && !snap?.noSpend && !transactions.some((tx) => manilaDate(tx.occurredAt) === r.today)
 
   const [chipIcon, chipText, chipTone]: [IconName, string, 'gray' | 'amber'] = t.breakUntil
     ? ['pause', tr('On break'), 'gray']
     : !r.isClassDay ? ['calendar', tr('No class today'), 'gray']
     : over ? ['info', tr('Over today'), 'amber'] : ['calendar', tr('Class day'), 'gray']
-  const [amount, suffix] = over ? [-r.leftToday, tr('over')] : spentOnDayOff ? [r.spentToday, tr('spent')] : r.isClassDay ? [r.leftToday, tr('left today')] : [0, tr('planned')]
+  const [amount, suffix] = empty ? [0, tr('left today')] : over ? [-r.leftToday, tr('over')] : spentOnDayOff ? [r.spentToday, tr('spent')] : r.isClassDay ? [r.leftToday, tr('left today')] : [0, tr('planned')]
 
   /** "No spending today": counts as logged for the streak, with Undo. */
   async function markNoSpend() {
@@ -164,17 +167,20 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
       <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
         <p className="flex items-baseline gap-1 font-black tracking-tighter lg:gap-1.5" aria-live="polite">
           <span className="text-[1.875rem] text-muted/80 lg:text-4xl">₱</span>
-          <span key={amount} className="animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem]">{peso(amount).slice(1).trim()}</span>
+          <span key={amount} className={`animate-pop text-[clamp(3rem,16vw,3.75rem)] leading-[0.95] lg:text-[5rem] ${empty ? 'text-bar' : ''}`}>{peso(amount).slice(1).trim()}</span>
           <span className="ml-1 text-lg tracking-normal lg:text-xl">{suffix}</span>
         </p>
         {notes.length > 0 && <div className="flex min-w-60 flex-1 flex-col gap-2 lg:mb-1.5">{notes}</div>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-2.5">
+      {empty ? (
+        <EmptyState row art={<WalletArt />} title={tr('When does your baon arrive?')} text={tr('Add your allowance and Baon splits it into a daily budget.')}
+          action={{ label: tr('Add allowance'), icon: 'plus', to: '?add=1&mode=income' }} className="flex-wrap rounded-3xl bg-page px-5 py-[1.125rem]" />
+      ) : <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-2.5">
         <Stat title={<><span className="lg:hidden">{tr('Left until {0}', shortDay.format(new Date(`${t.allowance.nextDate}T00:00:00Z`)))}</span><span className="hidden lg:inline">{tr('Left until {0}', LONG[weekday(t.allowance.nextDate)])}</span></>} value={peso(left)} sub={<span className="text-muted lg:hidden">{tr('for {0}', daysText(t))}</span>} />
         <Stat className="hidden lg:flex" title={t.allowance.countClassDays && !t.breakUntil ? tr('Class days left') : tr('Days left')} value={daysText(t)} />
         <WeekTile today={r.today} peso={peso} />
-      </div>
+      </div>}
 
       {held > 0 && (
         <div className="flex flex-col gap-1.5 lg:gap-2">
@@ -208,12 +214,12 @@ function TodayHero({ t, onCheckIn }: { t: Today; onCheckIn?: () => void }) {
         </p>
       )}
 
-      {(t.allowance.lateFrom && onCheckIn) || (r.isClassDay && !t.breakUntil && nothingLogged) ? (
+      {(t.allowance.lateFrom && onCheckIn) || offerNoSpend ? (
         <div className="-mt-1 flex flex-wrap gap-x-4">
           {t.allowance.lateFrom && onCheckIn && (
             <button type="button" onClick={onCheckIn} className="min-h-11 font-extrabold text-blue hover:underline">{tr('Waiting for your baon · It came')}</button>
           )}
-          {r.isClassDay && !t.breakUntil && nothingLogged && (
+          {offerNoSpend && (
             <button type="button" onClick={markNoSpend} className="min-h-11 font-extrabold text-blue hover:underline">{tr('No spending today? Tap to log it')}</button>
           )}
         </div>
@@ -306,10 +312,7 @@ export function Home() {
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-1 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-x-3.5 lg:px-0">
         <p className="text-xs font-bold tracking-[0.08em] text-muted uppercase max-lg:col-span-2 lg:text-[0.8125rem]">{dateLine.format(new Date())}</p>
         <div className="flex items-center gap-3.5 max-lg:order-first max-lg:col-span-2 max-lg:mb-5 max-lg:justify-self-end lg:row-span-2 lg:self-end">
-          <Link to="/streak" aria-label={tr('{0}-day streak', streak.current)} title={tr('{0}-day streak', streak.current)} className="relative grid size-12 shrink-0 place-items-center rounded-full bg-card">
-            <img src={streakFlame(streak.current, streak.pending)} alt="" className="size-[1.6875rem]" />
-            <span className="absolute -top-1.5 -right-2 grid h-[1.375rem] min-w-6 place-items-center rounded-full bg-pebble-2 px-1.5 text-xs font-black ring-[3px] ring-page">{streak.current}</span>
-          </Link>
+          <StreakFlame days={streak.current} />
           <button ref={searchButton} type="button" aria-expanded={searching} aria-label={tr('Search entries')} title={tr('Search entries')} onClick={() => setSearching(!searching)} className="grid size-12 shrink-0 place-items-center rounded-full bg-card lg:hidden">
             <Icon name={searching ? 'x' : 'search'} className="size-5" />
           </button>

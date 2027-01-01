@@ -1,7 +1,7 @@
 /*
  * TodayEntries.tsx · Home's "Today's entries": the latest 3, titled by category or kind, with what the
  * student typed and the time under it and the wallet on the right. Tapping one opens it for editing.
- * Beside the title: money out and in today, and the way to History.
+ * Beside the title: money out and in today, and the way to History. With none today, it offers to add one.
  */
 import { Link } from 'react-router'
 import { manilaDate } from '../budget/days.ts'
@@ -12,6 +12,7 @@ import { useSession } from '../session.ts'
 import { useAddDialog } from '../shell/useAddDialog.ts'
 import { Icon } from '../ui/kit.tsx'
 import { CategoryTile } from './CategoryTile.tsx'
+import { EmptyState, EntriesArt } from './EmptyState.tsx'
 import { dayTotals } from './summary.ts'
 import { walletIcon } from './walletParts.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
@@ -69,7 +70,8 @@ export function TodayEntries({ today }: { today: string }) {
       {latest.length ? (
         <ul className="flex flex-col gap-2">{latest.map((tx) => <Entry key={tx.id} tx={tx} wallets={wallets} />)}</ul>
       ) : (
-        <p className="rounded-[1.25rem] bg-card px-4 py-5 font-semibold text-muted">{tr('Nothing logged today yet.')}</p>
+        <EmptyState art={<EntriesArt />} title={tr('No entries yet today')} text={tr('Your first one starts your day.')}
+          action={{ label: tr('Add entry'), icon: 'plus', to: '?add=1' }} className="rounded-[1.75rem] bg-card px-5 pt-6 pb-5" />
       )}
     </section>
   )

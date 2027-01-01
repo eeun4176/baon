@@ -1,33 +1,36 @@
 /*
  * QuickAdd.tsx · Add (or edit) an entry: the most important flow.
- *   Phone: full-screen sheet sliding up · category chips, then a big keypad and Save that stay on screen.
- *   Desktop: centered dialog over the dimmed page · type the amount,
- *   "Enter to save · Esc to close", Cancel + Add.
+ *   Phone: a sheet from the bottom. The amount, the number pad and Save stay in place; only the middle scrolls.
+ *   Wider (640px and up): a centered window where typing works right away. The calculator is behind its button,
+ *   remembered on this device. Enter saves; Esc closes an open wallet list first, then the window.
  * Money in has a source (allowance, scholarship, salary…); anything but the allowance can be made
  * to "last until" a date. Taking out more than a wallet holds offers two choices: add the
  * missing money as money in first (the usual cause is money in that was never logged), or save anyway.
  * Utang entries are added on Plan; here they can only be fixed (amount, wallet, date, note).
  * A new expense can be split with friends (split.ts): the student's share is the expense, each
  * friend's share is a "Lent" utang, all saved together and undone together.
- * Move covers every pair of wallets: spending ↔ spending, into savings and out of savings (the old Save tab).
+ * Move covers every pair of wallets, savings to savings too. Balances hidden on Home stay hidden here.
  * Opened from anywhere with the URL "?add=1" (and "&edit=<id>" to fix an entry),
  * so the phone's Back button closes it. Uses the native <dialog> element, which
  * traps focus and handles Esc for keyboard and screen-reader users.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { afterAllowanceLogged } from '../budget/allowance.ts'
 import { spentThisCycle } from '../plan/limits.ts'
 import { addDays, manilaDate } from '../budget/days.ts'
-import { ADJUST_KINDS, balances, moveKind, SOURCE_LABEL, SOURCES, UTANG_KINDS, type Source, type Transaction } from '../ledger/ledger.ts'
+import { ADJUST_KINDS, balances, moveKind, SOURCE_LABEL, SOURCES, UTANG_KINDS, type Source, type Transaction, type Wallet } from '../ledger/ledger.ts'
+import { isHidden, MASK } from '../home/walletPrefs.ts'
 import { AdjustmentDialog } from './AdjustmentDialog.tsx'
-import { formatPeso, parsePeso } from '../ledger/money.ts'
+import { formatPeso, MAX_CENTAVOS } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { Icon, Segmented, Switch } from '../ui/kit.tsx'
 import { CapsuleOption } from '../ui/CategoryCapsule.tsx'
 import { capsuleStyle } from '../ui/capsule.ts'
+import { Calculator } from './Calculator.tsx'
 import { byMostUsed, categoryLabel, categoryStampImage, lastUsedWalletId } from './categories.ts'
-import { acceptTyped, centavosToText, displayAmount, pressKey, type Key } from './keypad.ts'
+import { amountCentavos, centavosToText, displayAmount, isSum, pressKey, spaced, total, type Key } from './keypad.ts'
 import { MAX_SPLIT, parseNames, splitBill } from './split.ts'
+import { WalletPicker } from './WalletPicker.tsx'
 import { LOCALE, tr } from '../i18n/i18n.ts'
 
 type Mode = 'expense' | 'income' | 'transfer'
@@ -50,7 +53,23 @@ function modeOf(kind: Transaction['kind']): Mode {
   return kind === 'transfer' || kind === 'save' || kind === 'withdraw' ? 'transfer' : 'expense'
 }
 
-const KEYS: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back']
+const TYPED: Record<string, Key> = { Backspace: 'back', Delete: 'ac', x: '*', X: '*', ',': '.' } // keyboard keys with another name on the pad
+const CALCULATOR_KEY = 'baon.calculator' // 'open' or 'closed', on this device
+
+/** Whether the calculator was left open. First time: open on touch screens, which have no keys to type with. */
+function calculatorLeftOpen(): boolean {
+  try {
+    const saved = localStorage.getItem(CALCULATOR_KEY)
+    if (saved) return saved === 'open'
+  } catch {
+    // can't read it · use the default
+  }
+  return window.matchMedia('(pointer: coarse)').matches
+}
+
+/** The amount's size: smaller when it's long, so ₱9,999,999.99 still fits. */
+const amountSize = (shown: string) => (shown.length > 9 ? '2.75rem' : shown.length > 7 ? '3.375rem' : shown.length > 5 ? '4rem' : '4.75rem')
+
 const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
 
 /** "Borrowed from Mia", "Lent to Carlo"… the line shown instead of the tabs when fixing an utang entry. */
@@ -76,24 +95,26 @@ export function QuickAdd(props: { editId: string | null; startMode?: string | nu
 
 /** The Add/edit dialog. `editId` pre-fills an existing entry; `startMode` ("?mode=transfer") picks the tab; `onClose` removes "?add" from the URL. */
 function AddDialog({ editId, startMode, onClose }: { editId: string | null; startMode?: string | null; onClose: () => void }) {
-  const { wallets, transactions, allowance, limits, addTransaction, removeTransaction, updateAllowance, showToast } = useSession()
+  const { wallets, transactions, allowance, limits, walletPrefs, addTransaction, removeTransaction, updateAllowance, showToast } = useSession()
   const today = manilaDate()
   const editing = transactions.find((t) => t.id === editId)
   // Fixing an utang entry: it stays the same kind, with the same person and link.
   const utang = editing && UTANG_KINDS.has(editing.kind) ? editing : null
 
-  const spending = wallets.filter((w) => w.type === 'spending' && !w.archived)
-  const movable = wallets.filter((w) => !w.archived) // Move: spending and savings wallets
+  // Move: spending and savings wallets. A removed wallet stays listed while its own entry is being fixed,
+  // or saving would quietly send that money to another wallet.
+  const movable = wallets.filter((w) => !w.archived || w.id === editing?.walletId || w.id === editing?.toWalletId)
+  const spending = movable.filter((w) => w.type === 'spending')
   const categories = byMostUsed(transactions)
 
   const [mode, setMode] = useState<Mode>(() => {
     if (editing) return modeOf(editing.kind)
     return MODES.find(([m]) => m === startMode)?.[0] ?? 'expense'
   })
-  const [amount, setAmount] = useState(() => (editing ? centavosToText(editing.amountCentavos) : ''))
+  const [amount, setAmount] = useState(() => (editing ? centavosToText(editing.amountCentavos) : '')) // what's typed: "15.5" or a sum like "200+10%"
   const [categoryId, setCategoryId] = useState(() => editing?.categoryId ?? categories[0].id)
   const [showMore, setShowMore] = useState(() => !!editing?.categoryId && !categories.slice(0, 5).some((c) => c.id === editing.categoryId))
-  const [walletId, setWalletId] = useState(() => editing?.walletId ?? lastUsedWalletId(transactions, spending[0]?.id ?? 'cash'))
+  const [walletId, setWalletId] = useState(() => editing?.walletId ?? lastUsedWalletId(transactions, wallets))
   const [toWalletId, setToWalletId] = useState(() => editing?.toWalletId ?? spending.find((w) => w.id !== walletId)?.id ?? '')
   const [day, setDay] = useState(() => (editing ? manilaDate(editing.occurredAt) : today))
   const [note, setNote] = useState(editing?.note ?? '')
@@ -109,21 +130,55 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   const [busy, setBusy] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const dateInput = useRef<HTMLInputElement>(null)
-  const saveButton = useRef<HTMLButtonElement>(null)
-  const amountInput = useRef<HTMLInputElement>(null)
+  const [calculator, setCalculator] = useState(calculatorLeftOpen)
+  const [hot, setHot] = useState<Key | null>(null) // the key just typed on a keyboard
+  const tabbed = useRef(false) // moving with the Tab key: Enter then presses the focused button instead of saving
+  const onBackdrop = useRef(false) // the press began on the dimmed backdrop, with no wallet list open to close first
+
+  const centavos = amountCentavos(amount) // null while it can't be saved
+  const value = total(amount)
+  const broken = Number.isNaN(value) ? tr('Can’t divide by 0') : value * 100 > MAX_CENTAVOS ? tr('That’s too much to save') : ''
+  const sum = broken || (isSum(amount) ? spaced(amount) : '')
+  const shown = broken ? '0' : isSum(amount) ? formatPeso(Math.round(Math.abs(value) * 100)).slice(1) : displayAmount(amount)
 
   const copy = utang ? { question: tr('How much?'), action: tr('Save changes') } : COPY[mode]
   const canSplit = mode === 'expense' && !editing
   const friends = canSplit && splitOn ? parseNames(splitText) : []
-  const shares = friends.length ? splitBill(parsePeso(amount) ?? 0, friends.length) : null
+  const shares = friends.length ? splitBill(centavos ?? 0, friends.length) : null
   // Category limit for this allowance cycle: what's left after this entry (if the category has one). A split counts only the student's share.
   const limit = mode === 'expense' && !utang ? limits[categoryId] : undefined
-  const limitLeft = limit ? limit - (spentThisCycle(transactions, editing?.id).get(categoryId) ?? 0) - (shares?.own ?? parsePeso(amount) ?? 0) : 0
+  const limitLeft = limit ? limit - (spentThisCycle(transactions, editing?.id).get(categoryId) ?? 0) - (shares?.own ?? centavos ?? 0) : 0
   const isMove = mode === 'transfer'
   const fromWallet = wallets.find((w) => w.id === walletId)
-  // From savings, money can only go back to a spending wallet; savings to savings isn't a move Baon knows.
-  const toOptions = movable.filter((w) => w.id !== walletId && (fromWallet?.type !== 'savings' || w.type === 'spending'))
-  const to = toOptions.find((w) => w.id === toWalletId) ?? toOptions[0]
+  const others = movable.filter((w) => w.id !== walletId)
+  const to = others.find((w) => w.id === toWalletId) ?? others[0]
+  const before = balances(wallets, transactions.filter((t) => t.id !== editing?.id)) // without the entry being fixed
+
+  /** A wallet's balance, unless the student hid it on Home. */
+  const balanceOf = (w: Wallet) => (isHidden(walletPrefs, w.id) ? MASK : formatPeso(before.get(w.id) ?? 0))
+  /** What shows above a wallet: its balance, then what it will have once this entry moves money in (1) or out (-1). */
+  function moneyAfter(w: Wallet | undefined, sign: 1 | -1) {
+    if (!w) return { money: '' }
+    const after = (before.get(w.id) ?? 0) + sign * (centavos ?? 0)
+    if (!centavos || isHidden(walletPrefs, w.id)) return { money: balanceOf(w) }
+    if (after < 0) return { money: tr('Short by {0}', formatPeso(-after)), short: true }
+    return { money: sign < 0 ? tr('{0} left', formatPeso(after)) : tr('{0} after', formatPeso(after)) }
+  }
+
+  const hiddenFrom = isHidden(walletPrefs, walletId) // the "not enough" message must not give it away either
+
+  /** Picks the wallet money leaves (or arrives in). Picking the other side's wallet swaps the two. */
+  function pickWallet(id: string) {
+    if (isMove && id === to?.id) setToWalletId(walletId)
+    setWalletId(id)
+    setShort(null)
+    setError('')
+  }
+  /** Move: picks where the money goes, or swaps when it's the From wallet. */
+  function pickTo(id: string) {
+    if (id === walletId && to) pickWallet(to.id)
+    else setToWalletId(id)
+  }
 
   /** Switches tab; Expense and Money in only use spending wallets, so a savings "From" goes back to one. */
   function changeMode(m: Mode) {
@@ -133,19 +188,28 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
     if (m !== 'transfer' && fromWallet?.type === 'savings') setWalletId(spending[0]?.id ?? 'cash')
   }
 
-  // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses
-  // the first button (close), so on desktop move focus to the amount box · otherwise
-  // typing and Enter would activate the close control instead of the amount and Save.
+  // Open as a modal as soon as it mounts (page behind becomes inert). showModal() focuses the first
+  // tab, so move focus to the window itself: typing and Enter then go to the amount and Save.
   useEffect(() => {
     dialog.current?.showModal()
-    if (window.matchMedia('(min-width: 768px)').matches) amountInput.current?.focus()
+    dialog.current?.focus({ preventScroll: true })
   }, [])
 
-  /** Applies a keypad press and clears any old error. */
+  /** Applies a number pad key and clears any old error. */
   function press(key: Key) {
     setError('')
     setShort(null)
-    setAmount((a) => pressKey(a, key))
+    setAmount((a) => (key === '=' && amountCentavos(a) === null ? a : pressKey(a, key))) // "=" never folds into an answer that can't be saved
+  }
+
+  /** Shows or hides the calculator (wider screens) and remembers it. */
+  function toggleCalculator() {
+    setCalculator(!calculator)
+    try {
+      localStorage.setItem(CALCULATOR_KEY, calculator ? 'closed' : 'open')
+    } catch {
+      // not remembered · fine
+    }
   }
 
   /**
@@ -154,8 +218,9 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
    * 'topUp' first logs the missing money as money in (source Other), so the wallet ends at ₱0.
    */
   async function save(how: 'check' | 'anyway' | 'topUp' = 'check') {
-    const centavos = parsePeso(amount)
-    if (!centavos) return setError(tr('Enter an amount first.'))
+    if (busy) return
+    setError('')
+    if (!centavos) return setError(broken || tr('Enter an amount first.'))
     if (isMove && !to) return setError(tr('Add another wallet in Me to move money between wallets.'))
     if (canSplit && splitOn) {
       if (!friends.length) return setError(tr('Type who you’re splitting with, e.g. Mia, Carlo'))
@@ -187,7 +252,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
 
     // Taking out more than the wallet holds: stop and offer two choices (see the panel below).
     const takesOut = tx.kind === 'expense' || tx.kind === 'transfer' || tx.kind === 'save' || tx.kind === 'withdraw' || tx.kind === 'repay' || tx.kind === 'lend'
-    const has = balances(wallets, transactions.filter((t) => t.id !== editing?.id)).get(walletId) ?? 0
+    const has = before.get(walletId) ?? 0
     const from = wallets.find((w) => w.id === walletId)?.name ?? tr('This wallet')
     if (how === 'check' && takesOut && centavos > has) return setShort({ has, missing: centavos - has, name: from })
 
@@ -232,10 +297,10 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
         ? tr('Saved your {0} · {1} owe you {2} each', money, friends.join(', '), formatPeso(shares.each))
       : {
           expense: tr('Saved {0} · {1}', money, note.trim() || categoryLabel(categoryId)),
-          income: tr('Added {0} to {1}', money, from),
-          transfer: tr('Moved {0} · {1} → {2}', money, from, to?.name),
+          income: tr('Added {0} · {1}', money, SOURCE_LABEL[source]),
+          transfer: tr('Moved {0} to {1}', money, to?.name),
         }[mode]
-    const message = topUp ? `${tr('Added {0} to {1}', formatPeso(topUp.amountCentavos), from)} · ${saved}` : saved
+    const message = topUp ? `${hiddenFrom ? tr('Added the missing money to {0}', from) : tr('Added {0} to {1}', formatPeso(topUp.amountCentavos), from)} · ${saved}` : saved
     // One Undo takes back everything this save did (the entry, the added money in, the allowance date).
     const undo = async () => {
       if (editing) await addTransaction(editing)
@@ -258,254 +323,238 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
     showToast({ message: tr('Entry deleted'), undo: () => addTransaction(editing) })
   }
 
-  // Phone keypad also works with a hardware keyboard; desktop types into the amount box.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault()
-        return saveButton.current?.click()
-      }
-      if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return
-      if (/^[0-9.]$/.test(e.key)) press(e.key as Key)
-      else if (e.key === 'Backspace') press('back')
-      else return
+  // The whole window listens, so typing works without clicking the amount first.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Tab') return void (tabbed.current = true)
+    if (e.key === 'Enter') {
+      if (tabbed.current && e.target instanceof HTMLButtonElement) return
       e.preventDefault()
+      if (!e.repeat) save()
+      return
     }
+    // The note and the friends' names take their own letters. The date field is hidden, so digits still go to the amount.
+    if (e.target instanceof HTMLInputElement && e.target !== dateInput.current) return
+    const key = TYPED[e.key] ?? e.key
+    if (!/^(\d|[-+*/.%=]|back|ac)$/.test(key)) return
+    e.preventDefault()
+    if (!tabbed.current) dialog.current?.focus({ preventScroll: true }) // no focus ring on whatever was clicked last
+    press(key as Key)
+    setHot(key as Key)
+  })
+  useEffect(() => {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  useEffect(() => {
+    if (!hot) return
+    const id = window.setTimeout(() => setHot(null), 130)
+    return () => window.clearTimeout(id)
+  }, [hot])
 
-  const walletTabs = 'min-w-0 flex-wrap rounded-[26px]!' // many wallets wrap instead of running off the screen
-  const moveLabel = 'w-10 shrink-0 pt-3.5 text-sm font-extrabold text-muted'
-  const chip = 'flex min-h-11 items-center gap-1.5 rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2'
+  const legend = 'mb-2.5 text-sm font-extrabold text-muted max-sm:sr-only'
+  const chips = 'grid grid-cols-3 gap-1.5 sm:gap-2'
+  const takesIn = mode === 'income' || utang?.kind === 'borrow' || utang?.kind === 'collect'
+  const payLabel = utang ? tr('Wallet') : takesIn ? tr('Put it in') : tr('Pay from')
+  const dayText = dateLabel(day, today)
+  const saveText = busy
+    ? tr('Saving…')
+    : editing
+      ? tr('Save changes')
+      : !centavos
+        ? copy.action
+        : { expense: tr('Save {0}', formatPeso(centavos)), income: tr('Add {0}', formatPeso(centavos)), transfer: tr('Move {0}', formatPeso(centavos)) }[mode]
 
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label={editing ? tr('Edit entry') : tr('Add')}
       onCancel={(e) => { e.preventDefault(); onClose() }} // Esc
-      onClick={(e) => e.target === dialog.current && onClose()} // click on the dimmed backdrop (desktop)
-      className="m-0 h-dvh max-h-none w-full max-w-none animate-sheet scroll-pb-80 overflow-y-auto border-0 bg-page p-0 text-ink md:m-auto md:scroll-pb-0 md:h-fit md:max-h-[calc(100dvh-2rem)] md:max-w-xl md:animate-dialog md:rounded-[32px] md:bg-card md:shadow-2xl"
+      onPointerDown={(e) => { tabbed.current = false; onBackdrop.current = e.target === dialog.current && !dialog.current.querySelector('[role="listbox"]') }}
+      onClick={(e) => e.target === dialog.current && onBackdrop.current && onClose()}
+      className="m-0 h-dvh max-h-none w-full max-w-none overflow-clip border-0 bg-transparent p-0 text-ink outline-none open:flex sm:overflow-y-auto sm:px-4 sm:py-8"
     >
-      <div className="mx-auto flex min-h-full max-w-md flex-col px-4 pt-[max(env(safe-area-inset-top),1rem)] md:max-w-none md:p-6">
-        {/* Title row: centered "Add" + round × (phone) / left "Add" + round × (desktop) */}
-        <div className="relative flex min-h-12 items-center justify-center md:justify-start">
-          <h2 className="text-xl font-black md:text-2xl">{editing ? tr('Edit entry') : tr('Add')}</h2>
-          <button type="button" onClick={onClose} aria-label={tr('Close')} className="absolute right-0 grid size-11 place-items-center rounded-full bg-card md:hidden">
-            <Icon name="x" className="size-5" />
-          </button>
-          <button type="button" onClick={onClose} aria-label={tr('Close')} className="absolute right-0 hidden size-11 place-items-center rounded-full bg-pebble hover:bg-pebble-2 md:grid">
+      {/* The window clips and never scrolls on phones: focus would scroll it while the sheet is still sliding up.
+          Short phones: a smaller amount (--amount), so the pad and Save still fit. */}
+      <div className={`group relative mt-auto flex max-h-[calc(100dvh-1.5rem)] w-full animate-sheet flex-col overflow-clip rounded-t-[2rem] bg-card px-4 pt-4 pb-[max(env(safe-area-inset-bottom),1rem)] [--amount:1] max-sm:[@media(max-height:40rem)]:[--amount:0.7] sm:m-auto sm:max-h-none sm:animate-dialog sm:gap-5 sm:overflow-visible sm:rounded-[2.25rem] sm:p-5.5 sm:shadow-2xl sm:transition-[max-width] sm:duration-300 ${calculator ? 'sm:max-w-[56.25rem]' : 'sm:max-w-[35rem]'}`}>
+        <div className="flex shrink-0 items-center gap-3">
+          {utang
+            ? <p className="min-w-0 flex-1 font-extrabold">{describeUtang(utang.kind, utang.person ?? '')}</p>
+            : <Segmented options={MODES} value={mode} onChange={changeMode} label={tr('What are you adding?')} className="min-w-0 flex-1 *:flex-1" />}
+          <button type="button" onClick={onClose} aria-label={tr('Close')} title={tr('Close (Esc)')} className="grid size-11 shrink-0 place-items-center rounded-full bg-pebble hover:bg-pebble-2">
             <Icon name="x" className="size-5" />
           </button>
         </div>
 
-        {utang
-          ? <p className="mt-3 text-center font-semibold text-muted md:text-left">{describeUtang(utang.kind, utang.person ?? '')}</p>
-          : <Segmented options={MODES} value={mode} onChange={changeMode} label={tr('What are you adding?')} className="mt-3" />}
-
-        {/* Amount */}
-        <section className="mt-3 rounded-3xl bg-card px-4 py-3 text-center sm:rounded-[28px] md:bg-page md:p-5 md:text-left">
-          <p className="font-semibold text-muted">{copy.question}</p>
-          {/* Phone: shows what the keypad typed */}
-          <p className="text-[clamp(2.5rem,13vw,4rem)] leading-tight font-black md:hidden" aria-live="polite">
-            <span className="text-[0.55em] text-muted">₱</span>
-            <span className={amount ? '' : 'text-pebble-2'}>{displayAmount(amount)}</span>
-          </p>
-          {/* Desktop: type the amount directly */}
-          <label className="mt-1 hidden items-baseline gap-1 md:flex">
-            <span className="text-3xl font-black text-muted" aria-hidden="true">₱</span>
-            <span className="sr-only">{tr('Amount in pesos')}</span>
-            <input
-              ref={amountInput}
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              value={amount}
-              onChange={(e) => { const t = acceptTyped(e.target.value); if (t !== null) { setAmount(t); setError(''); setShort(null) } }}
-              className="w-full bg-transparent text-6xl leading-tight font-black outline-none placeholder:text-pebble-2"
-            />
-          </label>
-        </section>
-
-        {/* Source (money in) and "make it last until" for anything but the allowance */}
-        {mode === 'income' && !utang && (
-          <fieldset className="mt-3">
-            <legend className="mb-2 text-sm font-extrabold text-muted">{tr('Where did it come from?')}</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Where did it come from?')}>
-              {SOURCES.map((s) => (
-                <CapsuleOption
-                  key={s}
-                  label={SOURCE_LABEL[s]}
-                  stamp={`/icons/stamps/${s}-stamp.svg`}
-                  selected={source === s}
-                  onSelect={() => setSource(s)}
-                  style={capsuleStyle(undefined, s)}
-                />
-              ))}
+        <div className={`flex min-h-0 flex-col sm:grid sm:grid-rows-[auto_1fr_auto] ${calculator ? 'sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-x-5' : 'sm:grid-cols-[minmax(0,1fr)]'}`}>
+          {/* Amount. Phones: the sum is under it. Wider: it takes the place of the question while the calculator is hidden. */}
+          <section className="relative shrink-0 pt-[clamp(0.375rem,2dvh,1.25rem)] pb-1 text-center sm:rounded-[1.625rem] sm:bg-page sm:px-5.5 sm:pt-4.5 sm:pb-3 sm:text-left">
+            <div className="flex min-h-5 items-center justify-center gap-3 text-sm leading-5 font-extrabold text-muted sm:justify-start sm:pr-14">
+              <p className={sum && !calculator ? 'sm:hidden' : ''}>{copy.question}</p>
+              {sum && !calculator && (
+                <>
+                  <p className={`hidden min-w-0 truncate font-black sm:block ${broken ? 'text-trend-up' : 'text-ink'}`}>{sum}</p>
+                  <button type="button" onClick={() => press('ac')} className="hidden shrink-0 text-[0.8125rem] font-black text-blue hover:underline sm:block">{tr('Clear')}</button>
+                </>
+              )}
             </div>
-            {source !== 'allowance' && (
-              <div className="mt-3 rounded-3xl bg-card p-4 md:bg-page">
+            <p role="status" style={{ fontSize: `calc(${amountSize(shown)} * var(--amount))` }}
+              className="flex h-[calc(5rem*var(--amount))] items-center justify-center leading-none font-black tracking-[-0.045em] whitespace-nowrap sm:justify-start">
+              <span className="sr-only">{broken || tr('Amount: {0}', `${value < 0 ? '−' : ''}₱${shown.trim()}`)}</span>
+              <span aria-hidden="true" className="mr-1 self-end pb-[0.45em] text-[2rem] leading-none tracking-normal text-muted/80 max-sm:text-[1.625rem]">{value < 0 ? '−₱' : '₱'}</span>
+              <span aria-hidden="true" className={amount ? '' : 'text-bar'}>{shown.trim()}</span>
+              <span aria-hidden="true" className="add-caret ml-1 hidden h-[0.72em] w-[3px] rounded-full bg-blue sm:block" />
+            </p>
+            <p aria-hidden="true" className={`h-5 truncate text-sm font-extrabold sm:hidden ${broken ? 'text-trend-up' : 'text-muted'}`}>{sum}</p>
+            <button type="button" aria-pressed={calculator} aria-label={tr('Calculator')} title={calculator ? tr('Hide calculator') : tr('Show calculator')} onClick={toggleCalculator}
+              className={`absolute top-4 right-4 hidden size-11 place-items-center rounded-[0.9375rem] sm:grid ${calculator ? 'bg-blue text-white' : 'bg-card'}`}>
+              <Icon name="calculator" className="size-5" />
+            </button>
+          </section>
+
+          {/* Phones: the only part that scrolls. */}
+          <div className="-mx-4 flex min-h-24 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 [scrollbar-width:none] sm:mx-0 sm:min-h-0 sm:gap-4.5 sm:overflow-visible sm:px-0 sm:pt-2.5 sm:pb-0 *:shrink-0">
+            <label className="flex h-[2.625rem] cursor-text items-center gap-2.5 rounded-[1.0625rem] bg-page px-4 text-muted focus-within:ring-[2.5px] focus-within:ring-blue sm:h-13.5 sm:rounded-[1.1875rem] sm:px-5">
+              <Icon name="pencil" className="size-4 shrink-0" />
+              <input data-typing maxLength={200} placeholder={tr('Add a note')} aria-label={tr('Note')} value={note} onChange={(e) => setNote(e.target.value)}
+                className="h-full min-w-0 flex-1 bg-transparent text-[0.9375rem] font-extrabold text-ink outline-none placeholder:text-muted" />
+            </label>
+
+            {/* Source (money in) and "make it last until" for anything but the allowance */}
+            {mode === 'income' && !utang && (
+              <fieldset className="min-w-0">
+                <legend className={legend}>{tr('Where did it come from?')}</legend>
+                <div className={chips} role="radiogroup" aria-label={tr('Where did it come from?')}>
+                  {SOURCES.map((s) => (
+                    <CapsuleOption key={s} label={SOURCE_LABEL[s]} stamp={`/icons/stamps/${s}-stamp.svg`} selected={source === s} onSelect={() => setSource(s)} style={capsuleStyle(undefined, s)} />
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {/* Category (expenses) */}
+            {mode === 'expense' && !utang && (
+              <fieldset className="min-w-0">
+                <legend className={legend}>{tr('Category')}</legend>
+                <div className={chips} role="radiogroup" aria-label={tr('Category')}>
+                  {(showMore ? categories : categories.slice(0, 5)).map((c) => (
+                    <CapsuleOption key={c.id} label={c.label} stamp={categoryStampImage(c.id)} selected={categoryId === c.id} onSelect={() => setCategoryId(c.id)} style={capsuleStyle(c.id)} />
+                  ))}
+                  {!showMore && (
+                    <button type="button" onClick={() => setShowMore(true)} className="flex h-10 items-center justify-center gap-1.5 rounded-[0.875rem] bg-pebble text-[0.8125rem] font-black hover:bg-pebble-2 sm:h-13 sm:gap-2 sm:rounded-[1.1875rem] sm:text-base">
+                      <Icon name="dots" className="size-4.5" /> {tr('More')}</button>
+                  )}
+                </div>
+                {limit && (
+                  <p aria-live="polite" className="mt-2 text-sm font-semibold text-muted">
+                    {categoryLabel(categoryId)}: {limitLeft >= 0 ? tr('{0} left of {1} this cycle', formatPeso(limitLeft), formatPeso(limit)) : tr('{0} over this cycle’s {1} limit', formatPeso(-limitLeft), formatPeso(limit))}
+                  </p>
+                )}
+              </fieldset>
+            )}
+
+            {/* Move: From and To, every wallet on both sides */}
+            {isMove && (
+              <div className="flex items-end gap-1.5 sm:gap-2">
+                <WalletPicker label={tr('From')} wallets={movable} value={fromWallet} onChange={pickWallet} balanceOf={balanceOf} {...moneyAfter(fromWallet, -1)} />
+                <button type="button" onClick={() => to && pickWallet(to.id)} aria-label={tr('Swap From and To')} title={tr('Swap')} className="mb-1.5 grid size-8.5 shrink-0 place-items-center rounded-full bg-blue-tint text-blue sm:size-10">
+                  <Icon name="arrow-left-right" className="size-4.5" />
+                </button>
+                <WalletPicker label={tr('To')} wallets={movable} value={to} onChange={pickTo} balanceOf={balanceOf} alignRight {...moneyAfter(to, 1)} />
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 items-end gap-2">
+              {!isMove && (
+                <div className="col-span-2 min-w-0">
+                  <WalletPicker label={payLabel} wallets={spending} value={fromWallet} onChange={pickWallet} balanceOf={balanceOf} {...moneyAfter(fromWallet, takesIn ? 1 : -1)} />
+                </div>
+              )}
+              <div className={`min-w-0 ${isMove ? 'col-span-3' : ''}`}>
+                <p aria-hidden="true" className="mb-1.5 text-sm font-extrabold text-muted sm:mb-2.5">{tr('Date')}</p>
+                <button type="button" aria-label={tr('Date: {0}', dayText)} onClick={() => dateInput.current?.showPicker?.() ?? dateInput.current?.focus()}
+                  className="flex h-11.5 w-full min-w-0 items-center gap-2 rounded-[1.0625rem] bg-page px-3 text-sm font-black hover:bg-pebble sm:h-13.5 sm:rounded-[1.1875rem] sm:px-4 sm:text-[0.9375rem]">
+                  <Icon name="calendar" className="size-4 shrink-0 max-[22.5rem]:hidden" /> <span className="truncate">{dayText}</span>
+                </button>
+                <input ref={dateInput} type="date" tabIndex={-1} aria-label={tr('Date')} className="sr-only" max={today} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+              </div>
+            </div>
+
+            {mode === 'income' && !utang && source !== 'allowance' && (
+              <div>
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="font-extrabold">{tr('Make it last until')}</p>
-                    <p className="text-sm font-semibold text-muted">{tr('Spreads it over the coming weeks.')}</p>
+                    <p className="text-[0.9375rem] font-black">{tr('Make it last until')}</p>
+                    <p className="text-[0.8125rem] font-semibold text-muted">{tr('Spreads it over the coming weeks.')}</p>
                   </div>
                   <Switch label={tr('Make it last until')} checked={spread} onChange={setSpread} />
                 </div>
                 {spread && (
-                  <input type="date" aria-label={tr('Last until')} min={day} value={until} onChange={(e) => e.target.value && setUntil(e.target.value)} className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 text-lg font-semibold md:bg-card" />
+                  <input type="date" aria-label={tr('Last until')} min={day} value={until} onChange={(e) => e.target.value && setUntil(e.target.value)} className="mt-2.5 min-h-12 w-full rounded-[1.0625rem] bg-page px-4 font-extrabold" />
                 )}
               </div>
             )}
-          </fieldset>
-        )}
 
-        {/* Category (expenses) */}
-        {mode === 'expense' && !utang && (
-          <fieldset className="mt-3">
-            <legend className="mb-2 hidden text-sm font-extrabold text-muted md:block">{tr('Category')}</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Category')}>
-              {(showMore ? categories : categories.slice(0, 5)).map((c) => (
-                <CapsuleOption
-                  key={c.id}
-                  label={c.label}
-                  stamp={categoryStampImage(c.id)}
-                  selected={categoryId === c.id}
-                  onSelect={() => setCategoryId(c.id)}
-                  style={capsuleStyle(c.id)}
-                />
-              ))}
-              {!showMore && (
-                <button type="button" onClick={() => setShowMore(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-transparent bg-pebble-2 font-extrabold md:rounded-2xl md:bg-pebble">
-                  <Icon name="dots" className="hidden size-5 md:block" />
-                  {tr('More')}</button>
-              )}
-            </div>
-            {limit && (
-              <p aria-live="polite" className="mt-2 text-sm font-semibold text-muted">
-                {categoryLabel(categoryId)}: {limitLeft >= 0 ? tr('{0} left of {1} this cycle', formatPeso(limitLeft), formatPeso(limit)) : tr('{0} over this cycle’s {1} limit', formatPeso(-limitLeft), formatPeso(limit))}
-              </p>
-            )}
-          </fieldset>
-        )}
-
-        {/* Wallet(s), date, note */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <div className={`flex max-w-full items-start gap-2 ${isMove ? 'w-full' : ''}`}>
-            {isMove && <span aria-hidden="true" className={moveLabel}>{tr('From')}</span>}
-            <Segmented
-              options={(isMove ? movable : spending).map((w) => [w.id, w.name] as const)}
-              value={walletId}
-              onChange={(id) => { setWalletId(id); setShort(null); if (id === to?.id) setToWalletId(walletId) }}
-              label={isMove ? tr('From') : tr('Wallet')}
-              className={walletTabs}
-            />
-          </div>
-          {isMove && to && (
-            <div className="flex w-full items-start gap-2">
-              <span aria-hidden="true" className={moveLabel}>{tr('To')}</span>
-              <Segmented
-                options={toOptions.map((w) => [w.id, w.name] as const)}
-                value={to.id}
-                onChange={setToWalletId}
-                label={tr('To')}
-                className={walletTabs}
-              />
-            </div>
-          )}
-          <button type="button" className={chip} onClick={() => dateInput.current?.showPicker?.() ?? dateInput.current?.focus()}>
-            <Icon name="calendar" className="size-4" />
-            {dateLabel(day, today)}
-          </button>
-          <input ref={dateInput} type="date" aria-label={tr('Date')} className="sr-only" max={today} value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
-          <input
-            maxLength={200}
-            placeholder={tr('Add a note (optional)')}
-            aria-label={tr('Note')}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="min-h-11 min-w-40 flex-1 rounded-full bg-pebble px-4 font-semibold outline-blue placeholder:text-muted"
-          />
-        </div>
-
-        {/* Split the bill: the student paid for friends too; their shares become "Lent" utang. */}
-        {canSplit && (
-          <div className="mt-3 rounded-3xl bg-card p-4 md:bg-page">
-            <div className="flex items-center justify-between gap-4">
+            {/* Split the bill: the student paid for friends too; their shares become "Lent" utang. */}
+            {canSplit && (
               <div>
-                <p className="font-extrabold">{tr('Split the bill')}</p>
-                <p className="hidden text-sm font-semibold text-muted md:block">{tr('Paid for friends? They’ll owe you their share.')}</p>
-              </div>
-              <Switch label={tr('Split the bill')} checked={splitOn} onChange={(on) => { setSplitOn(on); setError('') }} />
-            </div>
-            {splitOn && (
-              <>
-                <input
-                  maxLength={300}
-                  placeholder={tr('Friends’ names, e.g. Mia, Carlo')}
-                  aria-label={tr('Who are you splitting with?')}
-                  value={splitText}
-                  onChange={(e) => { setSplitText(e.target.value); setError('') }}
-                  className="mt-3 min-h-12 w-full rounded-2xl bg-pebble px-4 font-semibold outline-blue placeholder:text-muted md:bg-card"
-                />
-                {shares && (
-                  <p aria-live="polite" className="mt-2 text-sm font-semibold text-muted">
-                    {tr('Your share {0} · {1} each for {2}', formatPeso(shares.own), formatPeso(shares.each), friends.join(', '))}</p>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[0.9375rem] font-black">{tr('Split the bill')}</p>
+                    <p aria-live="polite" className="text-[0.8125rem] font-semibold text-muted">
+                      {shares ? tr('Your share {0} · {1} each for {2}', formatPeso(shares.own), formatPeso(shares.each), friends.join(', ')) : tr('Friends will owe you their share')}</p>
+                  </div>
+                  <Switch label={tr('Split the bill')} checked={splitOn} onChange={(on) => { setSplitOn(on); setError('') }} />
+                </div>
+                {splitOn && (
+                  <input data-typing maxLength={300} placeholder={tr('Friends’ names, e.g. Mia, Carlo')} aria-label={tr('Who are you splitting with?')} value={splitText} onChange={(e) => { setSplitText(e.target.value); setError('') }}
+                    className="mt-2.5 min-h-12 w-full rounded-[1.0625rem] bg-page px-4 text-[0.9375rem] font-extrabold outline-blue placeholder:text-muted" />
                 )}
-              </>
+              </div>
             )}
           </div>
-        )}
 
-        {/* Phones: the keypad and Save stay at the bottom of the screen while the rest scrolls */}
-        <div className="sticky bottom-0 -mx-4 mt-auto bg-page px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)] md:static md:m-0 md:bg-transparent md:p-0">
-          <div className="grid grid-cols-3 gap-2 md:hidden">
-            {KEYS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => press(k)}
-                aria-label={k === 'back' ? tr('Delete') : k === '.' ? tr('Decimal point') : k}
-                className="grid h-[clamp(3rem,7dvh,4rem)] place-items-center rounded-[20px] bg-card text-[1.625rem] font-black active:bg-pebble"
-              >
-                {k === 'back' ? <Icon name="backspace" className="size-7" /> : k}
+          {/* Phones: hides while typing text but keeps its room, which the phone's own keyboard covers. Removing it would
+              slide the sheet down in the middle of a tap. It gives its room to the two choices below. */}
+          <Calculator sum={sum} hot={hot} onPress={press}
+            className={`group-has-[[data-typing]:focus]:max-sm:invisible ${short ? 'max-sm:hidden' : ''} ${calculator ? 'sm:col-start-2 sm:row-span-3 sm:row-start-1 sm:flex' : 'sm:hidden'}`} />
+
+          <div className="shrink-0 pt-2.5 sm:pt-4.5">
+            {error && <p role="alert" className="mb-2.5 animate-rise rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
+
+            {/* Wallet short: usually money in that was never logged, so offer to add it first */}
+            {short && !error && (
+              <div role="alert" className="mb-2.5 animate-rise rounded-3xl bg-page p-4 text-center">
+                <p className="font-semibold">
+                  {hiddenFrom ? tr('{0} doesn’t have enough.', short.name) : short.has > 0
+                    ? tr('{0} only has {1} ({2} short).', short.name, formatPeso(short.has), formatPeso(short.missing))
+                    : short.has === 0 ? tr('{0} is empty.', short.name) : tr('{0} is {1} below zero.', short.name, formatPeso(-short.has))}</p>
+                <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 py-2 leading-tight font-extrabold text-white disabled:opacity-40">
+                  {hiddenFrom ? tr('Add the missing money in, then save') : tr('Add the missing {0} as money in, then save', formatPeso(short.missing))}</button>
+                <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2 disabled:opacity-40">
+                  {tr('Save anyway')}</button>
+                <button type="button" onClick={() => setShort(null)} className="mt-1 min-h-11 w-full font-extrabold text-blue sm:hidden">{tr('Change the amount')}</button>
+              </div>
+            )}
+
+            {/* Phones: the two choices take Save's place, so they always fit. */}
+            <div className={`flex gap-2 ${short && !error ? 'max-sm:hidden' : ''}`}>
+              {editing && (
+                <button type="button" onClick={remove} className="flex min-h-13 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2 sm:min-h-14.5">
+                  <Icon name="trash" className="size-5" />
+                  <span className="sr-only sm:not-sr-only">{tr('Delete')}</span>
+                </button>
+              )}
+              <button type="button" onClick={() => save()} aria-disabled={!centavos} disabled={busy}
+                className="relative min-h-13 flex-1 rounded-full bg-blue px-4 text-[1.0625rem] font-black text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40 aria-disabled:opacity-40 aria-disabled:shadow-none sm:min-h-14.5 sm:text-lg">
+                {saveText}
+                <kbd aria-hidden="true" className="absolute top-1/2 right-3.5 hidden h-7.5 -translate-y-1/2 items-center gap-1 rounded-full bg-white/20 px-2.5 font-sans text-xs font-extrabold sm:flex [@media(pointer:coarse)]:hidden">
+                  <Icon name="enter" className="size-3.5" /> {tr('Enter')}</kbd>
               </button>
-            ))}
-          </div>
-
-          {error && <p role="alert" className="mt-3 animate-rise rounded-2xl bg-pebble p-3 text-center font-semibold">{error}</p>}
-
-          {/* Wallet short: usually money in that was never logged, so offer to add it first */}
-          {short && !error && (
-            <div role="alert" className="mt-3 animate-rise rounded-3xl bg-card p-4 text-center md:bg-page">
-              <p className="font-semibold">
-                {short.has > 0
-                  ? tr('{0} only has {1} ({2} short).', short.name, formatPeso(short.has), formatPeso(short.missing))
-                  : short.has === 0 ? tr('{0} is empty.', short.name) : tr('{0} is {1} below zero.', short.name, formatPeso(-short.has))}</p>
-              <button type="button" onClick={() => save('topUp')} disabled={busy} className="mt-3 min-h-12 w-full rounded-full bg-blue px-4 font-extrabold text-white disabled:opacity-40">
-                {tr('Add the missing {0} as money in, then save', formatPeso(short.missing))}</button>
-              <button type="button" onClick={() => save('anyway')} disabled={busy} className="mt-2 min-h-12 w-full rounded-full bg-pebble px-4 font-extrabold hover:bg-pebble-2 disabled:opacity-40">
-                {tr('Save anyway')}</button>
             </div>
-          )}
-
-          <div className="mt-3 flex gap-2 md:mt-5">
-            {editing && (
-              <button type="button" onClick={remove} className="flex min-h-14 items-center gap-2 rounded-full bg-pebble px-5 font-extrabold hover:bg-pebble-2">
-                <Icon name="trash" className="size-5" />
-                <span className="sr-only md:not-sr-only">{tr('Delete')}</span>
-              </button>
-            )}
-            {!editing && (
-              <button type="button" onClick={onClose} className="hidden min-h-14 flex-1 rounded-full bg-pebble text-lg font-extrabold hover:bg-pebble-2 md:block">
-                {tr('Cancel')}</button>
-            )}
-            <button ref={saveButton} type="button" onClick={() => save()} disabled={busy} className="min-h-14 flex-[2] rounded-full bg-blue text-lg font-extrabold text-white hover:shadow-[0_10px_24px_-8px_rgba(30,94,255,0.6)] disabled:opacity-40">
-              {busy ? tr('Saving…') : editing ? tr('Save changes') : copy.action}
-            </button>
           </div>
         </div>
-        <p className="mt-3 hidden text-center text-sm font-semibold text-muted md:block">{tr('Tip: press Enter to save · Esc to close')}</p>
       </div>
     </dialog>
   )

@@ -28,6 +28,9 @@ const INK = '#1D1F1E'
 export const LOOK_COLORS: readonly { hex: string; name: string }[] = [tr('Blue'), tr('Green'), tr('Red'), tr('Yellow'), tr('Purple'), tr('Teal'), tr('Pink'), tr('Gray')]
   .map((name, i) => ({ hex: CARD_COLORS[i], name }))
 
+/** The ring of the "Custom" swatch: every hue. */
+export const RAINBOW = 'conic-gradient(#ff4d4d, #ffb020, #ffe14d, #3ecf6b, #22b8cf, #4d7cff, #a855f7, #ff4da6, #ff4d4d)'
+
 /** Each picker color's gradient and text, in CARD_COLORS order. */
 const COLOR_PAINT: readonly [gradient: string, text: string][] = [
   ['linear-gradient(120deg, #1239AD, #1E5EFF 70%, #2F69FF)', WHITE],

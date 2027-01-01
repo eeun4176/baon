@@ -50,7 +50,7 @@ export function OneTapAdd() {
   /** Logs a button as an expense now, with Undo. */
   async function log(p: Preset) {
     const fixed = wallets.find((w) => w.id === p.walletId && w.type === 'spending' && !w.archived)
-    const walletId = fixed?.id ?? lastUsedWalletId(transactions, wallets.find((w) => w.type === 'spending')?.id ?? 'cash')
+    const walletId = fixed?.id ?? lastUsedWalletId(transactions, wallets)
     const id = crypto.randomUUID()
     setBusy(p.id)
     try {

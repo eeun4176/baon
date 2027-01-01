@@ -2,42 +2,18 @@
 /*
  * home-wallet.spec.js · Home v4 in the browser, with a fake Neon (tests/fake-neon.js): the wallet
  * (closed, open, customize), hidden balances and card looks that stay after a reload and offline,
- * lists that stop at 3 items, the phone header with search, keyboard focus, quick taps and failed saves.
+ * lists that stop at 3 items, the phone header with search, keyboard focus, quick taps and failed saves,
+ * "Add a bank" / "Add an e-wallet" for a missing group, and the streak flame that stands still.
  * Desktop checks set the account up at phone size first (desktop skips the Welcome screen), then widen.
  */
 import { test, expect } from '@playwright/test';
-import { addExpense, setUp } from './steps.js';
-
-const WALLETS = [['BPI', '500'], ['MariBank', '300'], ['GCash', '250']]; // + Cash ₱1,000 from setup → Banks ₱800
-
-/** The wallet section on Home. */
-const walletOf = (page) => page.getByRole('region', { name: 'Wallets', exact: true });
-
-/** A control a student can really reach: getByRole skips hidden ones but not `inert` ones, so leave those out too. */
-const live = (scope, role, name) =>
-  scope.getByRole(role, { name, exact: true }).and(scope.page().locator(':not([inert], [inert] *)'));
+import { addExpense, addWallet, amountsIn, live, setUp, setUpWallets, walletOf } from './steps.js';
 
 /** Phone: picks something from the open wallet's ⋮ menu. */
 async function pickOption(wallet, name) {
   await live(wallet, 'button', 'Wallet options').click();
   await live(wallet, 'button', name).click();
   await expect(live(wallet, 'button', name)).toHaveCount(0); // the menu closes
-}
-
-/** Setup plus a few wallets (through Me's own dialog), ending on Home. */
-async function setUpWallets(page, context, wallets = WALLETS) {
-  await setUp(page, context);
-  await page.goto('/me');
-  for (const [name, pesos] of wallets) {
-    await page.getByRole('button', { name: /^Add (a )?wallet$/ }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add a wallet' });
-    await dialog.getByLabel('Name').fill(name);
-    await dialog.getByLabel('How much is in it now?').fill(pesos);
-    await dialog.getByRole('button', { name: 'Add wallet' }).click();
-    await expect(dialog).toBeHidden();
-  }
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
 }
 
 /** The random IVs of every stored record of one type: they change on each save, so this shows when a save has landed. */
@@ -72,11 +48,6 @@ const focusIsIn = (region, when) => expect.poll(() => region.evaluate((el) => {
   const a = document.activeElement;
   return !!a && el.contains(a) && a.matches('button, a[href]') && a.checkVisibility({ visibilityProperty: true }) && !a.closest('[inert]');
 }), { message: `focus after ${when} is not on a visible control` }).toBe(true);
-
-/** Any peso amount left in the wallet section, in text (seen or not), aria-label or title. */
-const amountsIn = (region) => region.evaluate((el) =>
-  [el.textContent ?? '', ...[el, ...el.querySelectorAll('*')].flatMap((e) => [e.getAttribute('aria-label') ?? '', e.getAttribute('title') ?? ''])]
-    .filter((text) => /₱\s?\d/.test(text)));
 
 /** Names of everything Tab stops at inside the wallet, starting from One-tap add just above it. */
 async function tabStops(page) {
@@ -219,7 +190,7 @@ test('customize: a design and color for the wallet and a card stay after a reloa
   await live(wallet, 'button', 'Customize wallet and cards').click();
   await target('Wallet');
   await expect(customize.getByRole('group', { name: 'Design', exact: true }).getByRole('button')).toHaveCount(8);
-  await expect(customize.getByRole('group', { name: 'Color', exact: true }).getByRole('button')).toHaveCount(9); // Auto + 8
+  await expect(customize.getByRole('group', { name: 'Color', exact: true }).getByRole('button')).toHaveCount(10); // Auto + 8 + Custom
   await picked('Plain', 'Auto');
   await expect(customize.getByRole('button', { name: 'Reset Wallet', exact: true })).toHaveCount(0);
   await saves(page, 'settings', () => choice('Design', 'Waves').click());
@@ -246,6 +217,53 @@ test('customize: a design and color for the wallet and a card stay after a reloa
   await picked('Waves', 'Pink');
   await customize.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(live(wallet, 'button', 'Close wallet')).toHaveCount(1); // came from open
+});
+
+test('customize: a custom color can be mixed for the wallet and a card; it stays after a reload and Auto takes it off', async ({ page, context }) => {
+  await setUpWallets(page, context, [['BPI', '500']]);
+  const wallet = walletOf(page);
+  const customize = page.getByRole('region', { name: 'Customize', exact: true });
+  const mixer = customize.getByRole('group', { name: 'Custom color', exact: true });
+  const slider = (name) => mixer.getByRole('slider', { name, exact: true });
+  const color = (name) => customize.getByRole('group', { name: 'Color', exact: true }).getByRole('button', { name, exact: true });
+  const target = (name) => customize.getByRole('button', { name: `Customize ${name}`, exact: true }).click();
+  const open = () => live(wallet, 'button', 'Customize wallet and cards').click();
+
+  await open();
+  await target('Wallet');
+  await expect(mixer).toHaveCount(0);
+  await color('Custom').click();
+  await saves(page, 'settings', () => slider('Color').fill('120'));
+  await expect(color('Custom')).toHaveAttribute('aria-pressed', 'true');
+  await target('BPI');
+  await expect(color('Auto')).toHaveAttribute('aria-pressed', 'true'); // the wallet's color doesn't leak into the card
+
+  // A real drag: the color shows at once and is saved once, on letting go.
+  await slider('Color').scrollIntoViewIfNeeded();
+  const box = await slider('Color').boundingBox();
+  const before = await stamp(page, 'wallet');
+  await page.mouse.move(box.x + 10, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  await expect(color('Custom')).toHaveAttribute('aria-pressed', 'true');
+  expect(await stamp(page, 'wallet')).toBe(before);
+  await page.mouse.up();
+  await expect.poll(() => stamp(page, 'wallet')).not.toBe(before);
+  const mixed = await slider('Color').inputValue();
+  expect(Number(mixed)).toBeGreaterThan(150); // about the middle: blue-green
+  expect(Number(mixed)).toBeLessThan(210);
+
+  await page.reload();
+  await open();
+  await target('BPI');
+  await color('Custom').click();
+  expect(Math.abs(Number(await slider('Color').inputValue()) - Number(mixed))).toBeLessThanOrEqual(2); // rounding
+  await target('Wallet');
+  await expect(slider('Color')).toHaveValue('120');
+  await target('BPI');
+  await saves(page, 'wallet', () => color('Auto').click());
+  await expect(color('Auto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(mixer).toHaveCount(0);
 });
 
 test('offline: looks and hidden balances are saved and still there after a reload with no internet', async ({ page, context, browserName }) => {
@@ -279,8 +297,8 @@ test('Heads up and Today’s entries show 3 items at most, what is due first', a
   await setUp(page, context);
   const entries = page.getByRole('region', { name: 'Today’s entries', exact: true });
   const headsUp = page.getByRole('region', { name: 'Heads up', exact: true });
-  await expect(entries.getByText('Nothing logged today yet.')).toBeVisible();
-  await expect(headsUp).toHaveCount(0);
+  await expect(entries.getByText('No entries yet today')).toBeVisible();
+  await expect(headsUp).toContainText('All quiet');
 
   await page.goto('/plan');
   await page.getByRole('button', { name: 'Add a limit' }).click();
@@ -302,7 +320,6 @@ test('Heads up and Today’s entries show 3 items at most, what is due first', a
     await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
     await expect(page.getByText(`Saved ${name.split(', ')[1]} · ${name.split(',')[0]}`)).toBeVisible();
   }
-  await expect(headsUp).toHaveCount(1);
   await expect(headsUp.getByRole('listitem')).toHaveCount(3);
   await expect(headsUp.getByRole('listitem').first()).toContainText('Lab fee');
   for (const i of [1, 2]) await expect(headsUp.getByRole('listitem').nth(i)).toContainText('limit');
@@ -311,6 +328,22 @@ test('Heads up and Today’s entries show 3 items at most, what is due first', a
   await expect(entries.getByRole('listitem')).toHaveCount(3);
   await expect(entries).not.toContainText('Jeep'); // the oldest one is left out
   await expect(entries.getByRole('link', { name: 'See all entries' })).toHaveAttribute('href', '/history');
+});
+
+test('the open wallet offers a bank or an e-wallet only while there is none', async ({ page, context }) => {
+  await setUp(page, context);
+  const wallet = walletOf(page);
+  for (const [added, missing] of [[null, ['Add a bank', 'Add an e-wallet']], ['BPI', ['Add an e-wallet']], ['GCash', []]]) {
+    if (added) {
+      await page.goto('/me');
+      await addWallet(page, added, '100');
+      await page.goto('/');
+    }
+    await live(wallet, 'button', 'Show cards').click();
+    await expect(live(wallet, 'button', 'Close wallet')).toHaveCount(1);
+    for (const name of ['Add a bank', 'Add an e-wallet']) await expect(live(wallet, 'link', name)).toHaveCount(missing.includes(name) ? 1 : 0);
+    for (const name of missing) await expect(live(wallet, 'link', name)).toHaveAttribute('href', '/me');
+  }
 });
 
 test('phone header: no logo or name; streak, search and account; search fits small phones', async ({ page, context }) => {
@@ -578,6 +611,22 @@ test('quick taps all count, also when leaving Home at once; a look that can’t 
 
 test.describe('desktop', () => {
   test.use({ isMobile: false, hasTouch: false }); // a real mouse, so hover styles apply
+
+  test('the streak flame stands still, and plays on hover without changing size', async ({ page, context }) => {
+    await setUp(page, context);
+    await addExpense(page, 50, 'Food', 'Lunch');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const flame = page.getByRole('link', { name: '1-day streak', exact: true });
+    const playing = () => flame.evaluate((el) => el.getAnimations({ subtree: true }).length);
+    await page.mouse.move(0, 0);
+    await expect.poll(playing).toBe(0);
+    const box = await flame.boundingBox();
+    await flame.hover();
+    await expect.poll(playing).toBeGreaterThan(0);
+    expect(await flame.boundingBox()).toEqual(box);
+    await page.mouse.move(0, 0);
+    await expect.poll(playing).toBe(0);
+  });
 
   test('hovering or focusing the closed wallet, or opening it, never moves the rest of the page', async ({ page, context }) => {
     await setUpWallets(page, context);

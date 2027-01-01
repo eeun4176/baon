@@ -46,10 +46,21 @@ If the account already has records online (from another device), Baon says "Welc
 
 **Layout:** Home answers three things: how much can I spend, what needs attention, and what did I log today?
 
-- **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up (only when something needs attention) → Ipon cast → Usual expenses → backup reminder.
+- **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up → Ipon cast → Usual expenses → backup reminder.
 - **Desktop**, two columns: left = Today, One-tap add, Wallet, Today's entries; right = Spent per day, Heads up, Ipon cast, Usual expenses. Then the backup reminder. The columns never change each other's height, and they stack by themselves when they don't fit side by side.
 - The storage warning goes above everything. **Spent per day** is the last 7 days as thin bars: light blue is within that day's budget, blue is today, dark is over that day's budget, and the dashed line is today's budget (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
 - The phone header has the streak, a search button and the profile picture at the top right, then the date and greeting together below them. The search button opens the search box.
+- **Nothing yet:** a section with no real data shows a small drawing, what it is for, and how to start (`src/home/EmptyState.tsx`):
+
+| Section | Shows when | Button |
+|---|---|---|
+| Today | No entries at all, ₱0 to spend and nothing held back. The stats are replaced; Add entry and How it's counted stay | Add allowance → Add window, Money in |
+| Wallet (open) | No bank or no e-wallet yet: one dashed tile for each | Add a bank, Add an e-wallet → Me |
+| Today's entries | Nothing logged today | Add entry |
+| Spent per day | Nothing spent in the last 7 days: dashed bars, no budget line | None |
+| Heads up | Nothing due and no limit almost used | Add a bill → Plan |
+| Ipon cast | No logged class day in the last 4 weeks | Start saving → Plan |
+| Usual expenses | Nothing spent in the last 7 days | None |
 
 ### Safe to spend today
 
@@ -107,7 +118,7 @@ Every answer can be undone.
 
 **Free pass:** +1 every Monday. A saved pass covers a forgotten class day by itself. You can save up to 1, up to 3 with a 10+ day streak, and up to 5 at 100+.
 
-Home's header shows the flame and the number; tapping it opens the Streak page.
+Home's header shows the flame and the number; tapping it opens the Streak page. The flame is gray only at 0 days: orange from 1, blue from 30, violet from 100.
 
 The **Streak page** adds:
 
@@ -142,6 +153,7 @@ What the card shows:
 
 | Situation | Card says |
 |---|---|
+| No entries at all yet | "Plant your first ipon", with Start saving (opens Plan) |
 | Fewer than 5 logged class days in the last 4 weeks | "Log 3 more class days to see this." (so one lucky day doesn't promise too much) |
 | Average left over is above ₱0 | "₱660 a month", and a line from now to "June · ₱3,960" (6 months from today) |
 | Exactly on budget, or less than ₱1 a day left | "Right on budget. ₱20 less a day saves about ₱440 a month." (₱20 × 22 days) |
@@ -161,7 +173,7 @@ Each day's budget is the one Baon saved when it was opened that day, so editing 
 
 **Big amounts:** the donut's middle uses a short amount so it always fits (`formatPesoShort` in `src/ledger/money.ts`): exact under ₱10,000 ("₱8,697.50"), whole pesos under ₱100,000 ("₱99,999"), then "₱123.5K" or "₱1.2M". The sentence under the donut and screen readers get the exact amount. A share that rounds to 0 shows as "<1%".
 
-Under the donut, the top category in words. **Example:** Gio spent ₱820 on Food out of ₱1,200 → "Food took ₱820 (68%)". Tapping it opens History → Charts (`/history?view=charts`). With nothing spent in the last 7 days, the card says so.
+Under the donut, the top category in words. **Example:** Gio spent ₱820 on Food out of ₱1,200 → "Food took ₱820 (68%)". Tapping it opens History → Charts (`/history?view=charts`). With nothing spent in the last 7 days it says so; before the first expense ever, it says "Nothing to compare yet".
 
 **Code:** `usualExpenses` and `topSpending` in `src/home/savings.ts`, `src/home/UsualExpenses.tsx`
 
@@ -181,7 +193,7 @@ Under the donut, the top category in words. **Example:** Gio spent ₱820 on Foo
 
 - **Closed:** bills for Cash and up to 4 cards in a pocket, with the total. Hovering, or reaching it with the keyboard, spreads the cards without moving the page.
 - **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows. On phones, Customize and cards/list are in the ⋮ menu beside the total.
-- **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto or 8 colors, for the wallet and for each card. Every tap saves right away. Cash is a bill, so it has no look.
+- **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto, 8 colors or a custom one (mixed with three sliders: Color, Vividness, Brightness), for the wallet and for each card. Text on it turns white or dark, whichever reads better. Every tap saves right away. Cash is a bill, so it has no look.
 
 **Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card. "How it's counted" on phones is its own page and still shows them. The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
 
@@ -229,7 +241,13 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 
 **Use case:** Ivy buys a ₱45 notebook and wants to log it in a few seconds.
 
-**How it works:** on phones, a full-screen sheet with category chips and a big keypad (the keypad and Save stay on screen while the rest scrolls); on desktop, a dialog where you type the amount ("Enter to save · Esc to close"). Categories: Fare, Food, Load, School, Snacks, Shopping, Health, Gifts, Fun and Other, plus the student's own (for example "Milk tea"). Every entry can be edited or deleted later.
+**How it works:** three tabs: Expense, Money in and Move. On phones it's a sheet from the bottom: the amount, the number pad and Save stay in place and only the middle scrolls. The pad steps aside while typing a note. On wider screens it's a window where typing works right away; the calculator is behind its button, and Baon remembers on this device if it was left open. Enter saves. Esc closes an open wallet list first, then the window. Every entry can be edited or deleted later.
+
+**The amount can be a sum.** × and ÷ go first, and a percent after + or − is a share of the total so far. **Examples:** 200 + 10% = ₱220, 2 + 3 × 4 = ₱14. Dividing by 0, ₱0, a total below zero or one over ₱9,999,999.99 can't be saved.
+
+**Wallets:** Pay from and Put it in list spending wallets. From and To list every wallet, so cash savings can go straight to a bank savings wallet without touching the daily budget. Above each wallet is what it will have after the entry ("₱780 left", "Short by ₱100"). Wallets show the color and design picked in Customize, and balances hidden on Home stay hidden here.
+
+**Categories:** Fare, Food, Load, School, Shopping, Health, Gifts, Fun and Other, plus the student's own (for example "Milk tea"). The most used come first; the rest are under More.
 
 **Money in has a source:** Allowance, Scholarship, Salary / sideline, Gift or Other. Only the allowance answers "Did your baon arrive?" and starts a new category-limits cycle.
 
@@ -240,7 +258,7 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 - **"Add the missing ₱100 as money in, then save"**: logs both, so the wallet ends at exactly ₱0. One Undo removes both.
 - **"Save anyway"**: the wallet goes below ₱0, and Home says how much more was spent than there was.
 
-**Code:** `src/add/QuickAdd.tsx`, `src/ledger/ledger.ts`
+**Code:** `src/add/QuickAdd.tsx`, `src/add/keypad.ts` (the calculator), `src/add/WalletPicker.tsx`, `src/ledger/ledger.ts`
 
 ### Split the bill
 

@@ -9,8 +9,8 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, Database, Delete, Download,
-  Ellipsis, EllipsisVertical, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Plus, Printer,
+  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calculator, Calendar, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
+  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Printer,
   Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
@@ -222,6 +222,12 @@ const ICONS = {
   'user-round': UserRound,
   'user-round-pen': UserRoundPen,
   plus: Plus,
+  minus: Minus,
+  percent: Percent,
+  divide: Divide,
+  equal: Equal,
+  calculator: Calculator,
+  enter: CornerDownLeft,
   sidebar: PanelLeftClose,
   check: Check,
   bus: Bus,

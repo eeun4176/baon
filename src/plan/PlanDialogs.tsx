@@ -200,7 +200,7 @@ export function PayDialog({ item, onClose }: { item: SchoolExpense; onClose: () 
   const { wallets, transactions, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, showToast } = useSession()
   const spending = wallets.filter((w) => w.type === 'spending' && !w.archived)
   const [amount, setAmount] = useState(centavosToText(item.estimatedCentavos))
-  const [walletId, setWalletId] = useState(() => lastUsedWalletId(transactions, spending[0]?.id ?? 'cash'))
+  const [walletId, setWalletId] = useState(() => lastUsedWalletId(transactions, wallets))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 

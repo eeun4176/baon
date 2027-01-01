@@ -96,6 +96,15 @@ describe('colors', () => {
     expect(hexes(p.base).at(-1)).toBe(color.toLowerCase())
     expect(startContrast(p)).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('any custom color stays readable, on a card and on the wallet', () => {
+    const steps = ['00', '33', '66', '77', '88', '99', 'cc', 'ff']
+    for (const r of steps) for (const g of steps) for (const b of steps) {
+      const color = `#${r}${g}${b}`
+      expect(startContrast(cardPaint(wallet('BPI'), { color })), color).toBeGreaterThanOrEqual(4.5)
+      expect(startContrast(pursePaint({ color })), color).toBeGreaterThanOrEqual(4.5)
+    }
+  })
 })
 
 describe('Auto', () => {

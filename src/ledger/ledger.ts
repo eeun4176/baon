@@ -117,10 +117,10 @@ export function renamedOldSavings(wallets: Wallet[]): Wallet | null {
 /** Kinds that move money between two of the student's own wallets. */
 const MOVES = new Set<Transaction['kind']>(['transfer', 'save', 'withdraw'])
 
-/** The kind for a Move between two wallets (Add has one Move tab; save/withdraw follow the wallet types). */
+/** The kind for a Move between two wallets (Add has one Move tab): the same type on both sides is a transfer, else save or withdraw. */
 export function moveKind(from: Wallet | undefined, to: Wallet | undefined): 'transfer' | 'save' | 'withdraw' {
-  if (from?.type === 'savings') return 'withdraw'
-  return to?.type === 'savings' ? 'save' : 'transfer'
+  if (from?.type === to?.type) return 'transfer'
+  return to?.type === 'savings' ? 'save' : 'withdraw'
 }
 
 /**
@@ -154,8 +154,8 @@ export function checkTransaction(tx: Transaction, wallets: Wallet[]): string | n
   const to = wallets.find((w) => w.id === tx.toWalletId)
   if (!to) return tr('Pick where the money goes.')
   if (to.id === from.id) return tr('Pick two different wallets.')
-  if (tx.kind === 'transfer' && (from.type !== 'spending' || to.type !== 'spending'))
-    return tr('Moves are between spending wallets. Use Save or Withdraw for savings.')
+  if (tx.kind === 'transfer' && from.type !== to.type)
+    return tr('Pick two spending wallets or two savings wallets.')
   if (tx.kind === 'save' && (from.type !== 'spending' || to.type !== 'savings'))
     return tr('Saving moves money from a spending wallet into savings.')
   if (tx.kind === 'withdraw' && (from.type !== 'savings' || to.type !== 'spending'))

@@ -1,9 +1,9 @@
 /*
- * HeadsUp.tsx · Home's "Heads up" card: what needs attention now, 3 at most. Hidden when there's nothing.
+ * HeadsUp.tsx · Home's "Heads up" card: what needs attention now, 3 at most.
  *   - first, school expenses and repeating items (load promo, subscription, rent) due within 3 days or
  *     overdue, and not paid yet
  *   - then category limits that are almost or fully used (80% and up), with a bar
- * Plan has the full lists.
+ * With nothing due, it says so and offers to add a bill. Plan has the full lists.
  */
 import { categoryLabel } from '../add/categories.ts'
 import { daysBetween } from '../budget/days.ts'
@@ -12,6 +12,7 @@ import { limitStatuses } from '../plan/limits.ts'
 import { dueSoon, templateLabel } from '../plan/school.ts'
 import { useSession } from '../session.ts'
 import { CategoryTile } from './CategoryTile.tsx'
+import { BellArt, EmptyState } from './EmptyState.tsx'
 import { PanelTitle } from './PanelTitle.tsx'
 import { tr } from '../i18n/i18n.ts'
 
@@ -26,7 +27,7 @@ function whenDue(dueDate: string, today: string): string {
   return days > 0 ? tr('In {0} days', days) : tr('{0} days late', -days)
 }
 
-/** The "Heads up" card: due items first, then limits (nothing when all is well). */
+/** The "Heads up" card: due items first, then limits ("All quiet" when all is well). */
 export function HeadsUp({ today }: { today: string }) {
   const { schoolExpenses, limits, transactions } = useSession()
   const rows = [
@@ -39,11 +40,14 @@ export function HeadsUp({ today }: { today: string }) {
       amount: s.left >= 0 ? tr('{0} left', formatPeso(s.left)) : tr('{0} over', formatPeso(-s.left)), status: tr('of {0}', formatPeso(s.limit)), late: false, used: Math.min(100, Math.round((s.spent / s.limit) * 100)),
     })),
   ].slice(0, MAX)
-  if (!rows.length) return null
   return (
     <section aria-labelledby="heads-title" className="animate-rise rounded-[1.75rem] bg-card p-[1.375rem] pb-3">
       <PanelTitle id="heads-title" title={tr('Heads up')} to="/plan" label={tr('Open Plan')} />
-      <ul className="mt-1 divide-y divide-pebble">
+      {!rows.length && (
+        <EmptyState art={<BellArt />} title={tr('All quiet')} text={tr('Bills and limits you set show up here.')}
+          action={{ label: tr('Add a bill'), icon: 'plus', to: '/plan' }} className="pt-1.5 pb-3" />
+      )}
+      {rows.length > 0 && <ul className="mt-1 divide-y divide-pebble">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2.5 py-3">
             <div className="flex items-center gap-3">
@@ -64,7 +68,7 @@ export function HeadsUp({ today }: { today: string }) {
             )}
           </li>
         ))}
-      </ul>
+      </ul>}
     </section>
   )
 }

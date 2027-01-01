@@ -10,6 +10,7 @@ import { manilaDate } from '../budget/days.ts'
 import { formatPeso, formatPesoShort } from '../ledger/money.ts'
 import { useSession } from '../session.ts'
 import { Icon } from '../ui/kit.tsx'
+import { DonutArt, EmptyState } from './EmptyState.tsx'
 import { topSpending, usualExpenses } from './savings.ts'
 import { tr } from '../i18n/i18n.ts'
 
@@ -93,8 +94,10 @@ export function UsualExpenses() {
           <Link to="/history?view=charts" className="inline-flex min-h-12 items-center gap-1 self-start text-sm font-black hover:underline lg:min-h-6">
             {tr('{0} took {1} ({2}%)', top.label, formatPeso(top.spent), top.percent)}<Icon name="chevron-right" className="size-4 shrink-0 text-blue" /></Link>
         </>
-      ) : (
+      ) : transactions.some((x) => x.kind === 'expense') ? (
         <p className="text-sm font-semibold text-muted">{tr('Nothing spent in the last 7 days.')}</p>
+      ) : (
+        <EmptyState row art={<DonutArt />} title={tr('Nothing to compare yet')} text={tr('After a few entries, you’ll see where your baon goes.')} />
       )}
     </section>
   )

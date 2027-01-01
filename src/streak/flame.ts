@@ -1,6 +1,7 @@
 /*
  * flame.ts · Which flame picture goes with a streak: orange to start, blue from 30 days,
- * violet from 100 days, and gray while today isn't logged yet. Every screen that shows the student's streak uses this.
+ * violet from 100 days, and gray while today isn't logged yet. Every screen that shows the student's streak uses this,
+ * except Home, which draws its own (StreakFlame.tsx).
  */
 import flame from '../assets/streak-flame.png'
 import flame30 from '../assets/streak-flame-30.svg'

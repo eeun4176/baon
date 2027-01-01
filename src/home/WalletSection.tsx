@@ -3,7 +3,7 @@
  *   closed     a stack of bills and cards in a pocket; hover or keyboard focus spreads them (index.css)
  *              without moving the page. Total, hide balances, Move money, Customize.
  *   open       Cash as a bill, then Banks / E-wallets / Other, as cards (grid) or rows (list). Groups fold;
- *              their totals stay. Each balance can be hidden. On phones, Customize and grid/list are in a ⋮ menu.
+ *              their totals stay. Missing banks or e-wallets show a dashed "Add" tile. Each balance can be hidden. On phones, Customize and grid/list are in a ⋮ menu.
  *   customize  CustomizeWallet.tsx; Done goes back to closed or open, whichever it came from.
  * All three stay in the page so they can animate; the ones not shown are inert (no Tab, no screen reader).
  * Grid/list, folded groups and hidden balances are saved in walletPrefs; after a reload it starts closed.
@@ -69,6 +69,8 @@ export function WalletSection() {
   const cash = shown.find((w) => walletGroup(w) === 'cash')
   const groups = GROUPS.map(([id, name]) => ({ id, name, items: shown.filter((w) => walletGroup(w) === id) })).filter((g) => g.items.length)
   const cards = groups.flatMap((g) => g.items)
+  const missing = GROUPS.map(([id]) => id).filter((id) => id !== 'other' && !groups.some((g) => g.id === id))
+  const layout = prefs.view === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(max(30%,10.375rem),1fr))] gap-3' : 'flex flex-col gap-2'
 
   const amountOf = (w: Wallet) => (isHidden(prefs, w.id) ? MASK : formatPeso(all.get(w.id) ?? 0))
   /** A sum still counts hidden wallets; it's masked only when every one of them is hidden. */
@@ -122,9 +124,9 @@ export function WalletSection() {
                   <span key={i} className="slip absolute inset-x-3.5 top-0 drop-shadow-[0_2px_3px_rgb(0_0_0/0.3)]" style={{ '--y': i ? '0.125rem' : '0.1875rem', '--dy': i ? '-2.5rem' : '-2.4375rem', '--t': i ? '1.4deg' : '-2.4deg', '--dt': i ? '-0.7deg' : '0.4deg' } as CSSProperties}>
                     <Bill />
                     {i === 1 && (
-                      <span className="slip-label absolute inset-x-[3.75rem] top-[0.6875rem] flex justify-between gap-2 text-sm leading-tight font-black text-[#0f4427]">
-                        <span className="min-w-0 truncate rounded-md bg-[#a5d6ac] px-1.5">{cash.name}</span>
-                        <span className="rounded-md bg-[#a5d6ac] px-1.5 whitespace-nowrap">{amountOf(cash)}</span>
+                      <span className="slip-label absolute inset-x-[3.75rem] top-[0.6875rem] flex justify-between gap-2 text-sm leading-tight font-black text-(--cash-ink)">
+                        <span className="min-w-0 truncate rounded-md bg-(--cash-bill) px-1.5">{cash.name}</span>
+                        <span className="rounded-md bg-(--cash-bill) px-1.5 whitespace-nowrap">{amountOf(cash)}</span>
                       </span>
                     )}
                   </span>
@@ -212,7 +214,7 @@ export function WalletSection() {
                   </div>
                   <div className="fold" data-on={!folded || undefined} inert={folded}>
                     <div>
-                      <ul className={`pt-2 ${prefs.view === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(max(30%,10.375rem),1fr))] gap-3' : 'flex flex-col gap-2'}`}>
+                      <ul className={`pt-2 ${layout}`}>
                         {g.items.map((w, i) => (
                           <li key={w.id} className="min-w-0">
                             {prefs.view === 'grid'
@@ -226,6 +228,17 @@ export function WalletSection() {
                 </div>
               )
             })}
+
+            {missing.length > 0 && (
+              <div className={layout}>
+                {missing.map((id) => (
+                  <Link key={id} to="/me" className={`flex items-center justify-center gap-2 rounded-[1.25rem] border-[2.5px] border-dashed border-bar text-sm font-black text-muted hover:text-ink ${prefs.view === 'grid' ? 'aspect-[1.586] flex-col' : 'min-h-14'}`}>
+                    <span className={`grid place-items-center text-blue ${prefs.view === 'grid' ? 'size-9 rounded-full bg-card' : ''}`}><Icon name="plus" className="size-[1.1875rem]" /></span>
+                    {id === 'banks' ? tr('Add a bank') : tr('Add an e-wallet')}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

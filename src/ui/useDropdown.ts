@@ -15,6 +15,7 @@ export function useDropdown() {
     const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      e.preventDefault() // inside a pop-up, Esc closes the menu, not the pop-up
       setOpen(false)
       box.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus()
     }
