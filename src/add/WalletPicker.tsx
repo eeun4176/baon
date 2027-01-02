@@ -1,26 +1,24 @@
 /*
  * WalletPicker.tsx · The wallet dropdown of Add entry and Add to Plan. Two looks: a pill that finishes the sentence under
  * the amount ("₱250 from Cash"), and a box for each side of a Move. Closed, it shows the balance, or what will be left
- * once an amount is typed. Open, every wallet has its own card color. Phones: the list is a small sheet over the keys.
- * Keyboard: arrows move, Enter picks, Esc closes only the list.
+ * once an amount is typed. Open (ui/Listbox.tsx), every wallet has its own card color.
  */
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import type { CSSProperties } from 'react'
 import { walletIcon } from '../home/walletParts.ts'
-import { kindOf } from '../home/walletText.ts'
+import { kindOf, placeOf } from '../home/walletText.ts'
 import type { Wallet } from '../ledger/ledger.ts'
 import { walletGroup } from '../ui/brand.ts'
 import { Icon } from '../ui/kit.tsx'
-import { useDropdown } from '../ui/useDropdown.ts'
+import { ListPanel } from '../ui/Listbox.tsx'
+import { useListbox } from '../ui/useListbox.ts'
 import { cardPaint } from '../ui/walletLook.ts'
 import type { WalletMoney } from './useWalletMoney.ts'
-import { tr } from '../i18n/i18n.ts'
 
 const ORDER = ['cash', 'ewallets', 'banks', 'other'] as const
-const STEP: Record<string, number> = { ArrowDown: 2, ArrowUp: -2, ArrowRight: 1, ArrowLeft: -1 } // the list has two columns
 
 /** What a wallet is, under its balance: "On hand", "Bank", "E-wallet · Savings". */
-function placeOf(w: Wallet): string {
-  const place = { cash: tr('On hand'), ewallets: tr('E-wallet'), banks: tr('Bank'), other: '' }[walletGroup(w)]
+function textOf(w: Wallet): string {
+  const place = placeOf(w)
   if (!place) return kindOf(w)
   return w.type === 'savings' ? `${place} · ${kindOf(w)}` : place
 }
@@ -55,41 +53,19 @@ export function WalletPicker({ label, word, wallets, value, onChange, money, bal
   alignRight?: boolean
   locked?: boolean
 }) {
-  const [open, setOpen, box] = useDropdown()
-  const list = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (open) (list.current?.querySelector<HTMLElement>('[aria-selected="true"]') ?? list.current?.querySelector<HTMLElement>('[role="option"]'))?.focus({ preventScroll: true })
-  }, [open])
-
+  const { open, toggle, close, box, list, onKeyDown } = useListbox()
   const picked = wallets.find((w) => w.id === value)
   const name = picked?.name ?? (extra?.id === value ? extra.name : '')
   const sorted = ORDER.flatMap((group) => wallets.filter((w) => walletGroup(w) === group))
   const options = [
-    ...sorted.map((w) => ({ id: w.id, wallet: w as Wallet | undefined, name: w.name, line: balanceOf(w), place: placeOf(w) })),
+    ...sorted.map((w) => ({ id: w.id, wallet: w as Wallet | undefined, name: w.name, line: balanceOf(w), place: textOf(w) })),
     ...(extra ? [{ id: extra.id, wallet: undefined, name: extra.name, line: '', place: extra.text }] : []),
   ]
-
-  /** Closes the list and puts the keyboard back on the button. */
-  function close() {
-    setOpen(false)
-    box.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus({ preventScroll: true })
-  }
-
-  /** While the list is open it has the keyboard: nothing reaches the amount. Esc is handled by useDropdown. */
-  function onKeyDown(e: KeyboardEvent) {
-    if (!open || e.key === 'Escape') return
-    if (e.key === 'Tab') return close() // the window must see Tab too: Enter then presses the button reached
-    e.stopPropagation()
-    if (!STEP[e.key]) return
-    e.preventDefault()
-    const all = [...list.current!.querySelectorAll<HTMLElement>('[role="option"]')]
-    all[Math.max(0, Math.min(all.length - 1, all.indexOf(document.activeElement as HTMLElement) + STEP[e.key]))].focus()
-  }
 
   const tone = money.short ? 'text-trend-up' : 'text-muted'
   const over = money.changed ? money.money : label // the box: its label, until there's something to say
   const button = {
-    type: 'button' as const, disabled: locked, onClick: () => setOpen(!open),
+    type: 'button' as const, disabled: locked, onClick: toggle,
     'aria-haspopup': 'listbox' as const, 'aria-expanded': open, 'aria-label': `${label}: ${name}${money.money ? `, ${money.money}` : ''}`,
   }
   const arrow = !locked && <Icon name="chevron-down" className={`size-[1.125rem] shrink-0 text-muted transition-transform ${word ? '' : 'max-[21.875rem]:hidden'} ${open ? 'rotate-180' : ''}`} />
@@ -118,26 +94,19 @@ export function WalletPicker({ label, word, wallets, value, onChange, money, bal
         </button>
       )}
       {open && (
-        <>
-          <div aria-hidden="true" onClick={close} className="absolute inset-0 z-10 animate-fade bg-black/40 sm:hidden" />
-          <div ref={list} role="listbox" aria-label={label}
-            className={`absolute z-20 overflow-y-auto overscroll-contain rounded-[1.625rem] bg-card p-3.5 text-ink shadow-2xl ring-1 ring-pebble-2 animate-rise max-sm:inset-x-2 max-sm:bottom-2 max-sm:max-h-[72%] sm:top-full sm:mt-2 sm:max-h-[min(22rem,50dvh)] sm:w-[26rem] ${word ? 'sm:left-1/2 sm:-ml-[13rem]' : alignRight ? 'sm:right-0' : 'sm:left-0'}`}>
-            <strong aria-hidden="true" className="block px-1 pb-2.5 text-[0.9375rem] font-black">{label}</strong>
-            <div className="grid grid-cols-2 gap-2">
-              {options.map((o) => (
-                <button key={o.id} type="button" role="option" aria-selected={o.id === value} aria-label={o.line ? `${o.name}, ${o.line}` : o.name} onClick={() => { onChange(o.id); close() }}
-                  className={`flex min-w-0 items-center gap-[0.5625rem] rounded-[1.25rem] p-2.5 text-left sm:gap-[0.6875rem] sm:p-[0.6875rem] ${o.id === value ? 'bg-blue-tint inset-ring-[2.5px] inset-ring-blue' : 'bg-page hover:brightness-98'}`}>
-                  <Tile wallet={o.wallet} className="size-[2.375rem] rounded-[0.8125rem] sm:size-[2.875rem] sm:rounded-[0.9375rem]" />
-                  <span className="@container flex min-w-0 flex-1 flex-col whitespace-nowrap">
-                    <b className="truncate text-[0.9375rem] leading-tight font-black">{o.name}</b>
-                    {o.line && <span style={fit(o.line)} className="text-[length:min(0.875rem,calc(100cqw/var(--w)))] leading-[1.1875rem] font-extrabold text-muted">{o.line}</span>}
-                    <small className="truncate text-xs leading-[0.9375rem] font-bold text-muted">{o.place}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
+        <ListPanel ref={list} label={label} onClose={close} className={`sm:w-[26rem] ${word ? 'sm:left-1/2 sm:-ml-[13rem]' : alignRight ? 'sm:right-0' : 'sm:left-0'}`}>
+          {options.map((o) => (
+            <button key={o.id} type="button" role="option" aria-selected={o.id === value} aria-label={o.line ? `${o.name}, ${o.line}` : o.name} onClick={() => { onChange(o.id); close() }}
+              className={`flex min-w-0 items-center gap-[0.5625rem] rounded-[1.25rem] p-2.5 text-left sm:gap-[0.6875rem] sm:p-[0.6875rem] ${o.id === value ? 'bg-blue-tint inset-ring-[2.5px] inset-ring-blue' : 'bg-page hover:brightness-98'}`}>
+              <Tile wallet={o.wallet} className="size-[2.375rem] rounded-[0.8125rem] sm:size-[2.875rem] sm:rounded-[0.9375rem]" />
+              <span className="@container flex min-w-0 flex-1 flex-col whitespace-nowrap">
+                <b className="truncate text-[0.9375rem] leading-tight font-black">{o.name}</b>
+                {o.line && <span style={fit(o.line)} className="text-[length:min(0.875rem,calc(100cqw/var(--w)))] leading-[1.1875rem] font-extrabold text-muted">{o.line}</span>}
+                <small className="truncate text-xs leading-[0.9375rem] font-bold text-muted">{o.place}</small>
+              </span>
+            </button>
+          ))}
+        </ListPanel>
       )}
     </div>
   )

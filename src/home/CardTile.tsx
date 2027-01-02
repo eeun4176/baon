@@ -1,6 +1,6 @@
 /*
- * CardTile.tsx · One wallet as a card: in Home's open wallet (grid view), and live in the wallet pop-ups while the
- * student names and colors it. Its paint comes from ui/walletLook.ts.
+ * CardTile.tsx · One wallet as a card in Home's open wallet (grid view). Its paint comes from ui/walletLook.ts. The larger
+ * one of the wallet pop-ups is LiveCard.tsx.
  */
 import type { CSSProperties, ReactNode } from 'react'
 import type { Wallet } from '../ledger/ledger.ts'
@@ -11,20 +11,18 @@ import { amountSize, kindOf } from './walletText.ts'
 import { tr } from '../i18n/i18n.ts'
 
 /**
- * The card. `corner`: a button at its top right; `children`: one beside the amount; `note`: the bottom line of a wallet
- * without interest. `place` in its group and `delay` (ms) shape how it flies in on Home.
+ * The card. `corner`: a button at its top right; `children`: one beside the amount. `place` in its group and `delay` (ms)
+ * shape how it flies in.
  */
-export function CardTile({ wallet, amount, corner, note, place = 0, delay = 0, children }: {
+export function CardTile({ wallet, amount, corner, place = 0, delay = 0, children }: {
   wallet: Pick<Wallet, 'id' | 'name' | 'type' | 'color' | 'design' | 'group' | 'interestRate'>
   amount: string
   corner?: ReactNode
-  note?: string
   place?: number
   delay?: number
   children?: ReactNode
 }) {
   const paint = cardPaint(wallet)
-  const bottom = wallet.interestRate ? tr('{0}% a year', wallet.interestRate) : note
   return (
     <article
       className="wallet-card group relative flex aspect-[1.586] flex-col justify-between overflow-hidden rounded-[1.25rem] p-3.5 shadow-[0_14px_24px_-16px_rgb(29_31_30/0.65)]"
@@ -45,7 +43,7 @@ export function CardTile({ wallet, amount, corner, note, place = 0, delay = 0, c
           <span className={`leading-tight font-black tracking-[-0.02em] whitespace-nowrap ${amountSize(amount, ['text-[1.375rem]', 'text-lg', 'text-sm'])}`}>{amount}</span>
           <span className="-my-1">{children}</span>
         </span>
-        {bottom && <span className="block text-[0.6875rem] leading-tight font-extrabold">{bottom}</span>}
+        {wallet.interestRate && <span className="block text-[0.6875rem] leading-tight font-extrabold">{tr('{0}% a year', wallet.interestRate)}</span>}
       </div>
     </article>
   )

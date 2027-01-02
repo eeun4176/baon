@@ -1,6 +1,6 @@
 /*
- * ColorMixer.tsx · "Custom" in Customize: three sliders to mix any color. Dragging shows the color live;
- * it's saved once, on letting go.
+ * ColorMixer.tsx · "Custom" in Customize and Add wallet: three sliders to mix any color. Dragging shows the color live;
+ * Customize saves it once, on letting go.
  */
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { hexToHsl, hslToHex, type Hsl } from '../ui/hsl.ts'

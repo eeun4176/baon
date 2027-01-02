@@ -1,5 +1,6 @@
 /*
- * useCalculator.ts · Whether the calculator shows in Add entry and Add to Plan. Phones: it starts open each time.
+ * useCalculator.ts · Whether the calculator shows in Add entry, Add to Plan, Pay and Edit wallet. Phones: it starts open
+ * each time, except in Edit wallet, where the amount rarely changes.
  * Wider screens: it's behind its button, and stays as the student left it on this device.
  */
 import { useState } from 'react'
@@ -20,10 +21,10 @@ function leftOpen(): boolean {
   return isTouch()
 }
 
-/** `open` is for wider screens, `pad` for phones. */
-export function useCalculator() {
+/** `open` is for wider screens, `pad` for phones; `startPad`: whether it starts open there. */
+export function useCalculator(startPad = true) {
   const [open, setOpen] = useState(leftOpen)
-  const [pad, setPad] = useState(true)
+  const [pad, setPad] = useState(startPad)
 
   /** Wider screens: shows or hides it, and remembers. */
   function toggle() {

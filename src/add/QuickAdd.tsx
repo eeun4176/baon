@@ -74,13 +74,13 @@ function dateLabel(day: string, today: string): string {
 }
 
 /** Add/edit dialog; a "Balance adjusted" entry opens its own small dialog instead (AdjustmentDialog). */
-export function QuickAdd(props: { editId: string | null; startMode?: string | null; onClose: () => void }) {
+export function QuickAdd(props: { editId: string | null; startMode?: string | null; startFrom?: string | null; onClose: () => void }) {
   const editing = useSession().transactions.find((t) => t.id === props.editId)
   return editing && ADJUST_KINDS.has(editing.kind) ? <AdjustmentDialog tx={editing} onClose={props.onClose} /> : <AddDialog {...props} />
 }
 
-/** The Add/edit dialog. `editId` pre-fills an existing entry; `startMode` ("?mode=transfer") picks the tab; `onClose` removes "?add" from the URL. */
-function AddDialog({ editId, startMode, onClose }: { editId: string | null; startMode?: string | null; onClose: () => void }) {
+/** The Add/edit dialog. `editId` pre-fills an existing entry; `startMode` ("?mode=transfer") picks the tab and `startFrom` ("&from=<id>") its wallet; `onClose` removes "?add" from the URL. */
+function AddDialog({ editId, startMode, startFrom, onClose }: { editId: string | null; startMode?: string | null; startFrom?: string | null; onClose: () => void }) {
   const { wallets, transactions, allowance, limits, walletPrefs, addTransaction, removeTransaction, updateAllowance, showToast } = useSession()
   const today = manilaDate()
   const editing = transactions.find((t) => t.id === editId)
@@ -99,7 +99,7 @@ function AddDialog({ editId, startMode, onClose }: { editId: string | null; star
   })
   const [categoryId, setCategoryId] = useState(() => editing?.categoryId ?? categories[0].id)
   const [showMore, setShowMore] = useState(() => !!editing?.categoryId && !categories.slice(0, 5).some((c) => c.id === editing.categoryId))
-  const [walletId, setWalletId] = useState(() => editing?.walletId ?? lastUsedWalletId(transactions, wallets))
+  const [walletId, setWalletId] = useState(() => editing?.walletId ?? movable.find((w) => w.id === startFrom)?.id ?? lastUsedWalletId(transactions, wallets))
   const [toWalletId, setToWalletId] = useState(() => editing?.toWalletId ?? spending.find((w) => w.id !== walletId)?.id ?? '')
   const [day, setDay] = useState(() => (editing ? manilaDate(editing.occurredAt) : today))
   const [note, setNote] = useState(editing?.note ?? '')

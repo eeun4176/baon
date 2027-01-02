@@ -73,9 +73,9 @@ function findBrand(name: string): Brand | undefined {
   return BRANDS.find((b) => b.aliases.some((a) => parts.includes(a) || (a.length >= 5 && joined.includes(a))))
 }
 
-/** The group a wallet is listed in: Cash by its id (it can be renamed), the rest by the brand in the name, else what the student said. */
+/** The group a wallet is listed in: Cash by its id (it can be renamed), the rest where the student said, else by the brand in the name. */
 export function walletGroup(w: Pick<Wallet, 'id' | 'name' | 'group'>): WalletGroup {
-  return w.id === 'cash' ? 'cash' : findBrand(w.name)?.group ?? w.group ?? 'other'
+  return w.id === 'cash' ? 'cash' : w.group ?? findBrand(w.name)?.group ?? 'other'
 }
 
 /** White or near-black, whichever reads better on `hex` (WCAG relative luminance). */

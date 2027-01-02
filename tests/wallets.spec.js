@@ -1,8 +1,8 @@
 // @ts-check
 /*
  * wallets.spec.js · Adding and changing wallets in the browser, with a fake Neon (tests/fake-neon.js): the 3-step
- * Add wallet pop-up opened from Home (going back, sums, the card, groups, Undo), the one-page Edit wallet with its real
- * balance and one Undo, wallets an older Baon saved, and small and wide screens in light and dark.
+ * Add wallet pop-up opened from Home (going back, sums, the card, bank or e-wallet, Undo), Edit wallet with its real balance
+ * typed on the card and one Undo, removing, wallets an older Baon saved, and small and wide screens in light and dark.
  * The clock stands still on Monday Nov 16, 2026: 6 days to the next baon.
  */
 import { test, expect } from '@playwright/test';
@@ -14,7 +14,11 @@ const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const adding = (page) => page.getByRole('dialog', { name: 'Add wallet', exact: true });
 const editing = (page, name) => page.getByRole('dialog', { name: `Edit ${name}`, exact: true });
 const saveOf = (dialog) => dialog.getByRole('button', { name: /^(Save|Match and save)$/ }); // it says "Match" while the real balance differs
-const toast = (page) => page.getByRole('status').filter({ hasText: /./ });
+const kind = (dialog, name) => dialog.getByRole('group', { name: 'What kind is it?' }).getByRole('button', { name: new RegExp(`^${name}`) });
+const typeBox = (dialog) => dialog.getByRole('button', { name: /^What is it for\? / });
+/** Edit wallet's card says exactly this balance: "₱260". */
+const showsReal = (dialog, amount) => expect(dialog.getByRole('status').getByText(`Real balance: ${amount}`, { exact: true })).toBeVisible();
+const toast = (page) => page.locator('[role=status]:not(dialog *)').filter({ hasText: /./ });
 const go = (page, tab) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: tab, exact: true }).click(); // not a fresh load: the toast stays
 const openAdd = (page) => live(walletOf(page), 'button', 'Add wallet').click();
 const heading = (page) => adding(page).getByRole('heading');
@@ -70,10 +74,12 @@ test('add a wallet from Home: going back keeps everything, sums work, and Undo t
   const card = dialog.getByRole('article'), save = button(dialog, 'Add wallet');
   await expect(heading(page)).toHaveText('Name your wallet');
   await expect(card).toContainText('₱299');
-  await expect(card.getByText('Savings')).toHaveCount(2); // its type and its bottom line
+  await expect(card).toContainText('Bank or e-wallet');
+  await expect(card).toContainText('Savings');
   await expect(save).toBeDisabled();
-  await button(dialog, 'BPI').click(); // a quick name
-  await expect(nameBox(dialog)).toHaveValue('BPI');
+  await nameBox(dialog).fill('BPI');
+  await expect(kind(dialog, 'Bank')).toHaveAttribute('aria-pressed', 'true'); // Baon knows it
+  await expect(card).toContainText('BPIBank');
   await dialog.getByLabel('Interest a year').fill('4.25');
   await dialog.getByRole('radio', { name: 'Yellow' }).click();
   await expect(card).toContainText('4.25% a year');
@@ -118,6 +124,10 @@ test('₱0 and a sum that ends at ₱0 are fine, and a double tap adds one walle
   const dialog = await startWallet(page, '5-5');
   await expect(dialog.getByRole('article')).toContainText('₱0');
   await nameBox(dialog).fill(' My   own  bank ');
+  await expect(button(dialog, 'Add wallet')).toBeDisabled(); // no kind yet
+  await nameBox(dialog).press('Enter');
+  await expect(dialog.getByRole('alert')).toHaveText('Is it a bank or an e-wallet?');
+  await kind(dialog, 'Bank').click();
   await button(dialog, 'Add wallet').evaluate((el) => new Promise((resolve) => { el.click(); setTimeout(() => resolve(el.click()), 0); }));
   await expect(dialog).toBeHidden();
   const all = Object.values(await savedRecords(page)).filter((r) => r.name === 'My own bank');
@@ -125,29 +135,36 @@ test('₱0 and a sum that ends at ₱0 are fine, and a double tap adds one walle
   expect(all[0].openingCentavos).toBe(0);
 });
 
-test('a name Baon doesn’t know goes where the student says; a name it knows decides for itself', async ({ page, context }) => {
+test('bank or e-wallet: a name Baon knows picks it, a tap is kept, and the wallet goes to that group', async ({ page, context }) => {
   await setUp(page, context);
-  const wallet = walletOf(page), dialog = adding(page), kind = (name) => button(dialog, name);
+  const wallet = walletOf(page), dialog = adding(page), on = (name, yes) => expect(kind(dialog, name)).toHaveAttribute('aria-pressed', String(yes));
   await live(wallet, 'button', 'Show cards').click();
   await live(wallet, 'button', 'Add a bank').click(); // the tile says it's a bank
   await dialog.getByRole('button', { name: /^Savings/ }).click();
   await button(dialog, 'Start at ₱0').click();
-  await expect(dialog.getByRole('group', { name: 'Quick names' })).toBeVisible();
+  await on('Bank', true);
+  await nameBox(dialog).fill('GCash');
+  await on('E-wallet', true);
   await nameBox(dialog).fill('Rural coop');
-  await expect(dialog.getByRole('group', { name: 'Quick names' })).toHaveCount(0);
-  await expect(kind('a bank')).toHaveAttribute('aria-pressed', 'true');
+  await on('Bank', true);
   await button(dialog, 'Add wallet').click();
   await expect(group(page, 'Banks')).toContainText('Rural coop');
   await expect(live(wallet, 'button', 'Add a bank')).toHaveCount(0);
   expect(await byName(page, 'Rural coop')).toMatchObject({ group: 'banks', type: 'savings' });
 
   await wallet.getByRole('button', { name: /^Banks/ }).click(); // folded: a new wallet there opens it again
-  for (const [name, pick, place, saved] of /** @type {const} */ ([['School pay', 'an e-wallet', 'E-wallets', 'ewallets'], ['Alkansya', null, 'Other', undefined], ['GoTyme', null, 'Banks', undefined]])) {
+  for (const [name, pick, place, saved] of /** @type {const} */ ([['School pay', 'E-wallet', 'E-wallets', 'ewallets'], ['GoTyme', null, 'Banks', undefined], ['Maya Bank', 'Bank', 'Banks', 'banks']])) {
     await startWallet(page, '0');
+    await nameBox(dialog).fill('GCash'); // typed first, then changed: only a tap stays
+    await on('E-wallet', true);
     await nameBox(dialog).fill(name);
-    if (name === 'GoTyme') await expect(kind('a bank')).toHaveCount(0);
-    else for (const other of ['a bank', 'an e-wallet']) await expect(kind(other)).toHaveAttribute('aria-pressed', 'false');
-    if (pick) await kind(pick).click();
+    if (name === 'School pay') for (const other of ['Bank', 'E-wallet']) await on(other, false);
+    if (pick) await kind(dialog, pick).click();
+    if (name === 'Maya Bank') {
+      await nameBox(dialog).fill('Maya');
+      await on('Bank', true);
+      await nameBox(dialog).fill(name);
+    }
     await button(dialog, 'Add wallet').click();
     await expect(dialog).toBeHidden();
     await expect(group(page, place).getByText(name, { exact: true })).toBeVisible();
@@ -156,6 +173,12 @@ test('a name Baon doesn’t know goes where the student says; a name it knows de
   await page.reload();
   await live(wallet, 'button', 'Show cards').click();
   await expect(group(page, 'E-wallets')).toContainText('School pay');
+  await expect(group(page, 'Banks')).toContainText('Maya Bank');
+
+  await live(wallet, 'button', 'Edit School pay').click(); // renamed to one Baon knows: the name decides again
+  await nameBox(editing(page, 'School pay')).fill('SeaBank');
+  await saveOf(editing(page, 'School pay')).click();
+  await expect(group(page, 'Banks')).toContainText('SeaBank');
 });
 
 test('a name already used, a second account at a bank, and too much interest are caught', async ({ page, context }) => {
@@ -163,6 +186,7 @@ test('a name already used, a second account at a bank, and too much interest are
   await addWallet(page, 'BPI', '500');
   const dialog = await startWallet(page, '100'), save = button(dialog, 'Add wallet'), alert = dialog.getByRole('alert');
   await nameBox(dialog).fill('b p i');
+  await kind(dialog, 'Bank').click();
   await save.click();
   await expect(alert).toHaveText('You already have a wallet with that name.');
   await nameBox(dialog).fill('BPI payroll');
@@ -200,10 +224,14 @@ test('the pencil on Home edits a wallet there, in cards and list; a hidden balan
   await pencil.click();
   await expect(dialog.getByRole('article')).toContainText('••••');
   await expect(dialog).not.toContainText('777');
-  await expect(dialog.getByLabel('Real balance')).toHaveValue('');
-  await dialog.getByLabel('Real balance').fill('.'); // not an amount yet
-  await expect(dialog).not.toContainText('777');
-  await dialog.getByLabel('Real balance').fill('');
+  await expect(dialog).toContainText('Hidden. Type to change it');
+  for (const typed of ['.', '5-9']) {
+    await typeAmount(dialog, typed); // not an amount yet, or one that can't be
+    await expect(dialog).not.toContainText('777');
+  }
+  await button(dialog, 'Clear all').click();
+  await expect(dialog.getByRole('article')).toContainText('••••');
+  await button(dialog, 'Calculator').click(); // phones: back to the fields
   await nameBox(dialog).fill('GCash main');
   await saveOf(dialog).click();
   await expect(toast(page)).toContainText('Renamed to GCash main');
@@ -212,13 +240,13 @@ test('the pencil on Home edits a wallet there, in cards and list; a hidden balan
   await live(wallet, 'button', 'Wallet options').click();
   await live(wallet, 'button', 'List view').click();
   await live(wallet, 'button', 'Edit GCash main').click();
-  await expect(editing(page, 'GCash main').getByLabel('Real balance')).toHaveValue('777');
+  await showsReal(editing(page, 'GCash main'), '₱777');
   await page.keyboard.press('Escape');
   await live(wallet, 'button', 'Edit Cash').click();
-  await expect(editing(page, 'Cash').getByLabel('Real balance')).toBeDisabled();
+  await expect(editing(page, 'Cash')).toContainText('To change the balance, log what you spent or got.');
 });
 
-test('edit a wallet: its name, color and real balance in one Save, and one Undo for all of it', async ({ page, context }) => {
+test('edit a wallet: its name and real balance in one Save, and one Undo for all of it', async ({ page, context }) => {
   test.slow();
   await setUp(page, context);
   await savedRecords(page, [PLANNED]);
@@ -230,24 +258,25 @@ test('edit a wallet: its name, color and real balance in one Save, and one Undo 
   await go(page, 'Me');
 
   await openEdit(page, 'GCash');
-  const dialog = editing(page, 'GCash'), real = dialog.getByLabel('Real balance'), save = saveOf(dialog);
-  await expect(real).toHaveValue('200');
-  await expect(button(dialog, 'Remove wallet')).toBeDisabled();
-  await expect(dialog).toContainText('To remove it, move its money out first.');
+  const dialog = editing(page, 'GCash'), save = saveOf(dialog);
+  await showsReal(dialog, '₱200');
+  await expect(dialog).toContainText('Same as in Baon');
   await save.click(); // nothing changed: it just closes
   await expect(dialog).toBeHidden();
   expect(await savedRecords(page)).toEqual(before);
 
   await openEdit(page, 'GCash');
   await nameBox(dialog).fill('GCash main');
-  await dialog.getByRole('radio', { name: 'Yellow' }).click();
-  await real.fill('260');
-  await expect(dialog.getByRole('tablist', { name: 'Why is it higher?' }).getByRole('tab', { name: 'Not logged' })).toHaveAttribute('aria-selected', 'true');
-  await expect(dialog.getByRole('article')).toContainText('₱260');
+  await typeAmount(dialog, '200+60');
+  await showsReal(dialog, '₱260');
+  await expect(dialog.getByRole('article')).toContainText('₱60 more than in Baon');
   await save.click();
+  await expect(save).toBeHidden(); // the question takes its place
+  await expect(dialog.getByRole('alert')).toContainText('Is it interest, or money you didn’t log?');
+  await button(dialog, 'Not logged').click();
   await expect(toast(page)).toContainText('GCash main updated · +₱60');
   await expect(dialog).toBeHidden();
-  expect((await savedRecords(page))[gcash.id]).toEqual({ ...gcash, name: 'GCash main', color: '#F5A524' });
+  expect((await savedRecords(page))[gcash.id]).toEqual({ ...gcash, name: 'GCash main' });
   const [fix] = await added();
   expect(fix).toEqual({ id: fix.id, kind: 'adjust-up', amountCentavos: 6000, walletId: gcash.id, occurredAt: fix.occurredAt });
   expect(fix.occurredAt).toBe('2026-11-16T04:00:00.000Z');
@@ -258,10 +287,14 @@ test('edit a wallet: its name, color and real balance in one Save, and one Undo 
   // Lower: one entry that isn't spending, so the daily budget follows but nothing counts as spent.
   await go(page, 'Me');
   await openEdit(page, 'GCash');
-  await real.fill('');
-  await save.click();
+  await typeAmount(dialog, '');
+  await save.click({ force: true }); // it looks faded, but says why
   await expect(dialog.getByRole('alert')).toHaveText('Enter how much is in it now.');
-  await real.fill('80');
+  await typeAmount(dialog, '5-9');
+  await save.click({ force: true });
+  await expect(dialog.getByRole('alert')).toHaveText('That’s below ₱0');
+  await typeAmount(dialog, '80');
+  await expect(dialog.getByRole('article')).toContainText('₱120 less than in Baon');
   await save.click();
   await expect(toast(page)).toContainText('GCash updated · −₱120');
   expect((await added())[0]).toMatchObject({ kind: 'adjust-down', amountCentavos: 12000 });
@@ -269,7 +302,60 @@ test('edit a wallet: its name, color and real balance in one Save, and one Undo 
   await go(page, 'Me');
   await openEdit(page, 'GCash');
   await expect(dialog).toContainText('It already has entries.');
-  await expect(dialog.getByRole('button', { name: /^Savings/ })).toBeDisabled();
+  await expect(typeBox(dialog)).toBeDisabled();
+
+  // Small phones: the whole question fits, and so does Save under an error.
+  for (const [width, height] of [[375, 553], [360, 640]]) {
+    await page.setViewportSize({ width, height });
+    await settled(dialog); // it may still be sliding up
+    await nameBox(dialog).fill('');
+    await save.click({ force: true });
+    await expect(dialog.getByRole('alert')).toBeVisible();
+    await expect(save).toBeInViewport({ ratio: 0.99 });
+    await nameBox(dialog).fill('GCash');
+    await typeAmount(dialog, '300');
+    await save.click();
+    for (const answer of ['Not logged', 'Interest']) await expect(button(dialog, answer)).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test('a double tap on Match and save only asks; it never answers the question', async ({ page, context }) => {
+  await setUp(page, context);
+  await addWallet(page, 'GCash', '200');
+  await go(page, 'Me');
+  await openEdit(page, 'GCash');
+  const dialog = editing(page, 'GCash'), save = saveOf(dialog), interest = button(dialog, 'Interest');
+  await settled(dialog);
+  await typeAmount(dialog, '300');
+  const from = await save.boundingBox();
+  await save.click();
+  await settled(dialog);
+  const to = await interest.boundingBox();
+  await typeAmount(dialog, '300'); // takes the question away again
+  await expect(save).toBeVisible();
+  const x = to.x + to.width / 2, y = (Math.max(from.y, to.y) + Math.min(from.y + from.height, to.y + to.height)) / 2;
+  expect(y).toBeLessThan(to.y + to.height); // where Save was, Interest now is
+  await page.mouse.dblclick(x, y, { delay: 20 });
+  await expect(interest).toBeVisible();
+  await page.waitForTimeout(600); // a wrong answer would have saved by now
+  await expect(interest).toBeVisible();
+  expect(Object.values(await savedRecords(page)).filter((r) => r.kind === 'adjust-up')).toEqual([]);
+  await interest.click(); // a real answer still works
+  await button(dialog, 'No, all interest').click();
+  await expect(toast(page)).toContainText('GCash updated · +₱100');
+});
+
+test('a wallet renamed to a name Baon doesn’t know stays with the e-wallets', async ({ page, context }) => {
+  await setUp(page, context);
+  await addWallet(page, 'GCash', '200');
+  await go(page, 'Me');
+  await openEdit(page, 'GCash');
+  const dialog = editing(page, 'GCash');
+  await nameBox(dialog).fill('Load money');
+  await expect(dialog.getByRole('article')).toContainText('E-wallet · Spending');
+  await saveOf(dialog).click();
+  await expect(toast(page)).toContainText('Renamed to Load money');
+  expect((await byName(page, 'Load money')).group).toBe('ewallets');
 });
 
 test('edit: the type of an unused wallet, interest, Cash, the first savings wallet and removing', async ({ page, context }) => {
@@ -281,47 +367,103 @@ test('edit: the type of an unused wallet, interest, Cash, the first savings wall
   await go(page, 'Me');
   await openEdit(page, 'BPI');
   const bpi = editing(page, 'BPI');
-  await bpi.getByRole('button', { name: /^Savings/ }).click();
+  await expect(typeBox(bpi)).toContainText('Spending');
+  await typeBox(bpi).click();
+  await bpi.getByRole('option', { name: /^Savings/ }).click();
+  await expect(typeBox(bpi)).toContainText('Savings');
+  await expect(bpi.getByRole('article')).toContainText('Bank · Savings');
   await saveOf(bpi).click();
   await expect(toast(page)).toContainText('BPI saved');
   await money(page, '₱166'); // kept apart now
 
   await go(page, 'Me');
   await openEdit(page, 'BPI');
-  await bpi.getByLabel('Real balance').fill('300');
-  await expect(bpi.getByRole('tablist', { name: 'Why is it higher?' }).getByRole('tab', { name: 'Interest' })).toHaveAttribute('aria-selected', 'true');
+  await typeAmount(bpi, '300');
   await saveOf(bpi).click();
+  await button(bpi, 'Interest').click();
   await expect(bpi.getByRole('alert')).toContainText('more interest than ₱300 earns in a whole year');
   await button(bpi, 'Yes, some was').click();
-  await saveOf(bpi).click();
   await expect(toast(page)).toContainText('+₱100');
   const fix = Object.values(await savedRecords(page)).find((r) => r.kind === 'adjust-up');
   expect(fix.reason).toBeUndefined();
 
   await openEdit(page, 'BPI');
-  await bpi.getByLabel('Real balance').fill('301.50');
+  await typeAmount(bpi, '301.50');
   await saveOf(bpi).click();
+  await button(bpi, 'Interest').click();
   await expect(toast(page)).toContainText('+₱1.50');
   expect(Object.values(await savedRecords(page)).filter((r) => r.reason === 'interest')).toHaveLength(1);
 
   await openEdit(page, 'Cash');
-  await expect(editing(page, 'Cash').getByLabel('Real balance')).toBeDisabled();
-  await expect(editing(page, 'Cash').getByLabel('Interest a year')).toHaveCount(0);
-  await expect(button(editing(page, 'Cash'), 'Remove wallet')).toHaveCount(0);
-  await expect(editing(page, 'Cash')).toContainText('Cash is always for spending.');
+  const cash = editing(page, 'Cash');
+  await expect(cash.getByLabel('Interest a year')).toHaveCount(0);
+  for (const name of ['Remove wallet', 'Calculator']) await expect(button(cash, name)).toHaveCount(0);
+  await expect(typeBox(cash)).toHaveCount(0);
+  await settled(cash);
+  await page.keyboard.type('5'); // its balance can't be typed
+  await expect(cash.getByRole('status')).toContainText('Balance: ₱1,000');
   await page.keyboard.press('Escape');
   await openEdit(page, 'Cash savings');
-  await expect(editing(page, 'Cash savings').getByRole('button', { name: /^Spending/ })).toBeDisabled();
+  await expect(typeBox(editing(page, 'Cash savings'))).toBeDisabled();
   await expect(button(editing(page, 'Cash savings'), 'Remove wallet')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await addWallet(page, 'Maya', '0');
   await openEdit(page, 'Maya');
-  await button(editing(page, 'Maya'), 'Remove wallet').click();
+  const maya = editing(page, 'Maya');
+  await button(maya, 'Remove wallet').click();
+  await expect(maya.getByRole('alert')).toContainText('Remove Maya?');
+  await button(maya, 'Keep it').click();
+  await expect(saveOf(maya)).toBeVisible();
+  await button(maya, 'Remove wallet').click();
+  await button(maya, 'Remove').click();
   await expect(toast(page)).toContainText('Removed Maya');
   await expect(page.getByRole('button', { name: /^Edit Maya/ })).toHaveCount(0);
   await button(toast(page), 'Undo').click();
   await expect(page.getByRole('button', { name: /^Edit Maya/ }).and(page.locator(':visible'))).toHaveCount(1);
+});
+
+test('a custom card color can be mixed while adding a wallet, and a picked color or Auto replaces it', async ({ page, context }) => {
+  await setUp(page, context);
+  await startWallet(page, '100');
+  const dialog = adding(page), color = (name) => dialog.getByRole('radio', { name, exact: true });
+  const slider = dialog.getByRole('group', { name: 'Custom color' }).getByRole('slider', { name: 'Color', exact: true });
+  await nameBox(dialog).fill('BPI');
+  await expect(slider).toHaveCount(0);
+  const before = await dialog.getByRole('article').getAttribute('style');
+  await color('Custom').click();
+  await expect(slider).toBeInViewport({ ratio: 0.99 });
+  await slider.fill('120');
+  await expect(color('Custom')).toBeChecked();
+  expect(await dialog.getByRole('article').getAttribute('style')).not.toBe(before); // the card follows
+  await color('Auto').click();
+  await expect(slider).toHaveCount(0);
+  await expect(color('Auto')).toBeChecked();
+  await color('Custom').click();
+  await slider.fill('120');
+  await button(dialog, 'Add wallet').click();
+  await expect(dialog).toBeHidden();
+  const mixed = (await byName(page, 'BPI')).color;
+  expect(mixed).toMatch(/^#[0-9a-f]{6}$/);
+  const [red, green, blue] = [1, 3, 5].map((i) => parseInt(mixed.slice(i, i + 2), 16));
+  expect(green).toBeGreaterThan(Math.max(red, blue));
+});
+
+test('a wallet with money in it can’t be removed: Move money opens Move, from that wallet', async ({ page, context }) => {
+  await setUp(page, context);
+  for (const name of ['GCash', 'BPI']) await addWallet(page, name, '200');
+  await addExpense(page, 20, 'Food', 'Lunch'); // Cash is the last one used
+  await live(walletOf(page), 'button', 'Show cards').click();
+  await live(walletOf(page), 'button', 'Edit GCash').click();
+  await button(editing(page, 'GCash'), 'Remove wallet').click();
+  await expect(editing(page, 'GCash').getByRole('alert')).toContainText('Move its money out first');
+  await button(editing(page, 'GCash'), 'Move money').click();
+  const move = page.getByRole('dialog', { name: 'Add', exact: true });
+  await expect(move.getByRole('tab', { name: 'Move', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(move.getByRole('button', { name: /^From: GCash/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(move).toBeHidden();
+  await expect(walletOf(page)).toBeVisible(); // still on Home
 });
 
 test('edit: if the balance entry can’t be saved, the wallet stays as it was', async ({ page, context }) => {
@@ -331,7 +473,7 @@ test('edit: if the balance entry can’t be saved, the wallet stays as it was', 
   await openEdit(page, 'GCash');
   const before = await savedRecords(page), dialog = editing(page, 'GCash');
   await nameBox(dialog).fill('GCash main');
-  await dialog.getByLabel('Real balance').fill('260');
+  await typeAmount(dialog, '260');
   await page.evaluate(() => {
     const real = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, ...rest) {
@@ -340,9 +482,11 @@ test('edit: if the balance entry can’t be saved, the wallet stays as it was', 
     };
   });
   await saveOf(dialog).click();
+  await button(dialog, 'Not logged').click();
   await expect(dialog.getByRole('alert')).toHaveText('Couldn’t save. Try again.');
   await expect.poll(() => savedRecords(page)).toEqual(before);
   await saveOf(dialog).click(); // now it works
+  await button(dialog, 'Not logged').click();
   await expect(page.getByRole('button', { name: 'Edit GCash main, ₱260' }).and(page.locator(':visible'))).toHaveCount(1);
   expect(Object.values(await savedRecords(page)).filter((r) => r.kind === 'adjust-up')).toHaveLength(1);
 });
@@ -391,7 +535,7 @@ test.describe('wallets an older Baon saved', () => {
       ['Alkansya', (d) => nameBox(d).fill('Ipon jar'), 'o-jar', { name: 'Ipon jar' }],
       ['MariBank', (d) => nameBox(d).fill('MariBank 2'), 'o-mari', { name: 'MariBank 2' }],
       ['MariBank', (d) => d.getByLabel('Interest a year').fill('3.5'), 'o-mari', { interestRate: 3.5 }],
-      ['Allowance card', (d) => d.getByRole('radio', { name: 'Teal' }).click(), 'o-pay', { color: '#01A3A4' }],
+      ['Allowance card', async (d) => { await typeBox(d).click(); await d.getByRole('option', { name: /^Savings/ }).click(); }, 'o-pay', { type: 'savings' }],
     ])) {
       await test.step(JSON.stringify(changed), async () => {
         await openEdit(page, name);
@@ -408,10 +552,15 @@ test.describe('wallets an older Baon saved', () => {
   test('a wallet below ₱0 can be matched to what is really there', async ({ page }) => {
     await go(page, 'Me');
     await openEdit(page, 'Maya');
-    const dialog = editing(page, 'Maya'), real = dialog.getByLabel('Real balance');
-    await expect(real).toHaveValue('');
-    await real.fill('0');
+    const dialog = editing(page, 'Maya');
+    await showsReal(dialog, '−₱20');
+    await button(dialog, 'Remove wallet').click();
+    await expect(dialog.getByRole('alert')).toContainText('A wallet below ₱0 can’t be removed.');
+    await button(dialog, 'Change balance').click();
+    await typeAmount(dialog, '0');
+    await showsReal(dialog, '₱0');
     await saveOf(dialog).click();
+    await button(dialog, 'Not logged').click();
     await expect(toast(page)).toContainText('Maya updated · +₱20');
     await money(page, '₱200');
   });
@@ -442,8 +591,11 @@ async function walk(page, sizes) {
         await nameBox(dialog).fill('My school cooperative account');
         await dialog.getByRole('radio', { name: 'Yellow' }).click();
         await fits(dialog, save, where('step 3, unknown name'));
-        const card = await dialog.getByRole('article').boundingBox();
-        expect(Math.round(card?.width ?? 0)).toBe(200);
+        await kind(dialog, 'E-wallet').click();
+        await expect(save).toBeEnabled();
+        const cardWidth = async (d) => Math.round((await d.getByRole('article').boundingBox())?.width ?? 0);
+        const wide = await cardWidth(dialog);
+        if (height >= 667) expect(wide, where('card')).toBe(width >= 640 ? 292 : 300);
         await nameBox(dialog).fill('GCash 2');
         await save.click();
         await expect(dialog.getByRole('alert')).toContainText('different account');
@@ -454,8 +606,18 @@ async function walk(page, sizes) {
         await openEdit(page, 'GCash');
         const edit = editing(page, 'GCash');
         await fits(edit, saveOf(edit), where('edit'));
-        await edit.getByLabel('Real balance').fill('1234600');
+        if (height >= 667) expect(await cardWidth(edit), where('both cards')).toBe(wide);
+        await typeBox(edit).click();
+        for (const name of ['Spending', 'Savings']) await expect(edit.getByRole('option', { name: new RegExp(`^${name}`) })).toBeInViewport({ ratio: 0.99 });
+        await expect(edit.getByRole('listbox').getByText('What is it for?', { exact: true }))[width >= 640 ? 'toBeHidden' : 'toBeVisible'](); // the sheet's title, on phones only
+        await page.keyboard.press('Escape'); // closes the list, not the window
+        await expect(typeBox(edit)).toBeFocused();
+        await typeAmount(edit, '1234600');
+        await showsReal(edit, '₱1,234,600');
         await fits(edit, saveOf(edit), where('edit, higher'));
+        await saveOf(edit).click();
+        await fits(edit, button(edit, 'Interest'), where('edit, why it is higher'));
+        await button(edit, 'Calculator').click();
       });
     }
   }
@@ -487,6 +649,28 @@ test.describe('desktop', () => {
     await setUp(page, context);
     await addWallet(page, 'GCash', '1234567.89');
     await walk(page, [[1440, 900]]);
+  });
+
+  test('Edit wallet with a keyboard: a number replaces the balance, + adds to it, and Enter saves', async ({ page, context }) => {
+    await setUp(page, context);
+    await addWallet(page, 'GCash', '200');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await live(walletOf(page), 'button', 'Show cards').click();
+    const pencil = live(walletOf(page), 'button', 'Edit GCash'), dialog = editing(page, 'GCash');
+    await pencil.click();
+    await settled(dialog);
+    await page.keyboard.type('15');
+    await showsReal(dialog, '₱15');
+    await page.keyboard.press('Escape');
+    await pencil.click();
+    await settled(dialog);
+    await page.keyboard.type('-50');
+    await showsReal(dialog, '₱150');
+    await nameBox(dialog).fill('GCash 2'); // digits in a box stay there
+    await showsReal(dialog, '₱150');
+    await nameBox(dialog).press('Enter');
+    await expect(toast(page)).toContainText('GCash 2 updated · −₱50');
+    await expect(dialog).toBeHidden();
   });
 
   test('keyboard only: type, Enter goes on, and focus returns to the button that opened it', async ({ page, context }) => {

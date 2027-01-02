@@ -98,7 +98,7 @@ export function PayDialog({ payable, onClose }: { payable: Payable; onClose: () 
   }
 
   return (
-    <EntrySheet centered dialog={dialog} label={p.title} top={p.title} onClose={onClose} calculator={calculator}>
+    <EntrySheet dialog={dialog} label={p.title} top={p.title} onClose={onClose} calculator={calculator}>
       <EntryForm {...{ amount, calculator, busy, error, setError }} question={tr('How much?')} onSubmit={submit}
         wallet={<WalletPicker label={p.walletLabel} word={p.takesIn ? tr('into') : tr('from')} wallets={spending} value={walletId} onChange={setWalletId} balanceOf={balanceOf}
           money={moneyAfter(spending.find((w) => w.id === walletId), p.takesIn ? 1 : -1, centavos)} />}

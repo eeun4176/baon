@@ -17,17 +17,19 @@ export const isTouch = () => window.matchMedia('(pointer: coarse)').matches
 /**
  * The amount being typed. The whole `dialog` listens, so typing works without clicking the amount first.
  * `typing`: false while another step is showing; `onEdit`: clears old errors;
- * `onEnter`: saves or goes on.
+ * `onEnter`: saves or goes on; `replaces`: the first digit takes the place of `start`, while + or − adds to it.
  */
-export function useAmount({ dialog, start = '', typing = true, onEdit, onEnter }: {
+export function useAmount({ dialog, start = '', typing = true, replaces = false, onEdit, onEnter }: {
   dialog: RefObject<HTMLDialogElement | null>
   start?: string
   typing?: boolean
+  replaces?: boolean
   onEdit: () => void
   onEnter: () => void
 }) {
   const [text, setText] = useState(start) // what's typed: "15.5" or a sum like "200+10%"
   const [hot, setHot] = useState<Key | null>(null) // the key just typed on a keyboard
+  const fresh = useRef(replaces) // nothing typed yet
   const tabbed = useRef(false) // moving with the Tab key: Enter then presses the focused button instead of saving
 
   const value = total(text)
@@ -37,7 +39,9 @@ export function useAmount({ dialog, start = '', typing = true, onEdit, onEnter }
   /** Applies a number pad key and clears any old error. */
   function press(key: Key) {
     onEdit()
-    setText((t) => (key === '=' && amountCentavos(t) === null ? t : pressKey(t, key))) // "=" never folds into an answer that can't be saved
+    const over = fresh.current && /^[\d.]/.test(key)
+    fresh.current = false
+    setText((t) => over ? pressKey('', key) : (key === '=' && amountCentavos(t) === null ? t : pressKey(t, key))) // "=" never folds into an answer that can't be saved
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {

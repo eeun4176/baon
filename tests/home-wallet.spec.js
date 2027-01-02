@@ -581,6 +581,7 @@ test('removing the only wallet still showing does not reveal the total of the hi
   await page.goto('/me');
   await page.getByRole('button', { name: /^Edit BPI/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove wallet' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('/');
   await expect(live(wallet, 'button', 'Show cards')).toHaveCount(1);

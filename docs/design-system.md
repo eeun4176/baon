@@ -98,12 +98,14 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Segmented` | Tabs inside a page |
 | `Icon` | Lucide icons; only the ones listed in `kit.tsx` are bundled |
 | `Modal` (`ui/Modal.tsx`) | Pop-up for messages and short forms: a bottom sheet on phones, a centered dialog on desktop |
-| `Sheet` (`ui/Sheet.tsx`) | The window of Add, Add to Plan and the wallet pop-ups: on phones its top and its button stay in place and only the middle scrolls; on a low wide screen the whole window scrolls. Wider screens: Add wallet and Pay are centered (`CENTERED`); the ones whose height changes with their tabs hang from the top (`HANGS`) |
-| `EntrySheet`, `EntryForm` (`add/EntryForm.tsx`) | The layout Add, Add to Plan and Plan's Pay share: tabs, amount, wallet, fields, calculator, button. `TextBox`, `DateBox` and `MoreButton` (`add/EntryFields.tsx`) are its boxes |
+| `Sheet` (`ui/Sheet.tsx`) | The window of Add, Add to Plan and the wallet pop-ups: on phones its top and its button stay in place and only the middle scrolls; on a low wide screen the whole window scrolls. Wider screens: always centered |
+| `EntrySheet`, `EntryForm` (`add/EntryForm.tsx`) | The layout Add, Add to Plan, Plan's Pay and Edit wallet share: tabs or a title, amount and wallet (or a wallet's card), fields, calculator, button. `TextBox`, `DateBox` and `MoreButton` (`add/EntryFields.tsx`) are its boxes |
 | `WalletPicker` (`add/WalletPicker.tsx`) | Picks a wallet: a pill under the amount, or a box in Move |
+| `ListPanel`, `useListbox` (`ui/Listbox.tsx`, `ui/useListbox.ts`) | The open list of a dropdown with pictures: under its button, or a small sheet on phones. Used by `WalletPicker` and "What is it for?" in Edit wallet |
 | `useDialog` (`ui/useDialog.ts`) | What both do the same: Esc or a press outside closes, and focus goes back to the button that opened it |
-| `AmountDisplay`, `Calculator`, `useAmount` (`add/`) | The big amount and the one calculator, shared by Add, Add to Plan, Pay and Add wallet |
-| `CardTile` (`home/CardTile.tsx`) | A wallet as a card on Home, and live in the wallet pop-ups |
+| `AmountDisplay`, `Calculator`, `useAmount` (`add/`) | The big amount and the one calculator, shared by Add, Add to Plan, Pay and the wallet pop-ups |
+| `CardTile` (`home/CardTile.tsx`) | A wallet as a card on Home |
+| `LiveCard` (`home/LiveCard.tsx`) | The large card of the wallet pop-ups, which changes while the student types |
 | `useDropdown` (`ui/useDropdown.ts`) | Open/closed state for a small menu under a button; a click elsewhere or Esc closes it |
 | `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
 | `EmptyState` (`home/EmptyState.tsx`) | A section of Home or Plan with no data yet: a drawing, a title, one sentence, and a button (a link or an action) that starts it. `row` puts the text beside the drawing |

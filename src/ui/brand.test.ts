@@ -95,11 +95,11 @@ describe('walletGroup', () => {
   ])('%s → %s', (name, group) => {
     expect(walletGroup({ id: 'w1', name })).toBe(group)
   })
-  it('an unknown name goes where the student said; a known one decides for itself', () => {
+  it('a wallet goes where the student said, even when Baon knows the name', () => {
     expect(walletGroup({ id: 'w1', name: 'Rural Bank ng Bayan', group: 'banks' })).toBe('banks')
     expect(walletGroup({ id: 'w1', name: 'Palawan', group: 'ewallets' })).toBe('ewallets')
     expect(walletGroup({ id: 'w1', name: 'Palawan', group: undefined })).toBe('other')
-    expect(walletGroup({ id: 'w1', name: 'GCash', group: 'banks' })).toBe('ewallets')
+    expect(walletGroup({ id: 'w1', name: 'GCash', group: 'banks' })).toBe('banks')
     expect(walletGroup({ id: 'cash', name: 'Pitaka', group: 'banks' })).toBe('cash')
   })
   it('Cash is cash by its id, whatever the student names it', () => {

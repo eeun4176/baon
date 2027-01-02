@@ -39,14 +39,16 @@ export async function startWallet(page, pesos, type = 'Spending') {
   return dialog;
 }
 
-/** The name box of a wallet pop-up ("Quick names" is a label too). */
+/** The name box of a wallet pop-up. */
 export const nameBox = (dialog) => dialog.getByRole('textbox', { name: 'Name', exact: true });
 
-/** Adds a wallet: what it's for, its amount and its name. */
+/** Adds a wallet: what it's for, its amount and its name. A name Baon doesn't know is added as a bank. */
 export async function addWallet(page, name, pesos, type = 'Spending') {
   const dialog = await startWallet(page, pesos, type);
   await nameBox(dialog).fill(name);
-  await dialog.getByRole('button', { name: 'Add wallet', exact: true }).click();
+  const add = dialog.getByRole('button', { name: 'Add wallet', exact: true });
+  if (await add.isDisabled()) await dialog.getByRole('button', { name: /^Bank/ }).click();
+  await add.click();
   await expect(dialog).toBeHidden();
 }
 

@@ -254,7 +254,7 @@ export function AppShell() {
         </Link>
       </nav>
 
-      {addOpen && <QuickAdd key={params.get('edit') ?? 'new'} editId={params.get('edit')} startMode={params.get('mode')} onClose={addDialog.close} />}
+      {addOpen && <QuickAdd key={params.get('edit') ?? 'new'} editId={params.get('edit')} startMode={params.get('mode')} startFrom={params.get('from')} onClose={addDialog.close} />}
     </div>
   )
 }
