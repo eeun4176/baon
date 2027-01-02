@@ -9,9 +9,10 @@
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, BanknoteArrowDown, BanknoteArrowUp, Book, Bus, Calculator, Calendar, CalendarClock, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CirclePause, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
-  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Printer, RefreshCw,
+  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpRight, Banknote, Book, Bus, Calculator, Calendar, CalendarClock, CalendarDays, ChartPie, Check, CircleCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleEllipsis, CircleHelp, CirclePause, CloudUpload, Coffee, CornerDownLeft, Database, Delete, Divide, Download,
+  Ellipsis, EllipsisVertical, Equal, Eye, EyeOff, FileText, Flame, Gift, GraduationCap, GripVertical, HandCoins, HardDrive, HeartPulse, History, House, Info, Landmark, LayoutGrid, List, Lock, LogOut, Mail, Minus, Monitor, Moon, Palette, PartyPopper, PanelLeftClose, Pause, Pencil, PencilLine, Percent, Plus, Pointer, Printer, RefreshCw,
   Search, Share2, Shield, ShieldCheck, ShoppingBag, Star, Tag, Smartphone, Sun, Ticket, Trash2, Trophy, User, UserRound, UserRoundPen, Users, UsersRound, Utensils, Wallet, X,
+  PiggyBank,
 } from 'lucide-react'
 import { formatPeso } from '../ledger/money.ts'
 
@@ -53,12 +54,13 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: strin
 }
 
 /** Pill segmented control (design: List · Charts, Expense · Allowance · Move · Save). */
-export function Segmented<T extends string>({ options, value, onChange, label, className = '' }: {
+export function Segmented<T extends string>({ options, value, onChange, label, className = '', disabled }: {
   options: readonly (readonly [T, string])[]
   value: T
   onChange: (v: T) => void
   label: string
   className?: string
+  disabled?: boolean
 }) {
   return (
     // Tabs grow from their own text width (not equal columns), so a long label like
@@ -70,8 +72,9 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
           type="button"
           role="tab"
           aria-selected={value === id}
+          disabled={disabled}
           onClick={() => onChange(id)}
-          className={`min-h-11 flex-auto rounded-full px-2 text-sm font-extrabold whitespace-nowrap min-[360px]:px-2.5 min-[400px]:text-[0.9375rem] sm:px-4 sm:text-base ${value === id ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+          className={`min-h-11 flex-auto rounded-full px-2 text-sm font-extrabold whitespace-nowrap min-[360px]:px-2.5 min-[400px]:text-[0.9375rem] disabled:opacity-60 sm:px-4 sm:text-base ${value === id ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
         >
           {text}
         </button>
@@ -158,7 +161,7 @@ export function BigMoney({ centavos, className = '' }: { centavos: number; class
 }
 
 /**
- * Split bar (Home "left vs held back", Plan "school vs utang"): one rounded pill per part,
+ * Split bar (Home "left vs held back", Plan "ready vs not set aside"): one rounded pill per part,
  * sized by its amount, with a small gap between, so each part ends in a round cap.
  * Parts of ₱0 are left out. `label` is what screen readers hear instead of the picture.
  */
@@ -174,9 +177,9 @@ export function SplitBar({ parts, label, className = 'h-3' }: { parts: { amount:
   )
 }
 
-/** Small heads-up chip: amber for "Limit reached", "Due today", "2 days late"; gray for the rest. */
-export function Pill({ children, tone = 'gray', className = '' }:{ children: ReactNode; tone?: 'gray' | 'amber' | 'dark' | 'blue'; className?: string }) {
-  const color = { gray: 'bg-page text-ink/80', amber: 'bg-amber-tint text-amber', dark: 'bg-ink text-card', blue: 'bg-blue-tint text-blue' }[tone]
+/** Small heads-up chip: amber for "Over today"; gray for the rest. */
+export function Pill({ children, tone = 'gray', className = '' }:{ children: ReactNode; tone?: 'gray' | 'amber'; className?: string }) {
+  const color = { gray: 'bg-page text-ink/80', amber: 'bg-amber-tint text-amber' }[tone]
   return <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-extrabold whitespace-nowrap ${color} ${className}`}>{children}</span>
 }
 
@@ -241,8 +244,6 @@ const ICONS = {
   'arrow-up-right': ArrowUpRight,
   'arrow-down-right': ArrowDownRight,
   'arrow-left-right': ArrowLeftRight,
-  'banknote-arrow-up': BanknoteArrowUp,
-  'banknote-arrow-down': BanknoteArrowDown,
   info: Info,
   pause: Pause,
   'circle-pause': CirclePause,
@@ -269,6 +270,7 @@ const ICONS = {
   'graduation-cap': GraduationCap,
   bank: Landmark,
   piggy: HandCoins,
+  'piggy-bank': PiggyBank,
   download: Download,
   drive: HardDrive,
   sun: Sun,
@@ -290,6 +292,7 @@ const ICONS = {
   grid: LayoutGrid,
   list: List,
   banknote: Banknote,
+  pointer: Pointer,
 } as const
 
 /** Icon name type, for components that take an icon as a prop. */

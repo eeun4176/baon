@@ -1,7 +1,6 @@
 /*
  * HeadsUp.tsx · Home's "Heads up" card: what needs attention now, 3 at most.
- *   - first, school expenses and repeating items (load promo, subscription, rent) due within 3 days or
- *     overdue, and not paid yet
+ *   - first, bills and school expenses due within 3 days or overdue, and not paid yet
  *   - then category limits that are almost or fully used (80% and up), with a bar
  * With nothing due, it says so and offers to add a bill. Plan has the full lists.
  */
@@ -9,7 +8,7 @@ import { categoryLabel } from '../add/categories.ts'
 import { daysBetween } from '../budget/days.ts'
 import { formatPeso } from '../ledger/money.ts'
 import { limitStatuses } from '../plan/limits.ts'
-import { dueSoon, templateLabel } from '../plan/school.ts'
+import { categoryOf, dueSoon, kindOf, templateLabel, type SchoolExpense } from '../plan/school.ts'
 import { useSession } from '../session.ts'
 import { CategoryTile } from './CategoryTile.tsx'
 import { BellArt, EmptyState } from './EmptyState.tsx'
@@ -27,12 +26,18 @@ function whenDue(dueDate: string, today: string): string {
   return days > 0 ? tr('In {0} days', days) : tr('{0} days late', -days)
 }
 
+/** "Bill", or what kind of school expense: "Org / class fee", or "School" for one without a template. */
+function kindText(item: SchoolExpense): string {
+  if (kindOf(item) === 'bill') return tr('Bill')
+  return item.template === 'other' ? tr('School') : templateLabel(item.template)
+}
+
 /** The "Heads up" card: due items first, then limits ("All quiet" when all is well). */
 export function HeadsUp({ today }: { today: string }) {
   const { schoolExpenses, limits, transactions } = useSession()
   const rows = [
     ...dueSoon(schoolExpenses, transactions, today).map((i) => ({
-      id: i.id, categoryId: 'school', title: i.title, sub: templateLabel(i.template), // paying one logs it under School
+      id: i.id, categoryId: categoryOf(i), title: i.title, sub: kindText(i), // paying one logs it under that category
       amount: formatPeso(i.estimatedCentavos), status: whenDue(i.dueDate, today), late: i.dueDate < today, used: 0,
     })),
     ...limitStatuses(limits, transactions).filter((s) => s.level !== 'ok').map((s) => ({

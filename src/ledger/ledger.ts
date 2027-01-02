@@ -45,6 +45,7 @@ export const WalletSchema = z.object({
   goalDate: z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), // savings only: reach it by (optional)
   color: z.optional(z.string().check(z.regex(/^#[0-9a-f]{6}$/i))), // card color the student picked; missing = from the name (ui/brand.ts)
   design: z.optional(z.string().check(z.maxLength(20))), // card design (ui/walletLook.ts); any short text, so one from a newer Baon can't stop the wallets from loading
+  group: z.optional(z.enum(['banks', 'ewallets'])), // where Home lists it, asked only when the name isn't a bank or e-wallet Baon knows (ui/brand.ts)
   archived: z.boolean(),
 })
 export type Wallet = z.infer<typeof WalletSchema>
@@ -114,6 +115,14 @@ export function renamedOldSavings(wallets: Wallet[]): Wallet | null {
   return old && !taken ? { ...old, name: SAVINGS_NAME } : null
 }
 
+/** Why a wallet can't switch between Spending and Savings, in plain words, or null when it can: switching would break its old moves, its goal or the budget. */
+export function typeLock(wallet: Wallet, txs: Transaction[]): string | null {
+  if (wallet.id === 'cash') return tr('Cash is always for spending.')
+  if (wallet.id === 'savings') return tr('Your first savings wallet stays as Savings.')
+  if (wallet.goalCentavos) return tr('It has a savings goal.')
+  return txs.some((tx) => tx.walletId === wallet.id || tx.toWalletId === wallet.id) ? tr('It already has entries.') : null
+}
+
 /** Kinds that move money between two of the student's own wallets. */
 const MOVES = new Set<Transaction['kind']>(['transfer', 'save', 'withdraw'])
 
@@ -180,6 +189,19 @@ export function balances(wallets: Wallet[], txs: Transaction[]): Map<string, num
     }
   }
   return result
+}
+
+/**
+ * "Match my balance": the one entry that brings Baon's `balance` to the `real` one (centavos), or null when nothing changed.
+ * Never for Cash: money missing there is spending to log. Only money that went up can be interest (ask tooMuchInterest first).
+ */
+export function balanceFix({ wallet, balance, real, reason, now = new Date() }: { wallet: Pick<Wallet, 'id'>; balance: number; real: number; reason: 'interest' | 'unlogged'; now?: Date }): Transaction | null {
+  const diff = real - balance
+  if (!diff || wallet.id === 'cash') return null
+  return {
+    id: crypto.randomUUID(), kind: diff > 0 ? 'adjust-up' : 'adjust-down', amountCentavos: Math.abs(diff), walletId: wallet.id, occurredAt: now.toISOString(),
+    ...(diff > 0 && reason === 'interest' ? { reason } : {}),
+  }
 }
 
 /**

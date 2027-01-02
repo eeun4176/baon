@@ -1,9 +1,9 @@
 /*
  * WalletSection.tsx · Home's wallet, in one of three states:
  *   closed     a stack of bills and cards in a pocket; hover or keyboard focus spreads them (index.css)
- *              without moving the page. Total, hide balances, Move money, Customize.
+ *              without moving the page. Above it "Wallets" and a plus (AddWallet.tsx). Total, hide balances, Move money, Customize.
  *   open       Cash as a bill, then Banks / E-wallets / Other, as cards (grid) or rows (list). Groups fold;
- *              their totals stay. Missing banks or e-wallets show a dashed "Add" tile. Each balance can be hidden. On phones, Customize and grid/list are in a ⋮ menu.
+ *              their totals stay. Missing banks or e-wallets show a dashed "Add" tile, and "Add wallet" is at the end. Each wallet has a pencil (EditWallet.tsx), and its balance can be hidden. On phones, Customize and grid/list are in a ⋮ menu.
  *   customize  CustomizeWallet.tsx; Done goes back to closed or open, whichever it came from.
  * All three stay in the page so they can animate; the ones not shown are inert (no Tab, no screen reader).
  * Grid/list, folded groups and hidden balances are saved in walletPrefs; after a reload it starts closed.
@@ -17,9 +17,13 @@ import { walletGroup } from '../ui/brand.ts'
 import { Icon, type IconName } from '../ui/kit.tsx'
 import { useDropdown } from '../ui/useDropdown.ts'
 import { cardPaint, pursePaint } from '../ui/walletLook.ts'
+import { AddWallet } from './AddWallet.tsx'
+import { CardTile } from './CardTile.tsx'
 import { CustomizeWallet } from './CustomizeWallet.tsx'
+import { EditWallet } from './EditWallet.tsx'
 import { Bill, Pocket } from './WalletArt.tsx'
 import { backOf, SLIP_TILT, walletIcon } from './walletParts.ts'
+import { amountSize, kindOf } from './walletText.ts'
 import { allHidden, isHidden, MASK, toggleHidden, toggleHideAll } from './walletPrefs.ts'
 import { tr } from '../i18n/i18n.ts'
 
@@ -47,14 +51,8 @@ function MoveLink({ className }: { className: string }) {
   )
 }
 
-/** Text size for an amount: smaller when it's long, so ₱9,999,999.99 still fits. */
-const amountSize = (text: string, [normal, long, longest]: [string, string, string]) => (text.length <= 8 ? normal : text.length <= 10 ? long : longest)
-
 // The open wallet's total shares its line with three buttons: smaller below 360px.
 const OPEN_TOTAL: [string, string, string] = ['text-2xl min-[22.5rem]:text-[1.875rem]', 'text-xl min-[22.5rem]:text-[1.625rem]', 'text-[0.9375rem] min-[22.5rem]:text-xl']
-
-/** "Spending" or "Savings". */
-const kindOf = (w: Wallet) => (w.type === 'savings' ? tr('Savings') : tr('Spending'))
 
 /** Home's wallet section. */
 export function WalletSection() {
@@ -62,6 +60,8 @@ export function WalletSection() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [target, setTarget] = useState('wallet') // what Customize changes: 'wallet' or a wallet's id
+  const [adding, setAdding] = useState<{ group?: Wallet['group'] } | null>(null) // the Add wallet pop-up; `group`: from a dashed tile
+  const [changing, setChanging] = useState<Wallet | null>(null) // the wallet in the Edit wallet pop-up
   const mode = editing ? 'edit' : open ? 'open' : 'closed'
 
   const all = balances(wallets, transactions)
@@ -69,7 +69,7 @@ export function WalletSection() {
   const cash = shown.find((w) => walletGroup(w) === 'cash')
   const groups = GROUPS.map(([id, name]) => ({ id, name, items: shown.filter((w) => walletGroup(w) === id) })).filter((g) => g.items.length)
   const cards = groups.flatMap((g) => g.items)
-  const missing = GROUPS.map(([id]) => id).filter((id) => id !== 'other' && !groups.some((g) => g.id === id))
+  const missing = (['banks', 'ewallets'] as const).filter((id) => !groups.some((g) => g.id === id))
   const layout = prefs.view === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(max(30%,10.375rem),1fr))] gap-3' : 'flex flex-col gap-2'
 
   const amountOf = (w: Wallet) => (isHidden(prefs, w.id) ? MASK : formatPeso(all.get(w.id) ?? 0))
@@ -105,6 +105,9 @@ export function WalletSection() {
         onClick={() => saveWalletPrefs(toggleHidden(prefs, w.id, shown.map((x) => x.id)))} className={className} />
     )
   }
+  const editButton = (w: Wallet, size: 'sm' | 'md', className: string) => (
+    <RoundButton size={size} label={tr('Edit {0}', w.name)} icon="pencil" iconClass="size-[0.9375rem]" onClick={() => setChanging(w)} className={className} />
+  )
   const fold = (state: typeof mode) => ({ className: 'fold', 'data-on': mode === state || undefined, inert: mode !== state })
 
   // Closed wallet: the front card is always at the same spot; the ones behind it are 13px higher each.
@@ -115,8 +118,16 @@ export function WalletSection() {
     <section ref={section} aria-label={tr('Wallets')} className="animate-rise scroll-mt-4">
       {/* ── Closed ── */}
       <div {...fold('closed')}>
-        <div>
-          <div className="flex justify-center pt-[2.125rem] pb-[1.6875rem]">
+        {/* The title sits in the room above the wallet. Where the wallet is nearly as wide as the page and can be hovered,
+            its bills would rise over the title, so there it gets more room. */}
+        <div className="@container relative">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-1.5">
+            <h2 className="text-[1.0625rem] font-black">{tr('Wallets')}</h2>
+            <button type="button" onClick={() => setAdding({})} aria-label={tr('Add wallet')} title={tr('Add wallet')} className="pointer-events-auto relative grid size-9 place-items-center rounded-full text-blue before:absolute before:-inset-1.5 hover:bg-card">
+              <Icon name="plus" className="size-[1.125rem]" />
+            </button>
+          </div>
+          <div className="flex justify-center pt-[2.125rem] pb-[1.6875rem] [@media(hover:hover)]:@max-[35.5rem]:pt-[5.125rem]">
             <div className="purse relative h-[14.625rem] w-full max-w-[25rem]">
               <span className="absolute inset-x-0 top-[2.875rem] bottom-0 rounded-[2.125rem]" style={{ background: backOf(purse) }} />
               <button type="button" onClick={() => setOpen(true)} aria-label={tr('Open wallet')} title={tr('Open wallet')} className="absolute inset-x-0 top-0 h-[8.625rem] text-left text-white active:scale-100!">
@@ -150,7 +161,7 @@ export function WalletSection() {
                 <RoundButton label={tr('Customize wallet and cards')} icon="palette" iconClass="size-4" size="md" onClick={() => customize('wallet')} className="absolute! right-6 bottom-[4.5rem] bg-current/12" />
                 <div className="absolute inset-x-0 bottom-5 flex items-end justify-between gap-2.5 pr-[1.375rem] pl-[1.625rem]">
                   <div className="min-w-0">
-                    <span className={`block text-[0.8125rem] font-extrabold ${prefs.look.color ? '' : 'opacity-75'}`}>{tr('Wallets')}</span>
+                    <span className={`block text-[0.8125rem] font-extrabold ${prefs.look.color ? '' : 'opacity-75'}`}>{tr('Total')}</span>
                     <span className="flex items-center gap-1.5">
                       <span className={`leading-tight font-black tracking-[-0.03em] whitespace-nowrap ${amountSize(total, ['text-[2rem]', 'text-[clamp(1.125rem,6vw,1.5rem)]', 'text-[clamp(0.75rem,3.9vw,1.125rem)]'])}`}>{total}</span>
                       {hideAllButton(prefs.look.color ? '' : 'opacity-75')}
@@ -197,7 +208,7 @@ export function WalletSection() {
               </div>
             </div>
 
-            {cash && <CashRow wallet={cash} amount={amountOf(cash)} list={prefs.view === 'list'}>{hideButton(cash, 'md', 'text-muted')}</CashRow>}
+            {cash && <CashRow wallet={cash} amount={amountOf(cash)} list={prefs.view === 'list'}>{hideButton(cash, 'md', 'text-muted')}{editButton(cash, 'md', 'text-muted')}</CashRow>}
 
             {groups.map((g) => {
               const folded = prefs.folded.includes(g.id)
@@ -218,8 +229,8 @@ export function WalletSection() {
                         {g.items.map((w, i) => (
                           <li key={w.id} className="min-w-0">
                             {prefs.view === 'grid'
-                              ? <CardTile wallet={w} amount={amountOf(w)} place={i} delay={90 + cards.indexOf(w) * 55} onCustomize={() => customize(w.id)}>{hideButton(w, 'sm')}</CardTile>
-                              : <CardRow wallet={w} amount={amountOf(w)}>{hideButton(w, 'md', 'text-muted')}</CardRow>}
+                              ? <CardTile wallet={w} amount={amountOf(w)} place={i} delay={90 + cards.indexOf(w) * 55} corner={editButton(w, 'sm', 'bg-current/20')}>{hideButton(w, 'sm')}</CardTile>
+                              : <CardRow wallet={w} amount={amountOf(w)}><span className="flex shrink-0">{hideButton(w, 'md', 'text-muted')}{editButton(w, 'md', 'text-muted')}</span></CardRow>}
                           </li>
                         ))}
                       </ul>
@@ -232,13 +243,16 @@ export function WalletSection() {
             {missing.length > 0 && (
               <div className={layout}>
                 {missing.map((id) => (
-                  <Link key={id} to="/me" className={`flex items-center justify-center gap-2 rounded-[1.25rem] border-[2.5px] border-dashed border-bar text-sm font-black text-muted hover:text-ink ${prefs.view === 'grid' ? 'aspect-[1.586] flex-col' : 'min-h-14'}`}>
+                  <button key={id} type="button" onClick={() => setAdding({ group: id })} className={`flex items-center justify-center gap-2 rounded-[1.25rem] border-[2.5px] border-dashed border-bar text-sm font-black text-muted hover:text-ink ${prefs.view === 'grid' ? 'aspect-[1.586] flex-col' : 'min-h-14'}`}>
                     <span className={`grid place-items-center text-blue ${prefs.view === 'grid' ? 'size-9 rounded-full bg-card' : ''}`}><Icon name="plus" className="size-[1.1875rem]" /></span>
                     {id === 'banks' ? tr('Add a bank') : tr('Add an e-wallet')}
-                  </Link>
+                  </button>
                 ))}
               </div>
             )}
+
+            <button type="button" onClick={() => setAdding({})} className="flex h-[44px] items-center gap-2 self-center rounded-full bg-pebble-2 pr-5 pl-4 text-[15px] font-black hover:bg-bar">
+              <Icon name="plus" className="size-[1.125rem]" /> {tr('Add wallet')}</button>
           </div>
         </div>
       </div>
@@ -249,6 +263,9 @@ export function WalletSection() {
           <CustomizeWallet cards={cards} amountOf={amountOf} total={total} target={target} onTarget={setTarget} onDone={() => setEditing(false)} />
         </div>
       </div>
+
+      {adding && <AddWallet startGroup={adding.group} onClose={() => setAdding(null)} />}
+      {changing && <EditWallet fromHome wallet={changing} onClose={() => setChanging(null)} />}
     </section>
   )
 }
@@ -274,13 +291,13 @@ function WalletMenu({ view, onView, onCustomize }: { view: 'grid' | 'list'; onVi
   )
 }
 
-type PartProps = { wallet: Wallet; amount: string; children: ReactNode } // children: the hide button
+type PartProps = { wallet: Wallet; amount: string; children: ReactNode } // children: the hide and edit buttons
 
 /** Cash: a pile of bills, not a card. `list` = the smaller row. */
 function CashRow({ wallet, amount, list, children }: PartProps & { list: boolean }) {
   return (
-    <div className={`flex items-center rounded-[1.25rem] ${list ? 'gap-3.5 py-2.5 pr-2.5 pl-3' : 'gap-3.5 py-4 pr-3 pl-4 lg:gap-[1.125rem] lg:pl-5'}`} style={{ background: 'var(--cash-bg)' }}>
-      <span aria-hidden="true" className={`relative shrink-0 ${list ? 'w-13' : 'w-[clamp(4.5rem,24%,9.125rem)]'}`}>
+    <div className={`flex items-center rounded-[1.25rem] ${list ? 'gap-3.5 py-2.5 pr-2.5 pl-3' : 'gap-3.5 py-4 pr-3 pl-4 max-[22.4375rem]:gap-2 max-[22.4375rem]:pr-1 max-[22.4375rem]:pl-3 lg:gap-[1.125rem] lg:pl-5'}`} style={{ background: 'var(--cash-bg)' }}>
+      <span aria-hidden="true" className={`relative shrink-0 ${list ? 'w-13' : 'w-[clamp(4.5rem,24%,9.125rem)] max-[22.4375rem]:w-12'}`}>
         {['absolute inset-0 -rotate-7', 'absolute inset-0 rotate-5', 'relative -rotate-1'].map((pose) => <Bill key={pose} className={`${pose} drop-shadow-[0_2px_3px_rgb(18_60_35/0.28)]`} />)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -292,37 +309,6 @@ function CashRow({ wallet, amount, list, children }: PartProps & { list: boolean
         {children}
       </span>
     </div>
-  )
-}
-
-/** Grid view: one wallet as a card. `place` in its group and `delay` (ms) shape how it flies in. */
-function CardTile({ wallet, amount, place, delay, onCustomize, children }: PartProps & { place: number; delay: number; onCustomize: () => void }) {
-  const paint = cardPaint(wallet)
-  const label = tr('Customize {0}', wallet.name)
-  return (
-    <article
-      className="wallet-card group relative flex aspect-[1.586] flex-col justify-between overflow-hidden rounded-[1.25rem] p-3.5 shadow-[0_14px_24px_-16px_rgb(29_31_30/0.65)]"
-      style={{ background: paint.background, color: paint.text, '--from-x': `${(1 - (place % 3)) * 104}%`, '--tilt': `${[-9, 6, -5][place % 3]}deg`, '--delay': `${delay}ms` } as CSSProperties}
-    >
-      <div className="flex items-start justify-between gap-1.5">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="grid size-7 shrink-0 place-items-center rounded-[0.5625rem] bg-current/20"><Icon name={walletIcon(wallet)} className="size-[0.9375rem]" /></span>
-          <span className="min-w-0">
-            <span title={wallet.name} className="block truncate text-sm leading-tight font-black">{wallet.name}</span>
-            <span className="block text-[0.6875rem] leading-tight font-extrabold">{kindOf(wallet)}</span>
-          </span>
-        </span>
-        {/* Shown on hover or focus; always on touch screens. */}
-        <RoundButton size="sm" label={label} icon="palette" iconClass="size-[0.9375rem]" onClick={onCustomize} className="bg-current/20 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
-      </div>
-      <div>
-        <span className="flex items-center gap-1">
-          <span className={`leading-tight font-black tracking-[-0.02em] whitespace-nowrap ${amountSize(amount, ['text-[1.375rem]', 'text-lg', 'text-sm'])}`}>{amount}</span>
-          <span className="-my-1">{children}</span>
-        </span>
-        {wallet.interestRate && <span className="block text-[0.6875rem] leading-tight font-extrabold">{tr('{0}% a year', wallet.interestRate)}</span>}
-      </div>
-    </article>
   )
 }
 

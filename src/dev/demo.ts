@@ -15,6 +15,7 @@
  *     each with that day's budget (₱150), so the Ipon cast has 5+ days to work with
  *   - three entries for today, and for Home's "Heads up": a bill 1 day late, a set-aside due tomorrow
  *     and (only if you have no limits yet) a Food limit about 90% used
+ *   - a school expense due in 9 days with a part of its money set aside
  *   - utang: borrowed ₱200 from Rei (due in 3 days, ₱50 paid back), lent ₱150 to Kiel (overdue)
  * Entries have ids starting with "demo-"; the day records it created are listed in "demo-seed".
  */
@@ -81,8 +82,9 @@ async function add(vault: Vault, allowance: Allowance): Promise<string> {
   put({ id: 'demo-today-print', kind: 'expense', categoryId: 'school', amountCentavos: 500, occurredAt: now, note: 'Print' })
 
   for (const tx of entries) await saveTransaction(vault, tx, wallets) // same checks as the app
-  await saveSchoolExpense(vault, { id: 'demo-school-load', title: 'Load promo', template: 'other', estimatedCentavos: 9900, dueDate: addDays(today, -1), status: 'planned' })
+  await saveSchoolExpense(vault, { id: 'demo-school-load', title: 'Load promo', template: 'other', kind: 'bill', categoryId: 'load', estimatedCentavos: 9900, dueDate: addDays(today, -1), status: 'planned' })
   await saveSchoolExpense(vault, { id: 'demo-school-print', title: 'Thesis printing', template: 'printing', estimatedCentavos: 15000, dueDate: addDays(today, 1), status: 'setAside' })
+  await saveSchoolExpense(vault, { id: 'demo-school-org', title: 'Org fee', template: 'org', kind: 'school', categoryId: 'school', estimatedCentavos: 30000, dueDate: addDays(today, 9), status: 'planned', savedCentavos: 10000 })
 
   let foodLimit: number | undefined
   if (!Object.keys(await loadLimits(vault)).length) {

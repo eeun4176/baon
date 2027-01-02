@@ -7,7 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { fakeNeon } from './fake-neon.js';
-import { addExpense, amountsIn, live, setUp, settled, walletOf } from './steps.js';
+import { addExpense, addToPlan, amountsIn, live, setUp, settled, walletOf } from './steps.js';
 
 const SUNDAY = '2026-11-15', MONDAY = '2026-11-16', TUESDAY = '2026-11-17';
 const clockOn = (page, day) => page.clock.setFixedTime(new Date(`${day}T12:00:00+08:00`));
@@ -30,12 +30,7 @@ async function openHow(page) {
 /** On Plan: sets money aside for a school expense, ending on Home (by a fresh load, unless `goHome` does it another way). */
 async function holdBack(page, title, pesos, goHome = () => page.goto('/')) {
   await page.goto('/plan');
-  await page.getByRole('button', { name: 'School expense' }).click();
-  const item = page.getByRole('dialog', { name: 'New school expense' });
-  await item.getByLabel('What for?').fill(title);
-  await item.getByLabel('Amount').fill(pesos);
-  await item.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(item).toBeHidden();
+  await addToPlan(page, 'School', { 'What for?': title, Amount: pesos }); // due before the next baon, so "Set aside now" is on
   await goHome();
 }
 
@@ -206,6 +201,7 @@ test('the days left: today first and open; opening another day closes it, by mou
 // The allowance stays on Jan 5 and the clock moves closer to it: 7 days left, 6, 5 and 1.
 for (const [width, height] of [[320, 700], [390, 844], [1280, 800]]) {
   test(`${width}px: at most 5 days, from today on, in one row with every amount in full`, async ({ page, context }) => {
+    test.slow(); // four days, each with fresh page loads
     await page.setViewportSize({ width, height });
     await clockOn(page, '2026-12-29');
     await setUp(page, context, { next: '2027-01-05', cash: '56290' }); // ₱11,258 a day when 5 days are left
@@ -294,8 +290,10 @@ test('Held back closes when its last item goes away while the pop-up is open', a
 });
 
 test('the note about too much held back opens the pop-up too', async ({ page, context }) => {
-  await setUp(page, context, { cash: '30' });
+  // ₱50 set aside out of ₱100, then ₱70 logged for yesterday: ₱30 left. (Plan never sets aside more than there is.)
+  await setUp(page, context, { cash: '100' });
   await holdBack(page, 'Lab fee', '50');
+  await addExpense(page, 70, 'Food', 'Lunch test', SUNDAY);
   const icon = todayCard(page).getByRole('button', { name: '1 note for today', exact: true });
   const seeWhy = todayCard(page).getByRole('button', { name: 'See why', exact: true });
   for (const open of [() => seeWhy.click(), () => seeWhy.press('Enter')]) {

@@ -7,7 +7,7 @@
  * to unknown servers, no sideways scrolling on a phone, adding works with no internet.
  */
 import { test, expect } from '@playwright/test';
-import { addExpense, setUp } from './steps.js';
+import { addExpense, addLimit, addWallet, setUp } from './steps.js';
 
 test.describe('functional', () => {
   test('setup leads to Home with the right money left', async ({ page, context }) => {
@@ -69,11 +69,7 @@ test.describe('functional', () => {
     await setUp(page, context);
     const nav = page.getByRole('navigation', { name: 'Main' });
     await nav.getByRole('link', { name: 'Plan', exact: true }).click();
-    await page.getByRole('button', { name: 'Add a limit' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Category limits' });
-    await dialog.getByLabel(/^Food/).fill('100');
-    await dialog.getByRole('button', { name: 'Save limits' }).click();
-    await expect(dialog).toBeHidden();
+    await addLimit(page, 'Food', '100');
 
     await nav.getByRole('link', { name: 'Home', exact: true }).click();
     const headsUp = page.getByRole('region', { name: 'Heads up' });
@@ -125,11 +121,7 @@ test.describe('non-functional', () => {
     // A long wallet row once widened the whole Home page (it must scroll inside its card instead).
     await page.goto('/me');
     for (const name of ['GCash', 'Maya', 'BPI', 'SeaBank', 'GoTyme']) {
-      await page.getByRole('button', { name: 'Add a wallet' }).click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Name').fill(name);
-      await dialog.getByRole('button', { name: 'Add wallet' }).click();
-      await expect(dialog).toBeHidden();
+      await addWallet(page, name, '0');
     }
     const nav = page.getByRole('navigation', { name: 'Main' });
     for (const tab of ['Home', 'History', 'Plan', 'Me']) {

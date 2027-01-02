@@ -28,8 +28,10 @@ import { useStreak } from '../streak/useStreak.ts'
 import { BigMoney, Card, Icon, Page, Segmented } from '../ui/kit.tsx'
 import { WalletCard } from '../ui/WalletCard.tsx'
 import { Avatar } from './Avatar.tsx'
+import { AddWallet } from '../home/AddWallet.tsx'
+import { EditWallet } from '../home/EditWallet.tsx'
 import { DeleteAccountDialog } from './DeleteAccount.tsx'
-import { AllowanceDialog, WalletDialog } from './MeDialogs.tsx'
+import { AllowanceDialog } from './MeDialogs.tsx'
 import { imageToDataUrl } from './photo.ts'
 import { checkName, LEVELS, type Profile } from './profile.ts'
 import { LOCALE, tr } from '../i18n/i18n.ts'
@@ -408,7 +410,7 @@ export function Me() {
       </div>
 
       {dialog?.kind === 'allowance' && <AllowanceDialog onClose={close} />}
-      {dialog?.kind === 'wallet' && <WalletDialog wallet={dialog.wallet} onClose={close} />}
+      {dialog?.kind === 'wallet' && (dialog.wallet ? <EditWallet wallet={dialog.wallet} onClose={close} /> : <AddWallet onClose={close} />)}
     </Page>
   )
 }

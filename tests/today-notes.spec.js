@@ -33,13 +33,14 @@ async function overspend(page, pesos) {
   await expect(dialog).toBeHidden();
 }
 
-/** On Plan: a "No classes" break from today until `day`, or just today. Ends on Home. */
-async function takeBreak(page, day = '') {
+/** On Plan: a break from today until `day`. Ends on Home. */
+async function takeBreak(page, day) {
   await page.goto('/plan');
-  await page.getByRole('button', { name: /Set a break$/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'No classes' });
-  if (day) await dialog.getByLabel('Until').fill(day);
-  await dialog.getByRole('button', { name: day ? 'Save break' : 'Just today' }).click();
+  await page.getByRole('button', { name: /^Class days: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Class days' });
+  await dialog.getByRole('switch', { name: 'On a break' }).click();
+  await dialog.getByLabel('Until').fill(day);
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toBeHidden();
   await page.goto('/');
 }
@@ -92,7 +93,7 @@ test('a no-class day and a break that ends today', async ({ page, context }) => 
   await addExpense(page, 50, 'Food', 'Lunch test');
   await icon(page).click();
   expect(await notesIn(page)).toEqual([['Streak is safe', 'Taken from next class days']]);
-  await takeBreak(page);
+  await takeBreak(page, SUNDAY); // just today
   await expect(icon(page)).toHaveAccessibleName('1 note for today');
   await icon(page).click();
   expect(await notesIn(page)).toEqual([['Streak paused', 'No classes today']]);

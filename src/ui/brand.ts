@@ -9,16 +9,16 @@ import type { Wallet } from '../ledger/ledger.ts'
 /** Where a wallet is listed on Home. */
 export type WalletGroup = 'cash' | 'banks' | 'ewallets' | 'other'
 
-type Brand = { badge: string; color: string; group: 'banks' | 'ewallets'; aliases: string[]; savings?: true } // savings: mostly where students keep ipon
+type Brand = { badge: string; color: string; group: 'banks' | 'ewallets'; aliases: string[] }
 
 /** Philippine banks and e-wallets students use. Colors are close to each brand's, not exact. */
 const BRANDS: Brand[] = [
   { badge: 'G', color: '#0070E0', group: 'ewallets', aliases: ['gcash'] },
-  { badge: 'GS', color: '#0070E0', group: 'ewallets', aliases: ['gsave'], savings: true },
+  { badge: 'GS', color: '#0070E0', group: 'ewallets', aliases: ['gsave'] },
   { badge: 'M', color: '#00A859', group: 'ewallets', aliases: ['maya', 'paymaya'] },
   { badge: 'GT', color: '#01A3A4', group: 'banks', aliases: ['gotyme'] },
-  { badge: 'Mari', color: '#EE6A24', group: 'banks', aliases: ['maribank'], savings: true },
-  { badge: 'Sea', color: '#EE6A24', group: 'banks', aliases: ['seabank'], savings: true },
+  { badge: 'Mari', color: '#EE6A24', group: 'banks', aliases: ['maribank'] },
+  { badge: 'Sea', color: '#EE6A24', group: 'banks', aliases: ['seabank'] },
   { badge: 'BPI', color: '#B11116', group: 'banks', aliases: ['bpi'] },
   { badge: 'BDO', color: '#0033A0', group: 'banks', aliases: ['bdo'] },
   { badge: 'MB', color: '#003DA5', group: 'banks', aliases: ['metrobank'] },
@@ -27,8 +27,8 @@ const BRANDS: Brand[] = [
   { badge: 'UB', color: '#E8661C', group: 'banks', aliases: ['unionbank'] },
   { badge: 'SB', color: '#0089C7', group: 'banks', aliases: ['securitybank'] },
   { badge: 'RCBC', color: '#00539B', group: 'banks', aliases: ['rcbc'] },
-  { badge: 'CIMB', color: '#D71920', group: 'banks', aliases: ['cimb'], savings: true },
-  { badge: 'T', color: '#6B2BD9', group: 'banks', aliases: ['tonik'], savings: true },
+  { badge: 'CIMB', color: '#D71920', group: 'banks', aliases: ['cimb'] },
+  { badge: 'T', color: '#6B2BD9', group: 'banks', aliases: ['tonik'] },
   { badge: 'SP', color: '#EE4D2D', group: 'ewallets', aliases: ['shopeepay'] },
   { badge: 'C', color: '#1E5EFF', group: 'ewallets', aliases: ['coinsph', 'coins'] },
   { badge: 'CBC', color: '#C8102E', group: 'banks', aliases: ['chinabank'] },
@@ -73,17 +73,9 @@ function findBrand(name: string): Brand | undefined {
   return BRANDS.find((b) => b.aliases.some((a) => parts.includes(a) || (a.length >= 5 && joined.includes(a))))
 }
 
-/** The group a wallet is listed in: Cash by its id (it can be renamed), the rest by the brand in the name. */
-export function walletGroup(w: Pick<Wallet, 'id' | 'name'>): WalletGroup {
-  return w.id === 'cash' ? 'cash' : findBrand(w.name)?.group ?? 'other'
-}
-
-/**
- * Spending or Savings, guessed from the name: the words ("BPI Savings", "Ipon", "Alkansya") or a digital bank
- * students mostly save in (MariBank, Tonik…). Only a suggestion: the student can switch it.
- */
-export function suggestType(name: string): Wallet['type'] {
-  return /savings|ipon|alkansya|time ?deposit/i.test(name) || findBrand(name)?.savings ? 'savings' : 'spending'
+/** The group a wallet is listed in: Cash by its id (it can be renamed), the rest by the brand in the name, else what the student said. */
+export function walletGroup(w: Pick<Wallet, 'id' | 'name' | 'group'>): WalletGroup {
+  return w.id === 'cash' ? 'cash' : findBrand(w.name)?.group ?? w.group ?? 'other'
 }
 
 /** White or near-black, whichever reads better on `hex` (WCAG relative luminance). */
@@ -94,11 +86,11 @@ export function readableText(hex: string): string {
   return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.057 ? '#ffffff' : '#141414'
 }
 
-/** How a wallet's card looks: the student's color if picked, else the brand's; a badge, or an icon for Cash and the default Savings. */
+/** How a wallet's card looks: the student's color if picked, else Auto (the brand's; green for Cash, pink for the first Savings, charcoal for the rest); a badge, or an icon for Cash and the first Savings. */
 export function walletStyle(w: Pick<Wallet, 'id' | 'name' | 'type' | 'color'>): { badge: string | null; icon: 'wallet' | 'piggy' | null; color: string; text: string } {
   const brand = detectBrand(w.name)
   const icon = w.id === 'cash' ? 'wallet' : w.id === 'savings' && !brand ? 'piggy' : null
   const initials = words(w.name).slice(0, 2).map((p) => p[0].toUpperCase()).join('')
-  const color = w.color ?? brand?.color ?? (w.id === 'cash' ? CASH_COLOR : w.type === 'savings' ? SAVINGS_COLOR : OTHER_COLOR)
+  const color = w.color ?? brand?.color ?? (w.id === 'cash' ? CASH_COLOR : w.id === 'savings' ? SAVINGS_COLOR : OTHER_COLOR)
   return { badge: icon ? null : brand?.badge ?? (initials || '?'), icon, color, text: readableText(color) }
 }

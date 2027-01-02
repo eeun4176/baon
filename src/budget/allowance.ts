@@ -6,7 +6,7 @@
 import * as z from 'zod/mini'
 import type { Vault } from '../vault/vault.ts'
 import { addDays, addMonth, daysBetween } from './days.ts'
-import { tr } from '../i18n/i18n.ts'
+import { LOCALE, tr } from '../i18n/i18n.ts'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -81,6 +81,32 @@ export function breakOn(day: string, allowance: Allowance): { from: string; to: 
   return allowance.breaks?.find((b) => b.from <= day && day <= b.to)
 }
 
+/** The first day that counts as "after the next baon" on Plan. Baon due or late: tomorrow, so today's bills still come before it. */
+export function nextBaonDay(allowance: Allowance, today: string): string {
+  return allowance.nextDate > today ? allowance.nextDate : addDays(today, 1)
+}
+
+/** The break the "Class days" pop-up changes: the one on now, else the next one coming. */
+export function editableBreak(allowance: Allowance, today: string): { from: string; to: string } | undefined {
+  return breakOn(today, allowance) ?? allowance.breaks?.filter((b) => b.from > today).sort((a, b) => a.from.localeCompare(b.from))[0]
+}
+
+/**
+ * The allowance with what the "Class days" pop-up saved: class days, "only class days", and its break (null = off).
+ * Days that already passed keep their break (or none), so the streak can't change: a started break keeps its first
+ * day and can't end before today, or ends yesterday when switched off; any other break starts today or later.
+ */
+export function withClassDays(allowance: Allowance, { days, only, rest }: { days: number[]; only: boolean; rest: { from: string; to: string } | null }, today: string): Allowance {
+  const old = editableBreak(allowance, today)
+  const breaks = (allowance.breaks ?? []).filter((b) => b !== old)
+  if (rest) {
+    const from = old && old.from <= today ? old.from : rest.from > today ? rest.from : today
+    const earliestEnd = from > today ? from : today
+    breaks.push({ from, to: rest.to > earliestEnd ? rest.to : earliestEnd })
+  } else if (old && old.from < today) breaks.push({ from: old.from, to: addDays(today, -1) })
+  return { ...allowance, classWeekdays: days, countClassDays: only, breaks }
+}
+
 const DAY_NAMES = [tr('Sun'), tr('Mon'), tr('Tue'), tr('Wed'), tr('Thu'), tr('Fri'), tr('Sat')]
 
 /** Which days the budget counts, in words: "Mon–Sat", "Mon, Wed, Fri", "Every day" or "None". */
@@ -90,6 +116,19 @@ export function classDaysText(allowance: Allowance): string {
   if (days.length === 0) return tr('None')
   const inARow = days.length >= 3 && days.at(-1)! - days[0] === days.length - 1
   return inARow ? `${DAY_NAMES[days[0]]}–${DAY_NAMES[days.at(-1)!]}` : days.map((d) => DAY_NAMES[d]).join(', ')
+}
+
+const shortDay = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short', day: 'numeric' })
+
+/** The class days button on Plan: "Break, Jan 11 to Jan 15" while one is on or coming, else "Mon to Fri", "Mon, Wed" or "Every day". */
+export function planDaysText(allowance: Allowance, today: string): string {
+  const rest = editableBreak(allowance, today)
+  if (rest) {
+    const [from, to] = [rest.from, rest.to].map((day) => shortDay.format(new Date(`${day}T00:00:00Z`)))
+    return from === to ? tr('Break, {0}', from) : tr('Break, {0} to {1}', from, to)
+  }
+  if (allowance.countClassDays && !allowance.classWeekdays.length) return tr('Pick class days')
+  return classDaysText(allowance).replace('–', ` ${tr('to')} `)
 }
 
 const RECORD_ID = 'allowance'

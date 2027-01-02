@@ -1,17 +1,19 @@
 /*
- * EmptyState.tsx · What a Home section shows before it has any real data: a small drawing, one line of
- * what it's for, and the button that starts it. The drawings are decorative; their grays follow the theme.
+ * EmptyState.tsx · What a section of Home or Plan shows before it has any real data: a small drawing, one line
+ * of what it's for, and the button that starts it. The drawings are decorative; their grays follow the theme.
  */
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Icon, type IconName } from '../ui/kit.tsx'
 
-/** Drawing, title, one sentence, and a button to `action.to` (left out when there's nothing to start). `row` puts the text and button beside the drawing. */
+const BUTTON = 'mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-tint px-[1.125rem] text-sm font-black text-blue hover:brightness-97'
+
+/** Drawing, title, one sentence, and a button that goes to `action.to` or runs `action.onClick` (left out when there's nothing to start). `row` puts the text and button beside the drawing. */
 export function EmptyState({ art, title, text, action, row = false, className = '' }: {
   art: ReactNode
   title: string
   text: string
-  action?: { label: string; icon: IconName; to: string }
+  action?: { label: string; icon: IconName } & ({ to: string } | { onClick: () => void })
   row?: boolean
   className?: string
 }) {
@@ -21,11 +23,13 @@ export function EmptyState({ art, title, text, action, row = false, className = 
       <div className={row ? 'min-w-0 flex-[1_1_12.5rem]' : 'mt-2.5'}>
         <p className="font-black">{title}</p>
         <p className="mt-0.5 text-[0.8125rem] leading-snug font-bold text-muted">{text}</p>
-        {action && (
+        {action && ('to' in action ? (
           // state.modal: "?add=1" links open the Add window, and its close then goes back instead of leaving a step behind.
-          <Link to={action.to} state={action.to.startsWith('?') ? { modal: true } : undefined} className="mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-tint px-[1.125rem] text-sm font-black text-blue hover:brightness-97">
+          <Link to={action.to} state={action.to.startsWith('?') ? { modal: true } : undefined} className={BUTTON}>
             <Icon name={action.icon} className="size-4" /> {action.label}</Link>
-        )}
+        ) : (
+          <button type="button" onClick={action.onClick} className={BUTTON}><Icon name={action.icon} className="size-4" /> {action.label}</button>
+        ))}
       </div>
     </div>
   )
@@ -123,12 +127,29 @@ export function SproutArt() {
   )
 }
 
-/** An empty donut (Usual expenses). */
+/** An empty donut (Usual expenses, Plan: no limits). */
 export function DonutArt() {
   return (
     <svg viewBox="0 0 124 124" aria-hidden="true" className={`${ART} w-[7.75rem]`}>
       <circle cx="62" cy="62" r="50" strokeWidth="20" className="fill-none stroke-pebble-2" />
       <Smile at="translate(62 60)" color="var(--color-bar)" />
+    </svg>
+  )
+}
+
+/** A smiling calendar (Plan: nothing to pay before the next baon). */
+export function CalendarArt() {
+  return (
+    <svg viewBox="0 0 132 112" aria-hidden="true" className={`${ART} w-33`}>
+      <ellipse cx="66" cy="102" rx="44" ry="7" className="fill-pebble-2" />
+      <g className="art-float">
+        <rect x="26" y="18" width="80" height="72" rx="18" className="fill-blue" />
+        <path d="M34 42h64v30a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10Z" fill="#fff" />
+        <path d="M46 12v14M86 12v14" strokeWidth="7" strokeLinecap="round" className="stroke-map-2" />
+        <Smile at="translate(66 60) scale(0.8)" color="#1D1F1E" />
+      </g>
+      <Twinkle at="translate(18 26) scale(1.1)" color="#FFC94D" />
+      <Twinkle at="translate(116 44) scale(0.8)" color="#FFC94D" />
     </svg>
   )
 }

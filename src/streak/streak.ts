@@ -11,6 +11,8 @@
  *   break   inside a "No classes" break      → frozen: neither adds nor breaks
  *   pending today, nothing logged yet        → the day isn't over, so no effect
  *
+ * "Spent" here leaves out money that was set aside before paying (see budgetSpending in plan/school.ts).
+ *
  * A day's budget is stored in a snapshot when the app is open that day, so editing an
  * old expense re-checks the day against ITS budget instead of today's.
  */
@@ -32,7 +34,8 @@ export type DayStatus = 'on' | 'over' | 'none' | 'pass' | 'off' | 'break' | 'pen
 
 export interface Day {
   status: DayStatus
-  spent: number // expenses − refunds that day (centavos)
+  spent: number // expenses − refunds that day (centavos): the real amount, for showing
+  counted: number // the part measured against the budget: spent, without what was set aside before
   budget: number | undefined // that day's saved budget, if the app was open that day
 }
 
@@ -47,17 +50,24 @@ export interface Streak {
 /** Most free passes a streak of `streak` days can keep saved: longer streaks can save more. */
 export const passesFor = (streak: number) => (streak >= 100 ? 5 : streak >= 10 ? 3 : 1)
 
-/** Walks every day from the first record to today and applies the rules above. */
-export function streakSummary(input: { today: string; snapshots: DaySnapshot[]; transactions: Transaction[]; allowance: Allowance }): Streak {
-  const { today, allowance } = input
-  const snaps = new Map(input.snapshots.map((s) => [s.date, s]))
-  const logged = new Map<string, number>() // day → net spending (present = something was logged)
-  for (const tx of input.transactions) {
+/** Net spending per Manila day. A day is present if something was logged, even at ₱0. */
+function loggedDays(txs: Transaction[]): Map<string, number> {
+  const logged = new Map<string, number>()
+  for (const tx of txs) {
     if (ADJUST_KINDS.has(tx.kind)) continue // matching a balance isn't logging the day
     const day = manilaDate(tx.occurredAt)
     const delta = tx.kind === 'expense' ? tx.amountCentavos : tx.kind === 'refund' ? -tx.amountCentavos : 0
     logged.set(day, (logged.get(day) ?? 0) + delta)
   }
+  return logged
+}
+
+/** Walks every day from the first record to today and applies the rules above. `budgetTransactions`: from budgetSpending() (default: transactions). */
+export function streakSummary(input: { today: string; snapshots: DaySnapshot[]; transactions: Transaction[]; budgetTransactions?: Transaction[]; allowance: Allowance }): Streak {
+  const { today, allowance, transactions, budgetTransactions } = input
+  const snaps = new Map(input.snapshots.map((s) => [s.date, s]))
+  const logged = loggedDays(transactions)
+  const countedDays = budgetTransactions ? loggedDays(budgetTransactions) : logged
 
   const firsts = [...snaps.keys(), ...logged.keys()].sort()
   const start = firsts[0] && firsts[0] < today ? firsts[0] : today
@@ -69,12 +79,13 @@ export function streakSummary(input: { today: string; snapshots: DaySnapshot[]; 
   for (let d = start; d <= today; d = addDays(d, 1)) {
     const snap = snaps.get(d)
     const spent = logged.get(d) ?? 0
+    const counted = countedDays.get(d) ?? 0
     if (weekday(d) === 1) passes = Math.min(passes + 1, passesFor(current)) // Monday refill, lost if already full
     let status: DayStatus
     if (breakOn(d, allowance)) status = 'break'
     else if (!(snap ? snap.isClassDay : counts(d, allowance))) status = 'off'
     else if (!logged.has(d) && !snap?.noSpend) status = d === today ? 'pending' : 'none'
-    else if (snap && spent > snap.dailyBudgetCentavos) status = 'over'
+    else if (snap && counted > snap.dailyBudgetCentavos) status = 'over'
     else status = 'on' // includes days with entries but no saved budget (app wasn't open): benefit of the doubt
 
     if (status === 'none') {
@@ -84,7 +95,7 @@ export function streakSummary(input: { today: string; snapshots: DaySnapshot[]; 
       } else current = 0
     }
     if (status === 'on' || status === 'over') best = Math.max(best, ++current)
-    days.set(d, { status, spent, budget: snap?.dailyBudgetCentavos })
+    days.set(d, { status, spent, counted, budget: snap?.dailyBudgetCentavos })
   }
   return { current, best, passLeft: passes, pending: days.get(today)?.status === 'pending', days }
 }
@@ -94,7 +105,7 @@ export function mapLevel(day: Day | undefined): 0 | 1 | 2 | 3 | 'over' {
   if (!day) return 0
   if (day.status === 'over') return 'over'
   if (day.status !== 'on') return 0
-  const share = day.budget ? day.spent / day.budget : 0
+  const share = day.budget ? day.counted / day.budget : 0
   return share < 0.4 ? 1 : share < 0.7 ? 2 : 3
 }
 

@@ -2,7 +2,7 @@
  * savings.ts · Home's "Ipon cast" estimate and "Usual expenses" numbers. Pure functions, so they can be tested.
  *
  * Outlook: on each logged class day of the last 4 weeks, what was left of that day's budget
- * (budget − spent; negative when over). Its average, times the budget days in the next 30 days,
+ * (budget − spent, without money set aside before; negative when over). Its average, times the budget days in the next 30 days,
  * is "about ₱X a month if you keep this up". Needs 5 such days first, so a single lucky day
  * doesn't promise too much. Under ₱1 a day left (or exactly on budget) is "Right on budget", not "over".
  *
@@ -36,7 +36,7 @@ export function iponOutlook(days: Map<string, Day>, allowance: Allowance, today:
     if (day >= today || daysBetween(day, today) > LOOKBACK) continue
     if ((d.status !== 'on' && d.status !== 'over') || d.budget === undefined) continue
     count++
-    left += d.budget - d.spent
+    left += d.budget - d.counted
   }
   let daysPerMonth = 0
   for (let i = 0; i < 30; i++) if (counts(addDays(today, i), allowance)) daysPerMonth++

@@ -1,10 +1,11 @@
 /*
- * Modal.tsx · Shared pop-up shell (native <dialog>: focus trap, Esc, dimmed backdrop).
+ * Modal.tsx · Shared pop-up shell (native <dialog>: focus trap, dimmed backdrop; closing and focus are in useDialog.ts).
  * Phones: sheet that slides up from the bottom. Desktop: centered card.
- * Used by Plan (school expenses, class days) and the one-tap button editor.
+ * For messages and short forms. Windows with an amount and its calculator use Sheet.tsx.
  */
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Icon } from './kit.tsx'
+import { useDialog } from './useDialog.ts'
 import { tr } from '../i18n/i18n.ts'
 
 /** Native <dialog> shell (focus trap + Esc): sheet from the bottom on phones, card on desktop. */
@@ -17,16 +18,14 @@ export function Modal({ title, onClose, children, showClose = true, headerSpacin
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   // showModal() focuses the close button. On desktop, start in the first field instead (phones: that would pop up the keyboard).
-  useEffect(() => {
-    ref.current?.showModal()
-    if (window.matchMedia('(min-width: 768px)').matches) ref.current?.querySelector<HTMLInputElement>('input:not([type=file], [type=checkbox], [type=radio])')?.focus()
-  }, [])
+  const dialog = useDialog(ref, onClose, (el) => {
+    if (window.matchMedia('(min-width: 768px)').matches) el.querySelector<HTMLInputElement>('input:not([type=file], [type=checkbox], [type=radio])')?.focus()
+  })
   return (
     <dialog
+      {...dialog}
       ref={ref}
       aria-label={title}
-      onCancel={(e) => { e.preventDefault(); onClose() }}
-      onClick={(e) => e.target === ref.current && onClose()} // click on the dimmed backdrop
       className="m-0 mt-auto max-h-[92dvh] w-full max-w-none animate-sheet overflow-y-auto rounded-t-[32px] border-0 bg-card p-0 text-ink shadow-2xl md:m-auto md:max-w-lg md:animate-dialog md:rounded-[32px]"
     >
       <div className="p-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:p-5 md:p-6">

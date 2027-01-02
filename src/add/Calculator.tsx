@@ -1,7 +1,6 @@
 /*
- * Calculator.tsx · The number pad of the Add window. Phones: always there. Wider screens: a panel beside the
- * form that the calculator button shows or hides, with the sum written above the keys.
- * What each key does is in keypad.ts.
+ * Calculator.tsx · The one number pad of Add entry, Add to Plan and the wallet pop-up. In the two forms, wide screens
+ * show it as a panel beside the form with the sum written above its keys. What each key does is in keypad.ts.
  */
 import type { Key } from './keypad.ts'
 import { Icon, type IconName } from '../ui/kit.tsx'
@@ -24,21 +23,19 @@ const SPECIAL: Partial<Record<Key, { name: string; icon?: IconName; text?: strin
 }
 const KEYS: Key[] = ['ac', '%', 'back', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '00', '0', '.', '=']
 
-/** The pad. `sum`: the sum typed so far; `hot`: the key just typed on a keyboard, shown as pressed; `className` says when it shows. */
-export function Calculator({ sum, hot, onPress, className }: { sum: string; hot: Key | null; onPress: (key: Key) => void; className: string }) {
+/** The pad. `sum`: the sum typed so far, or why it's `wrong` (red); `hot`: the key just typed on a keyboard, shown as pressed; `beside`: a panel of its own where there's room; `className` says when it shows. */
+export function Calculator({ sum, wrong = false, hot, onPress, beside = false, className = '' }: { sum: string; wrong?: boolean; hot: Key | null; onPress: (key: Key) => void; beside?: boolean; className?: string }) {
   return (
-    <div role="group" aria-label={tr('Calculator')}
-      className={`relative shrink-0 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-card before:to-transparent sm:min-w-0 sm:animate-fade sm:flex-col sm:gap-3 sm:rounded-[1.625rem] sm:bg-page sm:px-3.5 sm:pt-4.5 sm:pb-3.5 sm:before:hidden ${className}`}>
-      <div aria-hidden="true" className="hidden min-h-13 flex-1 flex-col justify-between gap-1.5 px-1.5 sm:flex">
-        <span className="text-sm font-black">{tr('Calculator')}</span>
-        <span className="text-right text-lg leading-snug font-extrabold text-muted [overflow-wrap:anywhere]">{sum}</span>
-      </div>
-      <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+    <div role="group" aria-label={tr('Calculator')} className={`flex-col gap-3 ${beside ? 'min-[51.5rem]:mt-5 min-[51.5rem]:rounded-[1.625rem] min-[51.5rem]:bg-page min-[51.5rem]:px-3.5 min-[51.5rem]:pt-[1.125rem] min-[51.5rem]:pb-3.5' : ''} ${className}`}>
+      {beside && (
+        <p aria-hidden="true" className={`hidden min-h-10 flex-1 items-end justify-end overflow-hidden px-1.5 text-right text-lg leading-[1.3] font-extrabold [overflow-wrap:anywhere] min-[51.5rem]:flex ${wrong ? 'text-trend-up' : 'text-muted'}`}>{sum}</p>
+      )}
+      <div className="grid grid-cols-4 gap-[0.4375rem] sm:gap-2">
         {KEYS.map((key) => {
           const k = SPECIAL[key]
           return (
             <button key={key} type="button" aria-label={k?.name} onClick={() => onPress(key)}
-              className={`grid h-[clamp(2.125rem,5.7dvh,2.875rem)] place-items-center rounded-[0.9375rem] bg-page text-xl font-black hover:brightness-97 active:brightness-92 sm:h-16 sm:rounded-[1.25rem] sm:bg-card sm:text-[1.375rem] ${k?.look ?? ''} ${hot === key ? 'scale-95 brightness-92' : ''}`}>
+              className={`grid h-[clamp(2.25rem,5.6dvh,3rem)] place-items-center rounded-2xl bg-page text-xl font-black hover:brightness-97 active:scale-95 active:brightness-92 sm:h-[clamp(2.25rem,6dvh,3.375rem)] sm:rounded-[1.125rem] sm:text-[1.3125rem] ${beside ? 'min-[51.5rem]:h-[clamp(2.25rem,6.4dvh,3.625rem)] min-[51.5rem]:bg-card' : ''} ${k?.look ?? ''} ${hot === key ? 'scale-95 brightness-92' : ''}`}>
               {k?.icon ? <Icon name={k.icon} className="size-5.5" /> : k?.text ?? key}
             </button>
           )

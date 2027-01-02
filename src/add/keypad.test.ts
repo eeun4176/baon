@@ -8,7 +8,7 @@ import { byMostUsed, categoryIcon, categoryImage, categoryLabel, categoryStampIm
 import { acceptTyped, amountCentavos, centavosToText, displayAmount, pressKey, spaced, total, type Key } from './keypad.ts'
 
 /** Presses keys in order from an empty amount. */
-const type = (...keys: Key[]) => keys.reduce(pressKey, '')
+const type = (...keys: Key[]) => keys.reduce((text, key) => pressKey(text, key), '')
 
 describe('pressKey', () => {
   it('types a normal amount', () => expect(type('1', '5')).toBe('15'))
@@ -17,7 +17,13 @@ describe('pressKey', () => {
   it('allows only one dot', () => expect(type('1', '.', '.', '5')).toBe('1.5'))
   it('starts "." as "0."', () => expect(type('.', '5')).toBe('0.5'))
   it('drops leading zeros', () => expect(type('0', '0', '7')).toBe('7'))
-  it('caps at 6 whole digits', () => expect(type('9', '9', '9', '9', '9', '9', '9', '9')).toBe('999999'))
+  it('caps at 7 whole digits, the most a wallet can hold, in every number of a sum', () => {
+    const nines: Key[] = ['9', '9', '9', '9', '9', '9', '9', '9']
+    expect(type(...nines, '.', '9', '9', '9')).toBe('9999999.99')
+    expect(amountCentavos('9999999.99')).toBe(999_999_999)
+    expect(type('1', '2', '3', '4', '5', '6', '00')).toBe('123456') // 00 would make it 8
+    expect(type('1', '+', ...nines)).toBe('1+9999999')
+  })
   it('backspace removes the last key, and is safe when empty', () => {
     expect(type('1', '5', 'back')).toBe('1')
     expect(type('back')).toBe('')

@@ -12,8 +12,8 @@ import { streakSummary, type Streak } from './streak.ts'
 /** The student's streak as of today. */
 export function useStreak(): Streak {
   const { snapshots, transactions, allowance } = useSession()
-  const today = useToday().result.today
-  return useMemo(() => streakSummary({ today, snapshots, transactions, allowance }), [today, snapshots, transactions, allowance])
+  const { result: { today }, budgetTransactions } = useToday()
+  return useMemo(() => streakSummary({ today, snapshots, transactions, budgetTransactions, allowance }), [today, snapshots, transactions, budgetTransactions, allowance])
 }
 
 /** Keeps today's snapshot equal to today's budget (today isn't final; past days never change). */

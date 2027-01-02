@@ -43,7 +43,10 @@
   --color-map-3: #1e5eff;
   --color-map-over: #1d1f1e;
   --color-chart-amber: #ffb020; /* Usual expenses donut: 4th slice (reads on white and on dark cards) */
-  --color-limit: #e5671a;       /* Heads up: how much of a category limit is used (same in dark) */
+  --color-limit: #e5671a;       /* Heads up, and Plan from 80%: how much of a category limit is used (same in dark) */
+  --color-goal: #d3e0ff;        /* Plan: how far a savings goal is, behind its name */
+  --color-gap: #c9d8ff;         /* Plan: the part of the bar that isn't set aside yet */
+  --color-ghost: #a9adab;       /* Plan: the dashed outlines and ₱0 of the empty utang scale */
 }
 
 /* ── Dark theme (plan C11) ──────────────────────────────────────────
@@ -77,6 +80,9 @@
     --color-bar: #3a3e3c;
     --color-map-0: #2a2d2c;
     --color-map-over: #eef0ef;
+    --color-goal: #22366f;
+    --color-gap: #30437c;
+    --color-ghost: #6b706d;
     --color-trend-up: #f87171;
     --color-trend-down: #4ade80;
     --color-amber: #f5b969;
@@ -101,6 +107,9 @@
       --color-bar: #3a3e3c;
       --color-map-0: #2a2d2c;
       --color-map-over: #eef0ef;
+      --color-goal: #22366f;
+      --color-gap: #30437c;
+      --color-ghost: #6b706d;
       --color-trend-up: #f87171;
       --color-trend-down: #4ade80;
       --color-amber: #f5b969;
@@ -139,8 +148,8 @@
 /* Date fields look the same on every phone: each browser drew its own ▾ / calendar icon in its own
    place (Android Chrome pushed it out of the box in a narrow field), so it's hidden and Baon's chevron
    is drawn instead. The hidden picker button covers the whole field, so a tap anywhere opens the picker.
-   Unlayered, so the room for the chevron wins over the fields' px-4. (.sr-only date inputs are left alone.) */
-input[type='date']:not(.sr-only) {
+   Unlayered, so the room for the chevron wins over the fields' px-4. (.sr-only and .date-cover date inputs are left alone: nobody sees them.) */
+input[type='date']:not(.sr-only, .date-cover) {
   position: relative;
   min-width: 0;
   appearance: none;
@@ -161,11 +170,11 @@ input[type='date']::-webkit-calendar-picker-indicator {
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
-:root[data-theme='dark'] input[type='date']:not(.sr-only) {
+:root[data-theme='dark'] input[type='date']:not(.sr-only, .date-cover) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5aaa7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) input[type='date']:not(.sr-only) {
+  :root:not([data-theme]) input[type='date']:not(.sr-only, .date-cover) {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5aaa7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
   }
 }
@@ -194,6 +203,7 @@ html {
   --animate-pop: pop 360ms var(--ease-soft) both;         /* a number that just changed */
   --animate-sheet: sheet 340ms var(--ease-soft) both;     /* phone: slide up from the bottom */
   --animate-dialog: dialog 260ms var(--ease-soft) both;   /* desktop: scale in */
+  --animate-step: step 320ms var(--ease-soft) both;       /* a step of a pop-up; --step-from: negative when going back */
   --animate-toast-in: toast-in 320ms var(--ease-soft) both;
   --animate-toast-out: toast-out 200ms ease-in both;
   --animate-grow-x: grow-x 600ms var(--ease-soft) both;   /* horizontal bars */
@@ -204,6 +214,7 @@ html {
   @keyframes pop { 0% { transform: scale(0.94); opacity: 0.4; } 60% { transform: scale(1.03); } }
   @keyframes sheet { from { transform: translateY(100%); } }
   @keyframes dialog { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+  @keyframes step { from { opacity: 0; transform: translateX(var(--step-from, 1.75rem)); } }
   @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
   @keyframes toast-out { to { opacity: 0; transform: translateY(12px); } }
   @keyframes grow-x { from { transform: scaleX(0); } }
@@ -457,6 +468,98 @@ input[type='search']::-webkit-search-cancel-button {
 .ipon-area { animation: fade 700ms ease 1.35s backwards; }
 .ipon-dot { animation: ipon-pop 400ms cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s backwards; }
 .ipon-pulse { opacity: 0; animation: ipon-pulse 2s ease-out 1.9s infinite; }
+
+/* ── Plan ──────────────────────────────────────────────────────────
+ * .plan-row: one line of "Coming up" (ComingUp.tsx). Its parts sit in named areas, so a narrow list can put the
+ * button under the amount. The rail is drawn per row: data-first and data-last cut its ends, data-later dashes it. */
+.plan-row {
+  position: relative;
+  display: grid;
+  grid-template: 'date rail face what amount' auto 'date rail face what button' auto / 2rem 1.625rem 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.125rem 0.625rem;
+  min-height: 5.25rem;
+  padding: 0.75rem 0;
+}
+.plan-row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 4.875rem;
+  height: 1px;
+  background: var(--color-pebble-2);
+}
+.plan-row:is([data-last], [data-baon])::after {
+  opacity: 0;
+}
+.plan-row[data-baon] {
+  min-height: 4.125rem;
+}
+.plan-rail {
+  grid-area: rail;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin: -0.75rem 0;
+}
+.plan-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: var(--color-bar);
+}
+[data-later] > .plan-rail::before {
+  background: repeating-linear-gradient(var(--color-bar) 0 4px, transparent 4px 9px);
+}
+[data-first] > .plan-rail::before {
+  top: 50%;
+}
+[data-last] > .plan-rail::before {
+  bottom: 50%;
+}
+@container (min-width: 38.75rem) {
+  .plan-row {
+    grid-template: 'date rail face what amount button' auto / 2.75rem 2.125rem 2.875rem minmax(0, 1fr) auto 5.25rem;
+    column-gap: 1.125rem;
+    min-height: 4.875rem;
+    margin: 0 -0.875rem;
+    padding: 0 0.875rem;
+    border-radius: 1.5rem;
+    transition: background-color 200ms ease;
+  }
+  .plan-row::after {
+    right: 0.875rem;
+    left: 7.75rem;
+  }
+  .plan-row[data-baon] {
+    min-height: 4.5rem;
+  }
+  .plan-rail {
+    margin: 0;
+  }
+  @media (hover: hover) {
+    .plan-row:not([data-baon]):hover {
+      background: var(--color-card);
+    }
+    .plan-row:hover::after {
+      opacity: 0;
+    }
+  }
+}
+
+/* The utang receipt (UtangScale.tsx): it prints down from the gray slot, and its bottom edge is torn. */
+@keyframes plan-print { from { transform: translateY(-100%); } }
+.plan-receipt {
+  clip-path: inset(0 -1.5rem -1.5rem); /* hides it above the slot, leaves room for the shadow */
+  filter: drop-shadow(0 0.625rem 0.875rem rgb(29 31 30 / 0.1));
+}
+.plan-receipt > * {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1rem 100%;
+  animation: plan-print 550ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
 
 /* The global "Reduce motion" rule shortens every duration; these also skip their waits. */
 @media (prefers-reduced-motion: reduce) {

@@ -7,7 +7,7 @@
  * Desktop checks set the account up at phone size first (desktop skips the Welcome screen), then widen.
  */
 import { test, expect } from '@playwright/test';
-import { addExpense, addWallet, amountsIn, live, setUp, setUpWallets, walletOf } from './steps.js';
+import { addExpense, addLimit, addToPlan, addWallet, amountsIn, live, setUp, setUpWallets, walletOf } from './steps.js';
 
 /** Phone: picks something from the open wallet's ⋮ menu. */
 async function pickOption(wallet, name) {
@@ -74,7 +74,7 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
   await test.step('closed: only its own controls', async () => {
     for (const name of ['Open wallet', 'Show cards', 'Customize wallet and cards', 'Hide balances']) await expect(live(wallet, 'button', name)).toHaveCount(1);
     await expect(live(wallet, 'link', 'Move money')).toHaveCount(1);
-    for (const name of ['Close wallet', 'Hide BPI balance', 'Customize BPI', 'Done']) await expect(live(wallet, 'button', name)).toHaveCount(0);
+    for (const name of ['Close wallet', 'Hide BPI balance', 'Edit BPI', 'Done']) await expect(live(wallet, 'button', name)).toHaveCount(0);
   });
 
   await test.step('open: ⋮, Move and Close in line with the total; Customize and view are in the ⋮ menu', async () => {
@@ -114,7 +114,7 @@ test('wallet: open, grid or list, fold a group, hide balances, and all of it sta
     await expect(banks).toHaveAttribute('aria-expanded', 'false');
     await expect(banks).not.toContainText('₱800'); // the total sits beside the button
     await expect(wallet.getByText('₱800', { exact: true }).filter({ visible: true })).toHaveCount(1);
-    for (const name of ['Hide BPI balance', 'Customize BPI']) await expect(live(wallet, 'button', name)).toHaveCount(0);
+    for (const name of ['Hide BPI balance', 'Edit BPI']) await expect(live(wallet, 'button', name)).toHaveCount(0);
   });
 
   await test.step('grid → list', async () => {
@@ -207,7 +207,9 @@ test('customize: a design and color for the wallet and a card stay after a reloa
 
   await page.reload();
   await live(wallet, 'button', 'Show cards').click();
-  await live(wallet, 'button', 'Customize BPI').click(); // the card's own button starts on that card
+  await live(wallet, 'button', 'Wallet options').click();
+  await live(wallet, 'button', 'Customize').click();
+  await customize.getByRole('button', { name: 'Customize BPI', exact: true }).click();
   await expect(choice('What to customize', 'Customize BPI')).toHaveAttribute('aria-pressed', 'true');
   await picked('Stars', 'Green');
   await saves(page, 'wallet', () => customize.getByRole('button', { name: 'Reset BPI', exact: true }).click());
@@ -301,18 +303,8 @@ test('Heads up and Today’s entries show 3 items at most, what is due first', a
   await expect(headsUp).toContainText('All quiet');
 
   await page.goto('/plan');
-  await page.getByRole('button', { name: 'Add a limit' }).click();
-  const limits = page.getByRole('dialog', { name: 'Category limits' });
-  for (const category of ['Fare', 'Food', 'School', 'Load']) await limits.getByLabel(new RegExp(`^${category}`)).fill('5');
-  await limits.getByRole('button', { name: 'Save limits' }).click();
-  await expect(limits).toBeHidden();
-  await page.getByRole('button', { name: 'School expense' }).click();
-  const item = page.getByRole('dialog', { name: 'New school expense' });
-  await item.getByLabel('What for?').fill('Lab fee');
-  await item.getByLabel('Amount').fill('50');
-  await item.getByLabel('Due').fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date()));
-  await item.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(item).toBeHidden();
+  for (const category of ['Fare', 'Food', 'School', 'Load']) await addLimit(page, category, '5');
+  await addToPlan(page, 'School', { 'What for?': 'Lab fee', Amount: '50', Due: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date()) });
 
   // Four entries, each using up a limit → 1 due item + 4 limits, and one entry too many.
   await page.goto('/');
@@ -341,8 +333,13 @@ test('the open wallet offers a bank or an e-wallet only while there is none', as
     }
     await live(wallet, 'button', 'Show cards').click();
     await expect(live(wallet, 'button', 'Close wallet')).toHaveCount(1);
-    for (const name of ['Add a bank', 'Add an e-wallet']) await expect(live(wallet, 'link', name)).toHaveCount(missing.includes(name) ? 1 : 0);
-    for (const name of missing) await expect(live(wallet, 'link', name)).toHaveAttribute('href', '/me');
+    for (const name of ['Add a bank', 'Add an e-wallet']) await expect(live(wallet, 'button', name)).toHaveCount(missing.includes(name) ? 1 : 0);
+    for (const name of missing) { // it opens right here, not on Me
+      await live(wallet, 'button', name).click();
+      await expect(page.getByRole('dialog', { name: 'Add wallet' }).getByRole('heading')).toHaveText('What is it for?');
+      expect(new URL(page.url()).pathname).toBe('/');
+      await page.keyboard.press('Escape');
+    }
   }
 });
 
@@ -440,7 +437,14 @@ test('keyboard: focus stays on a visible control, and Tab never reaches a hidden
   await live(wallet, 'button', 'Open wallet').press('Enter');
   await expect(live(wallet, 'button', 'Close wallet')).toHaveCount(1);
   await focusIsIn(wallet, 'opening');
-  await live(wallet, 'button', 'Customize BPI').press('Enter');
+  await live(wallet, 'button', 'Edit BPI').press('Enter');
+  const edit = page.getByRole('dialog', { name: 'Edit BPI', exact: true });
+  await expect(edit).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(edit).toBeHidden();
+  await expect(live(wallet, 'button', 'Edit BPI')).toBeFocused();
+  await live(wallet, 'button', 'Wallet options').press('Enter');
+  await live(wallet, 'button', 'Customize').press('Enter');
   await expect(customize).toBeVisible();
   await focusIsIn(customize, 'Customize');
   await customize.getByRole('button', { name: 'Done', exact: true }).press('Enter');
@@ -452,8 +456,8 @@ test('keyboard: focus stays on a visible control, and Tab never reaches a hidden
     await wallet.getByRole('button', { name: /^Banks/ }).press('Enter');
     await still(page);
     const open = await tabStops(page);
-    expect(open).toEqual(expect.arrayContaining(['Close wallet', 'Move money', 'Hide balances', 'Hide GCash balance', 'Customize GCash']));
-    for (const name of ['Open wallet', 'Show cards', 'Hide BPI balance', 'Customize BPI', 'Done']) expect(open).not.toContain(name);
+    expect(open).toEqual(expect.arrayContaining(['Close wallet', 'Move money', 'Hide balances', 'Hide GCash balance', 'Edit GCash']));
+    for (const name of ['Open wallet', 'Show cards', 'Hide BPI balance', 'Edit BPI', 'Done']) expect(open).not.toContain(name);
   }
 
   await live(wallet, 'button', 'Close wallet').press('Enter');
@@ -461,18 +465,20 @@ test('keyboard: focus stays on a visible control, and Tab never reaches a hidden
   await focusIsIn(wallet, 'closing');
   if (browserName === 'chromium') {
     await still(page);
-    expect((await tabStops(page)).sort()).toEqual(['Customize wallet and cards', 'Hide balances', 'Move money', 'Open wallet', 'Show cards']);
+    expect((await tabStops(page)).sort()).toEqual(['Add wallet', 'Customize wallet and cards', 'Hide balances', 'Move money', 'Open wallet', 'Show cards']);
   }
 });
 
-test('customizing a card low in a tall wallet brings Customize into view', async ({ page, context }) => {
-  await setUpWallets(page, context, [['BPI', '500'], ['MariBank', '300'], ['Maya', '250'], ['GCash', '100'], ['Baon jar', '50']]);
+test('customizing with the wallet’s top scrolled away brings Customize into view', async ({ page, context }) => {
+  test.slow(); // five wallets to add first
+  await setUpWallets(page, context, [['BPI', '500'], ['MariBank', '300', 'Savings'], ['Maya', '250'], ['GCash', '100'], ['Baon jar', '50']]);
   await page.setViewportSize({ width: 390, height: 844 });
   const wallet = walletOf(page);
   await live(wallet, 'button', 'Show cards').click();
   await still(page);
-  await live(wallet, 'button', 'Customize Baon jar').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await live(wallet, 'button', 'Customize Baon jar').click();
+  await live(wallet, 'button', 'Edit Baon jar').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await live(wallet, 'button', 'Wallet options').evaluate((el) => { el.focus({ preventScroll: true }); el.click(); });
+  await live(wallet, 'button', 'Customize').evaluate((el) => el.click()); // no scrolling back up to it
   await still(page);
   const done = page.getByRole('region', { name: 'Customize', exact: true }).getByRole('button', { name: 'Done', exact: true });
   await expect(done).toBeInViewport({ ratio: 0.99 });
@@ -489,7 +495,7 @@ test('customizing a card low in a tall wallet brings Customize into view', async
 });
 
 test('folding a group while scrolled down keeps it under the finger', async ({ page, context }) => {
-  await setUpWallets(page, context, [['BPI', '500'], ['MariBank', '300'], ['GoTyme', '100'], ['GCash', '250']]);
+  await setUpWallets(page, context, [['BPI', '500'], ['MariBank', '300', 'Savings'], ['GoTyme', '100'], ['GCash', '250']]);
   await page.setViewportSize({ width: 390, height: 844 });
   const wallet = walletOf(page);
   await live(wallet, 'button', 'Show cards').click();
@@ -574,7 +580,7 @@ test('removing the only wallet still showing does not reveal the total of the hi
   }
   await page.goto('/me');
   await page.getByRole('button', { name: /^Edit BPI/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Remove BPI' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove wallet' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('/');
   await expect(live(wallet, 'button', 'Show cards')).toHaveCount(1);
@@ -633,6 +639,7 @@ test.describe('desktop', () => {
     const playing = () => flame.evaluate((el) => el.getAnimations({ subtree: true }).length);
     await page.mouse.move(0, 0);
     await expect.poll(playing).toBe(0);
+    await flame.scrollIntoViewIfNeeded(); // or hovering scrolls it, and its place changes
     const box = await flame.boundingBox();
     await flame.hover();
     await expect.poll(playing).toBeGreaterThan(0);

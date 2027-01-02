@@ -19,7 +19,7 @@ export function pressKey(text: string, key: Key): string {
   if (last.endsWith('%')) return text
   if (key === '.') return last.includes('.') ? text : text + (last ? '.' : '0.')
   const [whole, cents] = last.split('.')
-  if (cents !== undefined ? cents.length + key.length > 2 : whole.length + key.length > 6) return text // up to 999,999 and 2 decimals
+  if (cents !== undefined ? cents.length + key.length > 2 : whole.length + key.length > 7) return text // most: 7 whole digits and 2 decimals
   if (key === '00' && (!last || last === '0')) return text
   next = last === '0' ? text.slice(0, -1) + key : text + key
   return next.length > 60 ? text : next

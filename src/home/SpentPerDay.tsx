@@ -1,7 +1,8 @@
 /*
  * SpentPerDay.tsx · Home's "Spent per day" card: the average of the last 7 days beside 7 slim bars. A full
  * bar is that day's whole budget: light blue = within it, blue = today, ink = over it. Pointing at, focusing
- * or tapping a day shows that day instead of the average. History has its own, bigger chart (history/Charts.tsx).
+ * or tapping a day shows that day instead of the average. Amounts are what was really spent; the bars leave out
+ * money that was set aside before paying, so a planned bill doesn't look like overspending. History has its own, bigger chart (history/Charts.tsx).
  */
 import { useMemo, useState, type CSSProperties } from 'react'
 import { weekday } from '../budget/days.ts'
@@ -20,12 +21,15 @@ export function SpentPerDay({ t }: { t: Today }) {
   const [picked, setPicked] = useState<number | null>(null)
   const r = t.result
   const dailyBudget = r.isClassDay ? r.dailyBudget : countToday(r, t.budgetDays).nextDays
-  const spentDays = useMemo(() => spentPerDay(transactions, r.today), [transactions, r.today]) // pointing at a day renders again
+  const spentDays = useMemo(() => { // pointing at a day renders again
+    const counted = spentPerDay(t.budgetTransactions, r.today)
+    return spentPerDay(transactions, r.today).map((d, i) => ({ ...d, counted: counted[i].spent }))
+  }, [transactions, t.budgetTransactions, r.today])
   const days = dayBudgets(spentDays, snapshots, r, dailyBudget).map((d) => {
     const { overBy, height } = dayBar(d, dailyBudget)
     const name = d.day === r.today ? tr('Today') : DAYS[weekday(d.day)]
     const spent = formatPeso(d.spent)
-    const label = overBy ? tr('{0}: {1}, {2} over budget', name, spent, formatPeso(overBy)) : d.planned ? tr('{0}: {1} of {2}', name, spent, formatPeso(d.budget)) : tr('{0}: {1}', name, spent)
+    const label = overBy ? tr('{0}: {1}, {2} over budget', name, spent, formatPeso(overBy)) : d.planned && d.counted === d.spent ? tr('{0}: {1} of {2}', name, spent, formatPeso(d.budget)) : tr('{0}: {1}', name, spent)
     return { ...d, overBy, height, name, label }
   })
   const total = days.reduce((sum, d) => sum + d.spent, 0)

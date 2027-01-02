@@ -4,10 +4,12 @@
  * Base data is the design's sample student, Jasmine:
  *   Cash ₱650 + GCash ₱400 = ₱1,050, ₱330 set aside → ₱720 ready to spend,
  *   weekly ₱1,500 allowance next Sunday Nov 15, class days Mon–Sat.
+ * Paying planned items has its own data: one ₱300 bill, every day counts.
  * Run: npm test
  */
 import { describe, expect, it } from 'vitest'
 import type { Transaction, Wallet } from '../ledger/ledger.ts'
+import { budgetSpending, copyToAdd, setAsideTotal, type SchoolExpense } from '../plan/school.ts'
 import type { Allowance } from './allowance.ts'
 import { safeToSpend } from './safeToSpend.ts'
 
@@ -242,5 +244,58 @@ describe('safe-to-spend: overspending, utang and money for later', () => {
     const later = run({ now: at('2026-11-16'), txs: [stipend], allowance: { nextDate: '2026-11-22' } })
     expect(later.forLater).toBe(197142) // Nov 22 → Dec 14 = 23 of 35 days
     expect(run({ now: at('2026-12-15'), txs: [stipend], allowance: { nextDate: '2026-12-20' } }).forLater).toBe(0)
+  })
+})
+
+describe('safe-to-spend: paying something from Plan', () => {
+  const TUE = '2026-11-10' // every day counts until Sunday Nov 15: 5 days
+
+  /** A ₱300 bill with `saved` pesos set aside. */
+  const bill = (saved: number): SchoolExpense =>
+    ({ id: 'bill', title: 'Bill', template: 'other', estimatedCentavos: 30000, dueDate: '2026-11-12', status: saved === 300 ? 'setAside' : 'planned', ...(saved > 0 && saved < 300 ? { savedCentavos: saved * 100 } : {}) })
+
+  /** The numbers Home shows, with `cash` pesos to start with. */
+  const home = (cash: number, items: SchoolExpense[], txs: Transaction[], allowance: Partial<Allowance> = {}, day = TUE) => safeToSpend({
+    wallets: [{ ...wallets[0], openingCentavos: cash * 100 }],
+    transactions: txs,
+    budgetTransactions: budgetSpending(txs, items),
+    allowance: { ...weekly, countClassDays: false, ...allowance },
+    setAsideCentavos: setAsideTotal(items, txs),
+    now: at(day),
+  })
+  const payBill = (pesos: number, day = TUE) => tx('expense', pesos, day, { linkedId: 'bill' })
+
+  it.each([
+    // ₱1,300 cash. Set aside, paid, budget before → [ready, budget, spent today, left today] after
+    ['33. all set aside: nothing changes today', 300, 300, 200, [1000, 200, 0, 200]],
+    ['34. ₱100 of it set aside: the other ₱200 is today’s spending', 100, 300, 240, [1000, 240, 200, 40]],
+    ['35. nothing set aside: all of it is today’s spending', 0, 300, 260, [1000, 260, 300, -40]],
+    ['36. cheaper than planned: the rest is free again', 300, 250, 200, [1050, 210, 0, 210]],
+    ['37. more than planned: only the extra is today’s spending', 300, 350, 200, [950, 200, 50, 150]],
+    ['38. partly set aside and cheaper than that part', 100, 80, 240, [1220, 244, 0, 244]],
+  ] as const)('%s', (_, saved, paid, budgetBefore, numbers) => {
+    const items = [bill(saved)], after = home(1300, items, [payBill(paid)])
+    expect(home(1300, items, []).dailyBudget).toBe(budgetBefore * 100)
+    expect([after.readyToSpend, after.dailyBudget, after.spentToday, after.leftToday]).toEqual(numbers.map((pesos) => pesos * 100))
+    expect(after.inWallets).toBe(130000 - paid * 100) // the wallet always loses the real amount
+  })
+
+  it('39. a monthly bill after ₱80 of spending: same budget before and after paying it, with its next copy added', () => {
+    // ₱920 left in the wallet − ₱300 set aside = ₱620; + today's ₱80 = ₱700 ÷ 7 days = ₱100, ₱20 left
+    const SUN = '2026-11-08', monthly = { ...bill(300), repeat: 'monthly' as const }, lunch = tx('expense', 80, SUN)
+    const before = home(1000, [monthly], [lunch], {}, SUN)
+    const after = home(1000, [monthly, copyToAdd(monthly, [monthly])!], [lunch, payBill(300, SUN)], {}, SUN)
+    expect([before.inWallets, before.budgetDays, before.dailyBudget, before.leftToday]).toEqual([92000, 7, 10000, 2000])
+    expect([after.inWallets, after.setAside, after.dailyBudget, after.spentToday, after.leftToday]).toEqual([62000, 0, 10000, 8000, 2000])
+  })
+
+  it('40. on a day with no class it is not "spent on a day off"', () => {
+    const r = home(1300, [bill(300)], [payBill(300)], { countClassDays: true, classWeekdays: [3, 4, 5] }) // We Th Fr
+    expect([r.isClassDay, r.dailyBudget, r.spentToday, r.leftToday]).toEqual([false, 0, 0, 0])
+  })
+
+  it('41. without budgetTransactions every expense counts in full, as before', () => {
+    const r = safeToSpend({ wallets: [{ ...wallets[0], openingCentavos: 130000 }], transactions: [payBill(300)], allowance: { ...weekly, countClassDays: false }, setAsideCentavos: 0, now: at(TUE) })
+    expect([r.dailyBudget, r.spentToday, r.leftToday]).toEqual([26000, 30000, -4000])
   })
 })

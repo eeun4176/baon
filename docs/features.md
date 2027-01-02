@@ -48,14 +48,14 @@ If the account already has records online (from another device), Baon says "Welc
 
 - **Phones**, one column: Today → One-tap add → Wallet → Today's entries → Spent per day → Heads up → Ipon cast → Usual expenses → backup reminder.
 - **Desktop**, two columns: left = Today, One-tap add, Wallet, Today's entries; right = Spent per day, Heads up, Ipon cast, Usual expenses. Then the backup reminder. The columns never change each other's height, and they stack by themselves when they don't fit side by side.
-- The storage warning goes above everything. **Spent per day** is the average of the last 7 days beside 7 slim bars. A full bar is that day's whole budget: light blue is within it, blue is today, dark is over it. A day with no budget of its own (no class, or none saved) is never dark. Pointing at or tapping a day shows that day (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; school set-asides and category limits are in Plan.
+- The storage warning goes above everything. **Spent per day** is the average of the last 7 days beside 7 slim bars. A full bar is that day's whole budget: light blue is within it, blue is today, dark is over it. A day with no budget of its own (no class, or none saved) is never dark. Pointing at or tapping a day shows that day (`src/home/SpentPerDay.tsx`). Bigger charts are in History → Charts; bills, school expenses and category limits are in Plan.
 - The phone header has the streak, a search button and the profile picture at the top right, then the date and greeting together below them. The search button opens the search box.
 - **Nothing yet:** a section with no real data shows a small drawing, what it is for, and how to start (`src/home/EmptyState.tsx`):
 
 | Section | Shows when | Button |
 |---|---|---|
 | Today | No entries at all, ₱0 to spend and nothing held back. The stats are replaced; Add entry and How it's counted stay | Add allowance → Add window, Money in |
-| Wallet (open) | No bank or no e-wallet yet: one dashed tile for each | Add a bank, Add an e-wallet → Me |
+| Wallet (open) | No bank or no e-wallet yet: one dashed tile for each | Add a bank, Add an e-wallet → the Add wallet pop-up |
 | Today's entries | Nothing logged today | Add entry |
 | Spent per day | Nothing spent in the last 7 days: ₱0, "Nothing yet" and empty bars, no drawing | None |
 | Heads up | Nothing due and no limit almost used | Add a bill → Plan |
@@ -203,14 +203,14 @@ Under the donut, the top category in words. **Example:** Gio spent ₱820 on Foo
 **How it works:** every wallet the student keeps, in one wallet with three states. It starts closed after a reload.
 
 - **Closed:** bills for Cash and up to 4 cards in a pocket, with the total. Hovering, or reaching it with the keyboard, spreads the cards without moving the page.
-- **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows. On phones, Customize and cards/list are in the ⋮ menu beside the total.
+- **Open:** Cash first, then **Banks**, **E-wallets** and **Other** (sorted by the wallet's name, see Wallet cards), as cards or as a list. A group can be folded; its total still shows. "Add wallet" is under the last group. The pencil on a wallet opens **Edit wallet**, the same pop-up as on Me. On phones, Customize and cards/list are in the ⋮ menu beside the total.
 - **Customize:** 8 designs (Plain, Waves, Bubbles, Dots, Stripes, Checks, Stars, Coins) and Auto, 8 colors or a custom one (mixed with three sliders: Color, Vividness, Brightness), for the wallet and for each card. Text on it turns white or dark, whichever reads better. Every tap saves right away. Cash is a bill, so it has no look.
 
-**Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card and in "How it's counted". The eye on a card hides only that one; the total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
+**Hide balances:** the eye beside the total hides every balance, also of wallets added later, and every amount on the Today card and in "How it's counted". The eye on a card hides only that one; Edit wallet, opened from Home, keeps it hidden too. The total still counts it, so the hidden amount can be worked out from the rest. A group's total is hidden when every wallet in it is.
 
 **What is saved:** the wallet's look, cards or list, folded groups and hidden balances are one encrypted settings record (`wallet-prefs`), so they work offline and sync. A card's color and design are on its own wallet record. The color is also used in Me; the design shows on Home only.
 
-**Code:** `src/home/WalletSection.tsx`, `src/home/CustomizeWallet.tsx`, `src/home/WalletArt.tsx`, `src/home/walletPrefs.ts` (saved choices), `src/ui/walletLook.ts` (designs and colors)
+**Code:** `src/home/WalletSection.tsx`, `src/home/AddWallet.tsx`, `src/home/CardTile.tsx`, `src/home/CustomizeWallet.tsx`, `src/home/WalletArt.tsx`, `src/home/walletPrefs.ts` (saved choices), `src/ui/walletLook.ts` (designs and colors)
 
 ### Today's entries
 
@@ -224,7 +224,7 @@ The latest 3 entries of today, titled by category or kind, with the note and tim
 |---|---|---|
 | Backup reminder | No backup yet and 3+ entries, **or** the last backup is 7+ days old and there are newer entries | After a backup, or "Later" (hidden 3 days on this browser) |
 | Storage warning | The phone is almost out of space | When there's space again (it points to a backup meanwhile) |
-| Heads up: due items | A school expense or repeating item (load promo, subscription, rent) is unpaid and due within 3 days, or overdue | When it's paid (Plan → Mark paid) or moved to a later date |
+| Heads up: due items | A bill or school expense is unpaid and due within 3 days, or overdue | When it's paid (Plan → Paid) or moved to a later date |
 | Heads up: limits | A category limit is at 80% or more (see Category limits) | When a new allowance cycle starts, or the limit is raised or removed |
 
 **Code:** `src/backup/BackupReminder.tsx` (`backupDue` in `src/backup/backup.ts`), `src/home/StorageWarning.tsx`, `src/home/HeadsUp.tsx` (`dueSoon` in `src/plan/school.ts`, `limitStatuses` in `src/plan/limits.ts`). Heads up shows 3 items at most, due items first; Plan has them all.
@@ -252,7 +252,7 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 
 **Use case:** Ivy buys a ₱45 notebook and wants to log it in a few seconds.
 
-**How it works:** three tabs: Expense, Money in and Move. On phones it's a sheet from the bottom: the amount, the number pad and Save stay in place and only the middle scrolls. The pad steps aside while typing a note. On wider screens it's a window where typing works right away; the calculator is behind its button, and Baon remembers on this device if it was left open. Enter saves. Esc closes an open wallet list first, then the window. Every entry can be edited or deleted later.
+**How it works:** three tabs: Expense, Money in and Move. On phones it's a sheet from the bottom: the amount, the number pad and Save stay in place and only the middle scrolls. The pad steps aside while typing a note. On wider screens it's a window where typing works right away; the calculator opens beside the form with its button, and Baon remembers on this device if it was left open. Under the amount is the wallet, with what will be left in it ("from Cash ₱1,390 left"); tapping it lists the wallets. Move shows both wallets with a swap button between them. Amounts go up to ₱9,999,999.99. Enter saves. Esc closes an open wallet list first, then the window. Every entry can be edited or deleted later.
 
 **The amount can be a sum.** × and ÷ go first, and a percent after + or − is a share of the total so far. **Examples:** 200 + 10% = ₱220, 2 + 3 × 4 = ₱14. Dividing by 0, ₱0, a total below zero or one over ₱9,999,999.99 can't be saved.
 
@@ -269,7 +269,7 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 - **"Add the missing ₱100 as money in, then save"**: logs both, so the wallet ends at exactly ₱0. One Undo removes both.
 - **"Save anyway"**: the wallet goes below ₱0, and Home says how much more was spent than there was.
 
-**Code:** `src/add/QuickAdd.tsx`, `src/add/keypad.ts` (the calculator), `src/add/WalletPicker.tsx`, `src/ledger/ledger.ts`
+**Code:** `src/add/QuickAdd.tsx`, `src/add/EntryForm.tsx` (the layout, shared with Add to Plan), `src/add/keypad.ts` (the calculator), `src/add/WalletPicker.tsx`, `src/ledger/ledger.ts`
 
 ### Split the bill
 
@@ -306,46 +306,54 @@ For a new release, change `RELEASE` and the `NEWS` list in `src/home/UpdateNotic
 
 ## Plan
 
-The top of Plan shows what's **kept out of the daily budget**: school set-asides and utang owed, as a split bar. "Owed to you" is shown separately, because it isn't counted until it comes back.
+Plan answers one question: **what do I need to pay before my next baon, and is that money ready?**
 
-### School expenses
+- **Before your next baon:** the total to pay before the next allowance, how much of it is ready, and one button that sets the rest aside. It also says what the daily budget becomes. If the free money can't cover it, the card says how much is short. The daily budget is the same number as Home's.
+- **Coming up:** bills, school expenses and utang you owe in one list by due date, with a "Next baon" line between what's due before and after it. An utang with no due date says "Anytime" and comes last. "Paid · 2" switches to what was paid, where Undo moves one back.
+- **Add** opens one window for a Bill, School expense, Utang, Goal or Limit. Tapping any record's name opens the same window to change or delete it. It's laid out like Add: the amount first with its wallet under it, and the same calculator.
+
+**Code:** `src/plan/Plan.tsx`, `src/plan/planMath.ts` (the sums), `src/plan/AddToPlan.tsx`
+
+### Bills and school expenses
 
 **Use case:** Kim's org fee of ₱300 is due in two weeks. She wants that money kept aside so she doesn't spend it on snacks.
 
-**How it works:** Planned → **Set aside** → Paid.
+**How it works:** Not set aside → **Set aside** → Paid.
 
-- Only **Set aside** items are subtracted from "Safe to spend". The money stays in the wallet.
-- **Mark paid** creates the expense and releases the set-aside in one step, so it's never counted twice. Deleting that expense in History puts the item back to "Set aside".
-- Quick-add chips: Printing, Project materials, Org / class fee, Uniform / PE, Field trip, Thesis / research, Other.
-- **Repeats:** Once, Every week or Every month, for things like a load promo, a subscription or dorm rent. Marking a repeating item paid adds the next copy with the next due date (same name, amount and status), and the toast says when it's due. One Undo removes the payment and the next copy. Monthly items keep the day of the month, or the month's last day when it's shorter (Jan 31 → Feb 28).
+- Only the money **set aside** is subtracted from "Safe to spend". It stays in the wallet.
+- An item can be **partly set aside**: with ₱200 free, a ₱300 item gets ₱200, and the list says "₱200 of it is ready". Only free money can be set aside, soonest due first.
+- **Paid** opens a pop-up with the amount and the wallet, laid out like Add. It creates the expense and uses up what was set aside in one step, so it's never counted twice. The part that was set aside doesn't count as that day's spending, so paying a planned bill doesn't make Home say "over". **Example:** ₱200 of a ₱300 fee was set aside → paying it counts as ₱100 spent today. History still shows the full ₱300.
+- The **wallet** picked for an item is only the one **Paid** starts with. Saving the item doesn't move money or change the daily budget. Older items, or ones whose wallet was removed, start with the wallet used last.
+- An item that isn't fully set aside can still be marked paid: tap its name, then "Already paid".
+- **Repeats (bills):** Once, Weekly or Monthly, each saying what it means for the date picked ("Every Fri", "Every 8th"), for things like a load promo, a subscription or dorm rent. Paying a repeating bill adds the next one with the next due date and **₱0 set aside**, and the toast says when it's due. Undo removes the payment and the next one. Monthly bills keep the day of the month, or the month's last day when it's shorter (Jan 31 → Feb 28).
 - Items due within 3 days (or overdue) show on Home under **Heads up**.
 
-**Code:** `src/plan/school.ts`, `src/plan/Plan.tsx`, `src/plan/PlanDialogs.tsx`
+**Code:** `src/plan/school.ts`, `src/plan/ComingUp.tsx`, `src/plan/PayableForm.tsx`, `src/plan/PayDialog.tsx`
 
 ### Savings goals
 
 **Use case:** Paolo is saving ₱20,000 for a laptop by March 1 and wants to know how much to put away each week.
 
-**How it works:** Plan → Savings goals lists each Savings wallet. "Set a goal" asks what it's for, how much, and (optionally) by when. The goal is stored on the wallet, so it syncs, and the progress is the wallet's real balance: Add → Move into the Savings wallet moves money toward it, a Move out of it moves it back.
+**How it works:** Add → Goal asks what it's for, how much, (optionally) by when, and which Savings wallet it fills: one that has no goal yet, or a new one. The goal is stored on the wallet, so it syncs, and the progress is the wallet's real balance: Add → Move into the Savings wallet moves money toward it, a Move out of it moves it back. Each goal shows its percentage; tap it to see the money.
 
-| Situation | Card says |
+| Situation | Goal says |
 |---|---|
-| With a date | "₱1,334 a week to reach it by Mar 1, 2027" |
+| With a date | "₱1,334 a week" |
 | No date | "₱15,000 to go" |
-| Reached | "Goal reached! 🎉" |
-| The date passed | "₱5,000 to go · the date passed. Pick a new one?" |
+| Reached | "Goal reached" |
+| The date passed | "Date passed" |
 
 **Weekly amount** = what's left ÷ weeks left (days ÷ 7, rounded up, at least 1), rounded **up** to whole pesos so it's always enough. **Example:** ₱15,000 left, 10 weeks → ₱1,500 a week.
 
-Removing a goal keeps the money in the wallet.
+Deleting a goal keeps the wallet and its money.
 
-**Code:** `src/plan/goals.ts`, `src/plan/GoalsCard.tsx`
+**Code:** `src/plan/goals.ts`, `src/plan/SavingsGoals.tsx`, `src/plan/GoalForm.tsx`
 
 ### Utang
 
 **Use case:** Leo borrows ₱200 from a classmate and lends ₱100 to another.
 
-**How it works:** worked out from entries only.
+**How it works:** worked out from entries only. "I owe" puts the money **into** the wallet picked; "Owes me" takes it **from** that wallet, with a warning if it's short.
 
 | Entry | Wallet | Budget |
 |---|---|---|
@@ -354,36 +362,35 @@ Removing a goal keeps the money in the wallet.
 | Lent | − | Not spending; not counted until it comes back |
 | Got paid back | + | Counted again |
 
-Part payments add up. A due date shows as a chip ("Today", "2 days late"). An utang with payments can't be deleted until its payments are deleted.
+Plan draws both sides on a seesaw: the heavier one goes down. Tapping a side prints its receipt with every record. With no utang, both sides are dashed outlines, and tapping one adds an utang on that side. Part payments add up. What you owe is always ready in "Coming up", because it's held back. An utang with payments can't be deleted until its payments are deleted.
 
 **Example:** Leo borrows ₱200 → his wallet goes up ₱200, but ₱200 is held back, so his daily budget doesn't change. He pays back ₱50 → the hold drops to ₱150.
 
-**Code:** `src/ledger/utang.ts`, `src/plan/UtangCard.tsx`
+**Code:** `src/ledger/utang.ts`, `src/plan/UtangScale.tsx`, `src/plan/UtangForm.tsx`, `src/plan/UtangArt.tsx` (the drawings)
 
 ### Class days and breaks
 
 **Use case:** Mia has no classes on Wednesdays, and sembreak is coming.
 
-**How it works:** Su–Sa toggles pick the class days. "Count only class days" makes the daily budget count only those days. A **"No classes" break** (suspension, holiday, sembreak) counts every day in the budget and freezes the streak.
+**How it works:** the button beside "Add" shows the class days and opens a pop-up. Su–Sa toggles pick the class days. "Count only class days" makes the daily budget count only those days. **On a break** (suspension, holiday, sembreak) every day gets a budget and the streak is paused. A break can start today or later. Once it started, only its last day can change, so days that already passed keep their streak.
 
-**Code:** `src/plan/Plan.tsx`, `src/budget/allowance.ts`
+**Code:** `src/plan/ClassDays.tsx`, `src/budget/allowance.ts`
 
 ### Category limits
 
 **Use case:** Noel wants to keep milk tea under ₱200 until his next baon.
 
-**How it works:** a cap per category for one allowance cycle. The cycle starts on the day the latest allowance came in, so a late baon starts the cycle late too. Before the first allowance entry, everything logged so far counts.
+**How it works:** a cap per category for one allowance cycle. The cycle starts on the day the latest allowance came in, so a late baon starts the cycle late too. Before the first allowance entry, everything logged so far counts. A paid bill counts with its full amount.
 
-| Spent of the limit | Chip |
+| Spent of the limit | Bar |
 |---|---|
-| Under 80% | none |
-| 80% or more | "Almost there" |
-| 100% | "Limit reached" (the bar turns dark) |
-| More than 100% | "Over limit" |
+| Under 80% | Blue |
+| 80% or more | Orange |
+| 100% or more | Red, and "₱20 over" past the limit |
 
-A limit is a reminder, never a block: "Just a reminder. You can still log anything." Students can add their own categories here.
+A limit is a reminder, never a block. Students can add their own categories here (Add → Limit → More). "Other" can't get a limit, because it's a mix.
 
-**Code:** `src/plan/limits.ts`, `src/plan/LimitsDialog.tsx`, `src/plan/LimitRow.tsx`
+**Code:** `src/plan/limits.ts`, `src/plan/CategoryLimits.tsx`, `src/plan/LimitForm.tsx`
 
 ---
 
@@ -395,7 +402,7 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 
 **How it works:** a profile card (photo, name, streak, level · school, device mode, Sign out or Lock), the dark "Your baon" card (amount, how often, next allowance, class days, Edit), and Wallets as colored cards (total, Move money, Add wallet; tap a card to rename, recolor, remove or match its balance). Then the tabs: Profile (display name; Email, read-only, the one the account signs in with, so students use it on their other devices; school, Senior high / College), Security (device mode, storage, remove from this device, delete account in red), Backup and Preferences (theme, install). Phones end with a Help & privacy link, since they have no sidebar.
 
-**Code:** `src/me/Me.tsx`, `src/me/MeDialogs.tsx`
+**Code:** `src/me/Me.tsx`, `src/me/MeDialogs.tsx` (the allowance pop-up)
 
 ### Wallet cards
 
@@ -403,13 +410,13 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 
 **How it works:**
 
-- **Add a wallet** (Me → +): a live card preview sits on top. Typing the name detects Philippine banks and e-wallets (GCash, Maya, GoTyme, MariBank, SeaBank, BPI, BDO, Metrobank, Landbank, UnionBank and more), in any capitals or spacing ("GcaSH", "G Cash"), and shows a badge ("BPI", "G") on a color close to the brand. No logos. Unknown names get their initials.
-- **Spending or Savings:** Savings is suggested when the name says savings, ipon or alkansya, or is a digital bank students mostly save in (MariBank, SeaBank, Tonik, CIMB, GSave). GoTyme and Maya stay Spending (often spent from). The student can switch. A Savings wallet is their ipon: never counted as spendable. Money goes in and out with Add → Move. The type can't change after the wallet exists.
+- **Add wallet** (Home's + above the closed wallet, "Add wallet" under the open one, or Me → +), in 3 steps: what it's for (Spending or Savings), how much is in it (the calculator from Add; ₱0 is fine), and its name, yearly interest and color with a live card. Going back keeps everything. Typing the name detects Philippine banks and e-wallets (GCash, Maya, GoTyme, MariBank, SeaBank, BPI, BDO, Metrobank, Landbank, UnionBank and more), in any capitals or spacing ("GcaSH", "G Cash"), for its group and its color; Me also shows a badge ("BPI", "G"). No logos. For a name Baon doesn't know, the student can say "It's a bank" or "an e-wallet", so it goes to the right group; otherwise it goes to Other.
+- **Spending or Savings:** the first thing the student picks. A Savings wallet is their ipon: never counted as spendable. Money goes in and out with Add → Move. The type can change only while that's safe: not on Cash or the first Savings, and not once the wallet has entries or a goal. Then the choice is shown but off, with the reason.
 - **No doubles:** a name that differs only in spaces, dashes or capitals ("Mari Bank" next to "MariBank") is blocked. A new name for a bank the student already has ("MariBank Savings") asks "You already have MariBank (₱1,000). Is this a different account?" with Add anyway / Cancel, so a real second account still works.
-- **Card color:** Auto follows the name (so renaming re-detects); picking one of 8 colors stores it on the wallet. Card text is white or dark, whichever reads better.
+- **Card color:** Auto follows the name (so renaming re-detects); a name Baon doesn't know is charcoal (the first Savings is pink, Cash green). Picking one of 8 colors stores it on the wallet. Card text is white or dark, whichever reads better.
 - **Where:** Me shows full cards; Home has its own wallet (see Wallet). Wallets made before cards look detected right away (nothing to migrate). Cash and **Cash savings** (the savings wallet every account starts with: money kept at home) can't be removed; other wallets can once they're empty. Accounts made before 2026-12-30 called it "Savings"; Baon renames it to "Cash savings" when the account opens, but only while it still has that exact name.
 
-**Code:** `src/ui/brand.ts` (`detectBrand`, `suggestType`, `walletStyle`), `src/ui/WalletCard.tsx`, `src/me/MeDialogs.tsx` (`WalletDialog`)
+**Code:** `src/ui/brand.ts` (`detectBrand`, `walletGroup`, `walletStyle`), `src/ui/WalletCard.tsx`, `src/home/AddWallet.tsx`, `src/home/EditWallet.tsx`, `src/home/walletForm.ts`, `src/ledger/ledger.ts` (`typeLock`)
 
 ### Match my balance, interest rate and interest earned
 
@@ -417,15 +424,15 @@ A limit is a reminder, never a block: "Just a reminder. You can still log anythi
 
 **How it works:**
 
-- **Match my balance** (Me → any wallet but Cash → "Doesn't match your app?"): type what the app shows. Baon saves the difference as one entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon cast and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged).
+- **Match my balance** (Me, or the pencil on Home → any wallet but Cash → "Real balance"): type what the app shows and save. Baon saves the difference as one entry: +₱2.27 here, or a minus for a fee. It isn't spending or money in, so charts, limits, Ipon cast and the streak ignore it; only the wallet's balance (and, for a spending wallet, Safe to spend) changes. Undo works. Not offered on Cash (a difference there is usually an expense that should be logged).
 - **Why is it higher?** When the balance went up, the student picks **Interest** (default on Savings wallets) or **Not logged**. Interest entries show as "Interest" in History and the CSV, and the wallet card shows **"₱48 interest this year"** (Manila calendar year). Older adjustments count as not logged.
-- **Interest rate (optional)** on every wallet but Cash, up to 20% a year, "the rate for your balance, from your bank's app". The card shows **"≈ ₱25/mo at 3.75% · estimate"** and the dialog "≈ ₱0.82 a day · ₱25.00 a month", with a note that the bank may pay more or less (balance limits, promos, how often it adds interest). Formula, after the 20% tax on deposit interest (same for banks and e-wallet savings): balance × rate ÷ 100 × 0.8, ÷ 12 a month, ÷ 365 a day, rounded to the centavo. **It never changes the balance**: adding a guess every day would drift from the bank (tiers, daily compounding, tax rounding).
-- **Too much interest?** If an Interest match is more than a whole year's worth on that balance (at the wallet's rate, or 5% without one), Baon asks: "That's more interest than ₱100 earns in a whole year. Was some of it money that wasn't logged?" → **Some wasn't logged** (switches to Not logged) or **It was all interest**.
+- **Interest rate (optional)** on every wallet but Cash, up to 20% a year. The card shows **"≈ ₱25/mo at 3.75% · estimate"**. Formula, after the 20% tax on deposit interest (same for banks and e-wallet savings): balance × rate ÷ 100 × 0.8, ÷ 12 a month, rounded to the centavo. **It never changes the balance**: adding a guess every day would drift from the bank (tiers, daily compounding, tax rounding).
+- **Too much interest?** If an Interest match is more than a whole year's worth on that balance (at the wallet's rate, or 5% without one), Baon asks: "That's more interest than ₱100 earns in a whole year. Was some of it money that wasn't logged?" → **Yes, some was** (switches to Not logged) or **No, all interest**.
 - There's no separate "Log interest" button on purpose: Match my balance, with the real number from the bank app, is the only way interest gets in.
 
 **Example:** MariBank at 3.75% with ₱10,000 → card "≈ ₱25/mo at 3.75% · estimate". The app later shows ₱10,024.60 → Match my balance → Interest → "₱24.60 interest this year". Matching ₱95.39 up to ₱100 as Interest asks first (a year at 3.75% is only ≈ ₱2.86).
 
-**Code:** `src/me/MeDialogs.tsx` (`WalletDialog`), `src/ledger/ledger.ts` (`adjust-up` with `reason: 'interest'`, `interestEarned`), `src/add/AdjustmentDialog.tsx`
+**Code:** `src/home/EditWallet.tsx`, `src/ledger/ledger.ts` (`balanceFix`, `adjust-up` with `reason: 'interest'`, `interestEarned`), `src/add/AdjustmentDialog.tsx`
 
 ### Help & privacy
 

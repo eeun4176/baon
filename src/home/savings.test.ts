@@ -11,9 +11,9 @@ import { iponOutlook, MIN_DAYS, topSpending, usualExpenses } from './savings.ts'
 const monFri: Allowance = { amountCentavos: 150000, frequency: 'weekly', nextDate: '2026-11-22', countClassDays: true, classWeekdays: [1, 2, 3, 4, 5] }
 const today = '2026-11-16' // Monday
 
-/** `n` past class days before today, each with this budget and spending. */
-function days(n: number, budget: number, spent: number, status: Day['status'] = 'on'): Map<string, Day> {
-  return new Map(Array.from({ length: n }, (_, i) => [addDays(today, -1 - i), { status, budget, spent }]))
+/** `n` past class days before today, each with this budget and spending; `counted` = the part that was not set aside (all of it unless told otherwise). */
+function days(n: number, budget: number, spent: number, status: Day['status'] = 'on', counted = spent): Map<string, Day> {
+  return new Map(Array.from({ length: n }, (_, i) => [addDays(today, -1 - i), { status, budget, spent, counted }]))
 }
 
 describe('ipon cast', () => {
@@ -29,10 +29,15 @@ describe('ipon cast', () => {
 
   it('over budget on average → a negative pace; days off, empty days and old days are left out', () => {
     const mix = days(6, 10000, 13000, 'over')
-    mix.set(addDays(today, -40), { status: 'on', budget: 50000, spent: 0 }) // older than 4 weeks
-    mix.set(addDays(today, -8), { status: 'off', budget: 0, spent: 0 })
-    mix.set(addDays(today, -9), { status: 'on', budget: undefined, spent: 0 }) // no saved budget
+    mix.set(addDays(today, -40), { status: 'on', budget: 50000, spent: 0, counted: 0 }) // older than 4 weeks
+    mix.set(addDays(today, -8), { status: 'off', budget: 0, spent: 0, counted: 0 })
+    mix.set(addDays(today, -9), { status: 'on', budget: undefined, spent: 0, counted: 0 }) // no saved budget
     expect(iponOutlook(mix, monFri, today)).toMatchObject({ count: 6, perDay: -3000, over: true })
+  })
+
+  it('paying something that was set aside is not overspending', () => {
+    // ₱300 paid each day on a ₱120 budget, ₱200 of it set aside before: ₱20 left a day
+    expect(iponOutlook(days(10, 12000, 30000, 'on', 10000), monFri, today)).toMatchObject({ perDay: 2000, over: false })
   })
 
   it('exactly on budget, or under ₱1 a day left, is not "over" even though perDay is ₱0', () => {

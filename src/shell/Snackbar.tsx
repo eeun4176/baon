@@ -2,7 +2,7 @@
  * Snackbar.tsx · The message after saving, deleting or undoing ("Saved ₱15 · Jeep  Undo").
  * Always at the bottom center: above the floating nav on phones, at the bottom of the
  * screen on desktop, as wide as its message. Design system: Ink pill (like the hero cards) with a soft
- * white ring, a blue check badge, white bold text and a blue primary "Undo" pill. Slides up in, slides down out.
+ * white ring, a blue badge (a check, or an info sign when nothing was saved), white bold text and a blue primary "Undo" pill. Slides up in, slides down out.
  * Announced politely to screen readers.
  */
 import { useSession } from '../session.ts'
@@ -26,7 +26,7 @@ export function Snackbar() {
           }`}
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue" aria-hidden="true">
-            <Icon name="check" className="size-5" />
+            <Icon name={toast.info ? 'info' : 'check'} className="size-5" />
           </span>
           <p className="min-w-0 truncate font-extrabold">{toast.message}</p>
           {toast.undo ? (

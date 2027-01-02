@@ -6,7 +6,7 @@
  * wallet names get their error in view, and typing in a desktop pop-up never opens another page.
  */
 import { test, expect } from '@playwright/test';
-import { addWallet, setUp, settled } from './steps.js';
+import { addToPlan, addWallet, nameBox, setUp, settled, startWallet } from './steps.js';
 
 test('undoing a new wallet takes its money out of the budget', async ({ page, context }) => {
   await setUp(page, context);
@@ -58,7 +58,7 @@ test('Move labels both wallets and never scrolls sideways', async ({ page, conte
   await setUp(page, context);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/me');
-  for (const name of ['GCash', 'GoTyme', 'MariBank']) await addWallet(page, name, '10');
+  for (const [name, type] of [['GCash'], ['GoTyme'], ['MariBank', 'Savings']]) await addWallet(page, name, '10', type);
   await page.goto('/?add=1&mode=transfer');
   const dialog = page.getByRole('dialog', { name: 'Add' });
   await settled(dialog);
@@ -75,16 +75,15 @@ test('a wallet name already used shows its error in view', async ({ page, contex
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/me');
   await addWallet(page, 'MariBank', '10');
-  await page.getByRole('button', { name: /^Add (a )?wallet$/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add a wallet' });
-  await dialog.getByLabel('Name').fill('mari bank');
-  await dialog.getByLabel('Name').press('Enter');
+  const dialog = await startWallet(page, '0');
+  await nameBox(dialog).fill('mari bank');
+  await nameBox(dialog).press('Enter');
   await expect(dialog.getByRole('alert')).toHaveText('You already have a wallet with that name.');
   await expect(dialog.getByRole('alert')).toBeInViewport({ ratio: 0.99 });
-  await expect(dialog.getByLabel('Name')).toBeInViewport({ ratio: 0.99 });
+  await expect(nameBox(dialog)).toBeInViewport({ ratio: 0.99 });
   // Same bank under another name: the question must be in view too.
-  await dialog.getByLabel('Name').fill('MariBank payroll');
-  await dialog.getByLabel('Name').press('Enter');
+  await nameBox(dialog).fill('MariBank payroll');
+  await nameBox(dialog).press('Enter');
   await expect(dialog.getByRole('button', { name: 'Add anyway' })).toBeInViewport({ ratio: 0.99 });
 });
 
@@ -92,17 +91,21 @@ test('desktop: a pop-up starts in its first field and letters never open another
   await setUp(page, context);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/me');
-  await page.getByRole('button', { name: /^Add (a )?wallet$/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add a wallet' });
-  await expect(dialog.getByLabel('Name')).toBeFocused();
-  await dialog.getByRole('button', { name: 'Close' }).focus();
-  await page.keyboard.type('qwa');
-  await expect(dialog).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe('/me');
+  for (const [opener, title] of [['Edit allowance', 'Edit allowance'], ['Add a wallet', 'Add wallet']]) {
+    await page.getByRole('button', { name: opener, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: title, exact: true });
+    if (title === 'Edit allowance') await expect(dialog.locator('input').first()).toBeFocused(); // Add wallet starts with a choice: wallets.spec.js
+    await dialog.getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.type('qwa');
+    await expect(dialog).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/me');
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('Plan points to Move for savings goals', async ({ page, context }) => {
   await setUp(page, context);
   await page.goto('/plan');
-  await expect(page.getByText('Add → Move puts money toward it.')).toBeVisible();
+  const dialog = await addToPlan(page, 'Goal', {}, { save: false });
+  await expect(dialog.getByText('Add → Move puts money toward it.')).toBeVisible();
 });

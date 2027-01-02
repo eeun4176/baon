@@ -4,7 +4,7 @@
  * sample student: Cash ₱650 + GCash ₱400 = ₱1,050, Savings ₱0. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
-import { balances, checkTransaction, interestEarned, interestEstimate, isAllowance, renamedOldSavings, sortWallets, tooMuchInterest, spendingTotal, type Transaction, type Wallet } from './ledger.ts'
+import { balanceFix, balances, checkTransaction, interestEarned, interestEstimate, isAllowance, renamedOldSavings, sortWallets, tooMuchInterest, TransactionSchema, typeLock, spendingTotal, WalletSchema, type Transaction, type Wallet } from './ledger.ts'
 import { dueStatus, owedTotal, utangList } from './utang.ts'
 
 describe('utang due chip', () => {
@@ -38,6 +38,58 @@ describe('old default Savings wallet', () => {
   it('is left alone if another wallet already has the new name', () => {
     const taken = [...wallets, { id: 'x', name: 'Cash Savings', type: 'savings' as const, openingCentavos: 0, archived: false }]
     expect(renamedOldSavings(taken)).toBeNull()
+  })
+})
+
+describe('wallet group', () => {
+  it('a wallet saved before it existed loads unchanged, and the two groups are kept', () => {
+    expect(wallets.map((w) => WalletSchema.parse(w))).toEqual(wallets)
+    for (const group of ['banks', 'ewallets']) expect(WalletSchema.parse({ ...wallets[1], group })).toEqual({ ...wallets[1], group })
+    expect(WalletSchema.safeParse({ ...wallets[1], group: 'cash' }).success).toBe(false)
+  })
+})
+
+describe('typeLock: when Spending or Savings can change', () => {
+  const [cash, gcash, savings] = wallets
+  const bpi: Wallet = { id: 'bpi', name: 'BPI', type: 'savings', openingCentavos: 50000, archived: false }
+
+  it('can change with no entries and no goal, even with money in it', () => {
+    expect(typeLock(bpi, [tx('expense', 100, 'cash'), tx('save', 100, 'cash', { toWalletId: 'savings' })])).toBeNull()
+    expect(typeLock(gcash, [])).toBeNull()
+  })
+  it('an entry on either side of it locks it', () => {
+    expect(typeLock(bpi, [tx('withdraw', 100, 'bpi', { toWalletId: 'cash' })])).toBe('It already has entries.')
+    expect(typeLock(bpi, [tx('save', 100, 'cash', { toWalletId: 'bpi' })])).toBe('It already has entries.')
+    expect(typeLock(bpi, [tx('adjust-up', 100, 'bpi')])).toBe('It already has entries.')
+  })
+  it('a goal, Cash and the first Savings lock it too', () => {
+    const reasons = [typeLock({ ...bpi, goalName: 'Laptop', goalCentavos: 2000000 }, []), typeLock(cash, []), typeLock({ ...savings, name: 'Ipon ko' }, [])]
+    expect(reasons).toEqual(['It has a savings goal.', 'Cash is always for spending.', 'Your first savings wallet stays as Savings.'])
+  })
+})
+
+describe('balanceFix: changing the real balance', () => {
+  const now = new Date('2026-11-10T04:00:00Z')
+  const fix = (real: number, reason: 'interest' | 'unlogged' = 'unlogged', walletId = 'savings', balance = 10000) =>
+    balanceFix({ wallet: wallets.find((w) => w.id === walletId)!, balance, real, reason, now })
+
+  it.each<[string, number, number, 'interest' | 'unlogged', Partial<Transaction>]>([
+    // why, balance in Baon, real balance, reason, entry
+    ['higher, not logged', 10000, 12550, 'unlogged', { kind: 'adjust-up', amountCentavos: 2550 }],
+    ['higher, interest', 10000, 10001, 'interest', { kind: 'adjust-up', amountCentavos: 1, reason: 'interest' }],
+    ['lower is never interest', 10000, 4000, 'interest', { kind: 'adjust-down', amountCentavos: 6000 }],
+    ['nothing left', 10000, 0, 'unlogged', { kind: 'adjust-down', amountCentavos: 10000 }],
+    ['below ₱0 in Baon', -5000, 2000, 'unlogged', { kind: 'adjust-up', amountCentavos: 7000 }],
+  ])('%s', (_, balance, real, reason, entry) => {
+    const made = fix(real, reason, 'savings', balance)!
+    expect(made).toEqual({ id: expect.any(String), walletId: 'savings', occurredAt: '2026-11-10T04:00:00.000Z', ...entry })
+    expect(checkTransaction(TransactionSchema.parse(made), wallets)).toBeNull() // the app's own checks accept it
+    expect(balances([{ ...wallets[2], openingCentavos: balance }], [made]).get('savings')).toBe(real)
+  })
+  it('nothing changed, or Cash: no entry', () => {
+    expect(fix(10000)).toBeNull()
+    expect(fix(10000, 'interest')).toBeNull()
+    expect(fix(99900, 'unlogged', 'cash')).toBeNull()
   })
 })
 

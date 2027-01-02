@@ -2,12 +2,13 @@
  * safeToSpend.ts · The number on the Home screen (based on balances):
  *
  *   Ready to spend   = money in spending wallets − money held back
- *   Held back        = school set-asides + utang still owed + money kept for later
+ *   Held back        = money set aside for bills and school + utang still owed + money kept for later
  *                      (a scholarship or salary the student made "last until" a date)
  *   Budget days left = today … the day before the next allowance
  *                      (only class days if "Count only class days" is on; minimum 1)
  *   Daily budget     = Ready to spend ÷ Budget days left, rounded DOWN to whole pesos
  *   Left for today   = Daily budget − what was spent today
+ *                      (paying a bill or school expense: only the part that wasn't set aside)
  *
  * Today's own spending is added back before dividing, so logging a ₱15 jeep
  * lowers "left for today" but not today's budget itself. Money that arrives today
@@ -23,14 +24,14 @@ import { addDays, daysBetween, manilaDate, weekday } from './days.ts'
 export interface SafeToSpend {
   today: string // Manila day this was computed for
   inWallets: number // spending wallets now (centavos)
-  setAside: number // reserved for school expenses
+  setAside: number // reserved for bills and school expenses
   owed: number // utang still to pay back
   forLater: number // money in kept for after this budget period (see heldForLater)
   readyToSpend: number // inWallets − setAside − owed − forLater (can be negative)
   budgetDays: number // days the money must last (≥ 1)
   isClassDay: boolean // false → "No class today · ₱0 planned"
   dailyBudget: number // whole pesos, in centavos, never negative
-  spentToday: number // expenses − refunds dated today
+  spentToday: number // expenses − refunds dated today, without what was set aside for them
   leftToday: number // negative means "₱X over today"
   allowanceDue: boolean // next allowance date reached → ask "Did your baon arrive?"
   overspent: boolean // wallets below ₱0: spent more than there was
@@ -85,27 +86,32 @@ export function spentOn(day: string, txs: Transaction[]): number {
   return total
 }
 
+/** One day's budget from the money there is (today's spending added back): whole pesos, ₱0 on a day without class. */
+export function dailyBudgetFrom(money: number, { budgetDays, isClassDay }: Pick<SafeToSpend, 'budgetDays' | 'isClassDay'>): number {
+  return isClassDay && money > 0 ? Math.floor(money / budgetDays / 100) * 100 : 0
+}
+
 /** Computes everything the Home and "How it's counted" screens show. */
 export function safeToSpend(input: {
   wallets: Wallet[]
   transactions: Transaction[]
   allowance: Allowance
-  setAsideCentavos: number // sum of school expenses with status "Set aside"
+  budgetTransactions?: Transaction[] // only for today's spending, see budgetSpending() (default: transactions)
+  setAsideCentavos: number // money set aside for unpaid bills and school expenses
   now?: Date
 }): SafeToSpend {
-  const { wallets, transactions, allowance, setAsideCentavos } = input
+  const { wallets, transactions, budgetTransactions = transactions, allowance, setAsideCentavos } = input
   const today = manilaDate(input.now)
   const inWallets = spendingTotal(wallets, transactions)
   const owed = owedTotal(transactions)
   const forLater = heldForLater(transactions, allowance, today)
   const readyToSpend = inWallets - setAsideCentavos - owed - forLater
-  const spentToday = spentOn(today, transactions)
+  const spentToday = spentOn(today, budgetTransactions)
   const budgetDays = budgetDaysLeft(today, allowance)
   const isClassDay = counts(today, allowance)
 
   // Add today's spending back so it lowers "left for today", not today's budget.
-  const forBudget = readyToSpend + spentToday
-  const dailyBudget = isClassDay && forBudget > 0 ? Math.floor(forBudget / budgetDays / 100) * 100 : 0
+  const dailyBudget = dailyBudgetFrom(readyToSpend + spentToday, { budgetDays, isClassDay })
 
   return {
     today,

@@ -1,6 +1,6 @@
 /* brand.test.ts · Wallet names map to the right bank/e-wallet card, short names don't false-match, card text stays readable. */
 import { describe, expect, it } from 'vitest'
-import { CARD_COLORS, detectBrand, readableText, sameBrand, sameName, suggestType, walletGroup, walletStyle } from './brand.ts'
+import { CARD_COLORS, detectBrand, readableText, sameBrand, sameName, walletGroup, walletStyle } from './brand.ts'
 
 describe('detectBrand', () => {
   it.each([
@@ -28,20 +28,6 @@ describe('detectBrand', () => {
 
   it.each(['Club fund', 'Mom', 'Alkansya', 'Cash'])('%s is not a brand', (name) => {
     expect(detectBrand(name)).toBeNull()
-  })
-})
-
-describe('suggestType', () => {
-  it.each(['BPI Savings', 'Ipon', 'Alkansya', 'GSave'])('%s → savings', (name) => {
-    expect(suggestType(name)).toBe('savings')
-  })
-  it('GCash → spending', () => expect(suggestType('GCash')).toBe('spending'))
-  // Digital banks students mostly keep ipon in; GoTyme and Maya are often spent from (debit card, e-wallet).
-  it.each(['MariBank', 'SeaBank', 'Tonik', 'CIMB', 'mari bank'])('%s → savings', (name) => {
-    expect(suggestType(name)).toBe('savings')
-  })
-  it.each(['GoTyme', 'Maya', 'BPI', 'BDO'])('%s → spending', (name) => {
-    expect(suggestType(name)).toBe('spending')
   })
 })
 
@@ -82,6 +68,19 @@ describe('walletStyle', () => {
     expect(walletStyle(w('cash', 'Cash')).icon).toBe('wallet')
     expect(walletStyle(w('savings', 'Savings', 'savings')).icon).toBe('piggy')
   })
+  it.each<[string, string, string, 'spending' | 'savings', string]>([
+    // why, id, name, type, Auto color
+    ['a known brand', 'x', 'BPI', 'spending', '#B11116'],
+    ['a known brand in a savings wallet', 'x', 'MariBank', 'savings', '#EE6A24'],
+    ['the first Savings named after a bank', 'savings', 'MariBank', 'savings', '#EE6A24'],
+    ['Cash is green', 'cash', 'Pitaka ko', 'spending', '#1B7A3E'],
+    ['the first Savings stays pink, whatever its name', 'savings', 'Ipon ko', 'savings', '#D6336C'],
+    ['any other savings is charcoal', 'x', 'Alkansya', 'savings', '#30343B'],
+    ['an unknown spending wallet is charcoal', 'x', 'Ate fund', 'spending', '#30343B'],
+    ['no name yet', 'new', '', 'spending', '#30343B'],
+  ])('Auto color: %s', (_, id, name, type, color) => {
+    expect(walletStyle(w(id, name, type)).color).toBe(color)
+  })
   it('an unknown name gets its initials', () => {
     expect(walletStyle(w('x', 'Ate Liza fund')).badge).toBe('AL')
     expect(walletStyle(w('x', 'piggy')).badge).toBe('P')
@@ -95,6 +94,13 @@ describe('walletGroup', () => {
     ['Cash savings', 'other'], ['Alkansya', 'other'], ['Cash', 'other'], // only the real Cash wallet (its id) is cash
   ])('%s → %s', (name, group) => {
     expect(walletGroup({ id: 'w1', name })).toBe(group)
+  })
+  it('an unknown name goes where the student said; a known one decides for itself', () => {
+    expect(walletGroup({ id: 'w1', name: 'Rural Bank ng Bayan', group: 'banks' })).toBe('banks')
+    expect(walletGroup({ id: 'w1', name: 'Palawan', group: 'ewallets' })).toBe('ewallets')
+    expect(walletGroup({ id: 'w1', name: 'Palawan', group: undefined })).toBe('other')
+    expect(walletGroup({ id: 'w1', name: 'GCash', group: 'banks' })).toBe('ewallets')
+    expect(walletGroup({ id: 'cash', name: 'Pitaka', group: 'banks' })).toBe('cash')
   })
   it('Cash is cash by its id, whatever the student names it', () => {
     for (const name of ['Cash', 'Pitaka ko', 'GCash']) expect(walletGroup({ id: 'cash', name })).toBe('cash')

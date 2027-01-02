@@ -10,7 +10,7 @@ import type { Paint } from '../ui/walletLook.ts'
 const ICON: Record<WalletGroup, IconName> = { cash: 'banknote', banks: 'bank', ewallets: 'phone', other: 'wallet' }
 
 /** Icon for a wallet, by its group: a bill, a bank, a phone or a plain wallet. */
-export const walletIcon = (w: Pick<Wallet, 'id' | 'name'>): IconName => ICON[walletGroup(w)]
+export const walletIcon = (w: Pick<Wallet, 'id' | 'name' | 'group'>): IconName => ICON[walletGroup(w)]
 
 /** Tilt in degrees of each card drawn in a closed wallet, front first; more cards would hide each other. */
 export const SLIP_TILT = [1.2, -1.4, 1.3, -1.5]

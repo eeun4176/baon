@@ -20,6 +20,7 @@ import type { Vault } from './vault/vault.ts'
 export interface Toast {
   message: string
   undo?: () => void
+  info?: boolean // shows the info icon instead of the check: nothing was saved
   leaving?: boolean // set while it animates out
 }
 

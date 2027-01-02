@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Allowance } from '../budget/allowance.ts'
 import { addDays } from '../budget/days.ts'
-import { budgetDayList, safeToSpend } from '../budget/safeToSpend.ts'
+import { budgetDayList, safeToSpend, spentOn } from '../budget/safeToSpend.ts'
 import type { Transaction } from '../ledger/ledger.ts'
 import { owedTotal } from '../ledger/utang.ts'
-import { setAsideTotal, type SchoolExpense } from '../plan/school.ts'
+import { budgetSpending, setAsideTotal, type SchoolExpense } from '../plan/school.ts'
 import type { DaySnapshot } from '../streak/streak.ts'
 import { countToday, dayBar, dayBudgets, daysLeft, fit, heldList } from './howCounted.ts'
 
@@ -100,6 +100,9 @@ describe('heldList', () => {
     ['only what is still held: not paid, only planned, paid back or lent', [load, thesis, item('PE uniform', 450, '2026-11-13', 'planned')],
       [mia, carlo, tx('pay', 'expense', 99, { linkedId: load.id }), tx('part', 'repay', 50, { linkedId: 'mia' }), tx('all', 'repay', 80, { linkedId: 'carlo' }), tx('lent', 'lend', 40, { person: 'Ben' })],
       0, [['Thesis printing', 150], ['Utang · Mia', 150]]],
+    ['the saved part of a partly saved item', [org, { ...item('PE uniform', 450, '2026-11-13', 'planned'), savedCentavos: c(100) }], [], 0, [['PE uniform', 100], ['Org fee', 600]]],
+    ['a partly saved item that was paid is no longer held', [org, { ...item('PE uniform', 450, '2026-11-13', 'planned'), savedCentavos: c(100) }],
+      [tx('pay', 'expense', 450, { linkedId: 'PE uniform' })], 0, [['Org fee', 600]]],
   ])('%s, and the lines add up to what is held back', (_, school, txs, forLater, lines) => {
     const list = heldList(school, txs, c(forLater))
     expect(list).toEqual(lines.map(([name, pesos]) => ({ name, amount: c(pesos) })))
@@ -116,6 +119,8 @@ describe('dayBar', () => {
     ['₱12,500.75', { spent: 1250075 }, 150000, 1100075, 100],
     ['no budget, nothing spent', { spent: 0, budget: 0 }, 22800, 0, 0],
     ['no budget, something spent', { spent: 100, budget: 0 }, 22800, 100, 100],
+    ['only the part that was not set aside', { spent: 30000, counted: 5000, budget: 10000 }, 22800, 0, 50],
+    ['all of it was set aside, on a day without budget', { spent: 30000, counted: 0, budget: 0 }, 22800, 0, 0],
   ])('%s', (_, day, dailyBudget, overBy, height) => {
     expect(dayBar(day, dailyBudget)).toEqual({ overBy, height })
   })
@@ -140,10 +145,32 @@ describe('dayBudgets', () => {
     expect(result.map((d) => dayBar(d, r.dailyBudget).overBy)).toEqual(rows.map((row) => c(row[4])))
   })
 
+  it('keeps the real amount beside the counted one, with and without a budget of its own', () => {
+    const { r } = today({ wallets: 900, spent: 100 })
+    expect(dayBudgets([{ day: '2026-11-08', spent: c(500), counted: c(50) }, { day: '2026-11-10', spent: c(300), counted: 0 }], [snap('2026-11-10', 120)], r, r.dailyBudget)).toEqual([
+      { day: '2026-11-08', spent: c(500), counted: c(50), budget: c(200), planned: false },
+      { day: '2026-11-10', spent: c(300), counted: 0, budget: c(120), planned: true },
+    ])
+  })
+
   it('today without class is not planned', () => {
     const { r, count } = today({ wallets: 500, spent: 50, today: SAT, classDays: MON_TO_FRI })
     expect(dayBudgets([{ day: SAT, spent: c(50) }], [snap(SAT, 0, false)], r, count.nextDays)).toEqual([{ day: SAT, spent: c(50), budget: c(500), planned: false }])
   })
+})
+
+it('paying a set-aside item today: same budget, and today’s bar is not over', () => {
+  // ₱1,300 cash with ₱300 set aside is ₱200 a day for 5 days, before and after paying it.
+  const bill: SchoolExpense = { id: 'bill', title: 'Bill', template: 'other', estimatedCentavos: c(300), dueDate: FRI, status: 'setAside' }
+  const txs = [tx('pay', 'expense', 300, { linkedId: 'bill' })], spending = budgetSpending(txs, [bill])
+  const allowance: Allowance = { amountCentavos: c(1500), frequency: 'weekly', nextDate: TUE, countClassDays: false, classWeekdays: [] }
+  const r = safeToSpend({
+    wallets: [{ id: 'cash', name: 'Cash', type: 'spending', openingCentavos: c(1300), archived: false }],
+    transactions: txs, budgetTransactions: spending, allowance, setAsideCentavos: setAsideTotal([bill], txs), now: new Date(`${THU}T12:00:00+08:00`),
+  })
+  expect(countToday(r, budgetDayList(THU, allowance))).toEqual({ ready: c(1000), perDay: c(200), left: c(200), nextDays: c(200) })
+  const [day] = dayBudgets([{ day: THU, spent: spentOn(THU, spending) }], [], r, r.dailyBudget)
+  expect(dayBar(day, r.dailyBudget)).toEqual({ overBy: 0, height: 0 })
 })
 
 it('fit: the text’s width in em', () => {

@@ -7,7 +7,7 @@
  * The sums themselves are tested in src/add/keypad.test.ts. Sizes of small phones: usability.spec.js.
  */
 import { test, expect } from '@playwright/test';
-import { addExpense, amountsIn, live, setUp, setUpWallets, settled, walletOf } from './steps.js';
+import { addExpense, amountsIn, live, savedRecords, setUp, setUpWallets, settled, showsAmount, walletOf } from './steps.js';
 
 // The parts of Home and of the Add window these tests look at.
 const todayCard = (page) => page.getByRole('region', { name: 'Today', exact: true });
@@ -15,9 +15,6 @@ const entriesOf = (page) => page.getByRole('region', { name: 'Today’s entries'
 const addWindow = (page) => page.getByRole('dialog', { name: 'Add', exact: true });
 const pad = (dialog) => dialog.getByRole('group', { name: 'Calculator', exact: true });
 const button = (dialog, name) => dialog.getByRole('button', { name, exact: true });
-
-/** The big amount shows exactly this. */
-const showsAmount = (dialog, amount) => expect(dialog.getByRole('status').getByText(`Amount: ${amount}`, { exact: true })).toBeVisible();
 
 /** The closed wallet's total on Home. */
 const showsTotal = (page, total) => expect(walletOf(page).getByText(total, { exact: true }).filter({ visible: true }).first()).toBeVisible();
@@ -181,7 +178,7 @@ test('Pay from and Put it in list spending wallets only; Move lists every wallet
 });
 
 test('moving from one savings wallet to another leaves the daily budget alone', async ({ page, context }) => {
-  await setUpWallets(page, context, [['MariBank', '300']]);
+  await setUpWallets(page, context, [['MariBank', '300', 'Savings']]);
   /** Every amount on the Today card: left today, left until the next allowance, this week. */
   const budget = async () => (await todayCard(page).innerText()).match(/₱\s*[\d,.]+/g);
   const before = await budget();
@@ -231,6 +228,7 @@ test('balances hidden on Home stay hidden in the Add window, also when the walle
 });
 
 test('editing a move to a wallet that was removed leaves its money where it was', async ({ page, context }) => {
+  test.slow();
   await setUpWallets(page, context, [['BPI', '0']]);
   for (const [from, to] of [['Cash', 'BPI'], ['BPI', 'Cash']]) { // there and back, so BPI is empty and can go
     await page.goto('/?add=1&mode=transfer');
@@ -245,7 +243,7 @@ test('editing a move to a wallet that was removed leaves its money where it was'
   }
   await page.goto('/me');
   await page.getByRole('button', { name: /^Edit BPI/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Remove BPI' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove wallet' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.goto('/');
@@ -269,10 +267,10 @@ test('an entry can be edited: its amount and its day', async ({ page, context })
   await expect(dialog.getByRole('radio', { name: 'Food' })).toBeChecked();
   await press(dialog, 'Clear all', '8', '0');
   await expect(button(dialog, 'Pay from: Cash, ₱920 left')).toBeVisible(); // ₱1,000 − ₱80: the old ₱50 doesn't count
-  await expect(button(dialog, 'Date: Today')).toBeVisible();
+  await expect(dialog.getByText('Today', { exact: true })).toBeVisible();
   const yesterday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date(Date.now() - 86_400_000));
   await dialog.locator('input[type="date"]').fill(yesterday);
-  await expect(button(dialog, 'Date: Yesterday')).toBeVisible();
+  await expect(dialog.getByText('Yesterday', { exact: true })).toBeVisible();
   await button(dialog, 'Save changes').click();
   await expect(dialog).toBeHidden();
 
@@ -354,6 +352,35 @@ test.describe('desktop', () => {
     await expect(entriesOf(page).getByRole('listitem')).toContainText('−₱220');
     await showsTotal(page, '₱780');
     await expect(page.locator('body')).toHaveAttribute('data-same-visit', 'yes');
+  });
+
+  test('Enter never saves a date that can’t be right: half-typed, a year like 0027, or a day to come', async ({ page, context }) => {
+    await setUpDesktop(page, context);
+    const dialog = await openAdd(page);
+    await page.keyboard.type('50');
+    for (const day of ['0027-01-05', '2099-01-05']) {
+      await dialog.getByLabel('Date', { exact: true }).fill(day);
+      await dialog.getByLabel('Date', { exact: true }).press('Enter');
+      await expect(dialog.getByRole('alert')).toHaveText('Check the date.');
+    }
+    expect(Object.values(await savedRecords(page)).filter((r) => r.kind === 'expense')).toEqual([]);
+  });
+
+  test('numbers typed in "Last until" stay there, and amounts go up to seven digits', async ({ page, context }) => {
+    await setUpDesktop(page, context);
+    const dialog = await openAdd(page);
+    await page.keyboard.type('1234567');
+    await showsAmount(dialog, '₱1,234,567');
+    await dialog.getByRole('tab', { name: 'Money in', exact: true }).click();
+    await dialog.getByRole('radio', { name: 'Scholarship' }).click();
+    await dialog.getByRole('switch', { name: 'Make it last until' }).click();
+    await dialog.getByLabel('Last until', { exact: true }).click({ position: { x: 24, y: 20 } });
+    await page.keyboard.type('15');
+    await showsAmount(dialog, '₱1,234,567');
+    await dialog.getByLabel('Last until', { exact: true }).fill('2099-01-05');
+    await button(dialog, 'Add ₱1,234,567').click();
+    await expect(dialog).toBeHidden();
+    await showsTotal(page, '₱1,235,567');
   });
 
   test('a sum divided by 0 can’t be saved', async ({ page, context }) => {

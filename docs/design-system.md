@@ -29,10 +29,12 @@ Colors are tokens. Use the token (`bg-card`, `text-muted`), never a raw color, s
 | `red` | `#dc2626` | same | Destructive actions. At 10%, behind `trend-up` text: a money problem in Home's notes |
 | `trend-up` | `#c81e1e` | `#f87171` | Text only: spending went up (with an up arrow and words), or a money problem |
 | `trend-down` | `#15803d` | `#4ade80` | Text only: spending went down (with a down arrow and words) |
-| `amber`, `amber-tint` | `#8a4b0f` on `#fff4e5` | `#f5b969` on `#3a2a14` | Warning chips and notes, like "Over today" on Home and what is due in Plan |
+| `amber`, `amber-tint` | `#8a4b0f` on `#fff4e5` | `#f5b969` on `#3a2a14` | Warning chips and notes, like "Over today" on Home |
 | `bar` | `#cfd0d0` | `#3a3e3c` | Gray chart bars, switch "off" track |
 | `map-0` to `map-3`, `map-over` | gray, light blue, mid blue, blue, ink | | Spending map shades |
-| `limit` | `#e5671a` | same | Heads up: how much of a category limit is used |
+| `limit` | `#e5671a` | same | Heads up, and Plan from 80%: how much of a category limit is used |
+| `goal` | `#d3e0ff` | `#22366f` | Plan: how far a savings goal is, behind its name |
+| `gap` | `#c9d8ff` | `#30437c` | Plan: the part of the bar that isn't set aside yet |
 
 Notes:
 - Blue text on dark cards uses a lighter blue (`#7ea2ff`) so it stays readable.
@@ -54,8 +56,9 @@ Notes:
 - **Buttons and chips:** fully round (pill). Main buttons are at least 56px tall.
 - **Tap targets:** at least 44px.
 - **Gaps:** 16px between cards on phones, 20px on desktop.
-- **Layouts:** one column on phones; a 12-column grid on desktop (1024px and wider). Plan (v2) uses 3 columns on desktop: a wide card (2) beside a narrow one (1). Home has two columns, wide and narrow, that stack by themselves and never stretch each other.
-- **Home and Plan cards (v2):** corner radius 26px on phones and 32px on desktop; the main card on each page ("Today", "Kept out of your daily budget") is 30px on phones. Home's other cards (Spent per day, Heads up, Ipon cast, Usual expenses, Customize) are 28px everywhere. Gray stat tiles inside cards use `page`.
+- **Layouts:** one column on phones; a 12-column grid on desktop (1024px and wider). Home has two columns, wide and narrow, that stack by themselves and never stretch each other. Plan uses the same widths for its two pairs: Before your next baon beside Savings goals, and Utang beside Category limits.
+- **Home cards:** corner radius 26px on phones and 32px on desktop; "Today" is 30px on phones. Home's other cards (Spent per day, Heads up, Ipon cast, Usual expenses, Customize) are 28px everywhere. Gray stat tiles inside cards use `page`.
+- **Plan:** only the two top cards are white (radius 32px everywhere). Coming up, Utang and Category limits sit on the page itself.
 
 ## Motion
 
@@ -72,6 +75,7 @@ Short and soft, with one easing everywhere. Students who turn on "Reduce motion"
 | `purse`, `slip`, `wallet-card` | Home's wallet: cards spreading on hover, and flying out when it opens |
 | `ipon-*` | The Ipon cast line drawing itself |
 | `flame` | Home's streak flame: flicker, glow and sparks on hover, focus or press only. Nothing changes size |
+| `plan-receipt` | Plan's utang receipt printing down from its slot |
 | `art-float`, `art-sway` | The moving part of an empty section's drawing |
 | `add-caret` | The blinking line after the amount in the Add window |
 | `bn-*` | The onboarding picture (buddy bobbing, coins floating) |
@@ -87,16 +91,23 @@ In `src/ui/kit.tsx` unless noted. Reuse these before making a new one.
 | `Card` | The white rounded card |
 | `Button` | Full-width pill button: `primary` (blue), `secondary` (gray), `dark` (ink) |
 | `Chip` | A pill the student can select |
-| `Pill` | A small status label: gray, `amber` (heads-up), `dark` ("Set aside"), `blue` ("Paid") |
-| `SplitBar` | One rounded bar per part, sized by amount, with a gap between (Home: left vs held back; Plan: school vs utang vs later) |
+| `Pill` | A small status label: gray or `amber` (heads-up) |
+| `SplitBar` | One rounded bar per part, sized by amount, with a gap between (Home: left vs held back; Plan: ready vs not set aside) |
 | `Switch` | On/off switch |
 | `MoneyField`, `BigMoney` | Typing and showing peso amounts |
 | `Segmented` | Tabs inside a page |
 | `Icon` | Lucide icons; only the ones listed in `kit.tsx` are bundled |
-| `Modal` (`ui/Modal.tsx`) | Pop-up: a bottom sheet on phones, a centered dialog on desktop |
+| `Modal` (`ui/Modal.tsx`) | Pop-up for messages and short forms: a bottom sheet on phones, a centered dialog on desktop |
+| `Sheet` (`ui/Sheet.tsx`) | The window of Add, Add to Plan and the wallet pop-ups: on phones its top and its button stay in place and only the middle scrolls; on a low wide screen the whole window scrolls. Wider screens: Add wallet and Pay are centered (`CENTERED`); the ones whose height changes with their tabs hang from the top (`HANGS`) |
+| `EntrySheet`, `EntryForm` (`add/EntryForm.tsx`) | The layout Add, Add to Plan and Plan's Pay share: tabs, amount, wallet, fields, calculator, button. `TextBox`, `DateBox` and `MoreButton` (`add/EntryFields.tsx`) are its boxes |
+| `WalletPicker` (`add/WalletPicker.tsx`) | Picks a wallet: a pill under the amount, or a box in Move |
+| `useDialog` (`ui/useDialog.ts`) | What both do the same: Esc or a press outside closes, and focus goes back to the button that opened it |
+| `AmountDisplay`, `Calculator`, `useAmount` (`add/`) | The big amount and the one calculator, shared by Add, Add to Plan, Pay and Add wallet |
+| `CardTile` (`home/CardTile.tsx`) | A wallet as a card on Home, and live in the wallet pop-ups |
 | `useDropdown` (`ui/useDropdown.ts`) | Open/closed state for a small menu under a button; a click elsewhere or Esc closes it |
-| `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me, and the wallet dialog's preview): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
-| `EmptyState` (`home/EmptyState.tsx`) | A Home section with no data yet: a drawing, a title, one sentence, and a button that starts it. `row` puts the text beside the drawing |
+| `WalletCard` (`ui/WalletCard.tsx`) | A wallet as a colored card (Me): badge, name, Spending/Savings, balance, interest earned this year. Look from `ui/brand.ts` |
+| `EmptyState` (`home/EmptyState.tsx`) | A section of Home or Plan with no data yet: a drawing, a title, one sentence, and a button (a link or an action) that starts it. `row` puts the text beside the drawing |
+| `PlanFields` (`plan/PlanFields.tsx`) | The labeled boxes, chips, switch rows and buttons of Plan's pop-ups |
 | `Step` (`onboarding/Step.tsx`) | The frame around each onboarding step |
 
 Patterns:

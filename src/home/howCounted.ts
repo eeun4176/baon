@@ -8,7 +8,7 @@ import { addDays, daysBetween } from '../budget/days.ts'
 import { counts, type SafeToSpend } from '../budget/safeToSpend.ts'
 import type { Transaction } from '../ledger/ledger.ts'
 import { utangList } from '../ledger/utang.ts'
-import { statusOf, type SchoolExpense } from '../plan/school.ts'
+import { paidWith, savedOf, type SchoolExpense } from '../plan/school.ts'
 import type { DaySnapshot } from '../streak/streak.ts'
 import { tr } from '../i18n/i18n.ts'
 
@@ -31,7 +31,7 @@ export function daysLeft(today: string, allowance: Allowance): { day: string; ha
 /** What is held back, nearest due date first: at most 3 lines, the last one adding up the rest. */
 export function heldList(schoolExpenses: SchoolExpense[], transactions: Transaction[], forLater: number): { name: string; amount: number }[] {
   const lines = [
-    ...schoolExpenses.filter((item) => statusOf(item, transactions) === 'setAside').map((item) => ({ name: item.title, amount: item.estimatedCentavos, due: item.dueDate })),
+    ...schoolExpenses.filter((item) => savedOf(item) > 0 && !paidWith(item, transactions)).map((item) => ({ name: item.title, amount: savedOf(item), due: item.dueDate })),
     ...utangList(transactions).filter((u) => u.owe && u.left > 0).map((u) => ({ name: tr('Utang · {0}', u.tx.person ?? ''), amount: u.left, due: u.tx.dueDate ?? '9999' })), // no date: last
   ].sort((a, b) => a.due.localeCompare(b.due)).map(({ name, amount }) => ({ name, amount }))
   if (forLater > 0) lines.push({ name: tr('For later'), amount: forLater })
@@ -39,19 +39,26 @@ export function heldList(schoolExpenses: SchoolExpense[], transactions: Transact
   return [...lines.slice(0, 2), { name: tr('Other plans'), amount: lines.slice(2).reduce((sum, line) => sum + line.amount, 0) }]
 }
 
+/** One day's spending: the real amount, and the part measured against the budget (`counted`, all of it if left out). */
+interface DaySpent {
+  spent: number
+  counted?: number
+}
+
 /** One day's bar: how much it went over its budget, and its height in % of that budget. */
-export function dayBar(day: { spent: number; budget?: number }, dailyBudget: number): { overBy: number; height: number } {
+export function dayBar(day: DaySpent & { budget?: number }, dailyBudget: number): { overBy: number; height: number } {
   const budget = day.budget ?? dailyBudget
-  return { overBy: Math.max(0, day.spent - budget), height: budget > 0 ? Math.min(100, (day.spent / budget) * 100) : day.spent ? 100 : 0 }
+  const counted = day.counted ?? day.spent
+  return { overBy: Math.max(0, counted - budget), height: budget > 0 ? Math.min(100, (counted / budget) * 100) : counted ? 100 : 0 }
 }
 
 /** What each day is measured against. `planned: false` = no budget of its own (no class, or none saved), so it's never over. */
-export function dayBudgets(days: { day: string; spent: number }[], snapshots: DaySnapshot[], r: SafeToSpend, dailyBudget: number): { day: string; spent: number; budget: number; planned: boolean }[] {
-  return days.map(({ day, spent }) => {
+export function dayBudgets(days: (DaySpent & { day: string })[], snapshots: DaySnapshot[], r: SafeToSpend, dailyBudget: number): (DaySpent & { day: string; budget: number; planned: boolean })[] {
+  return days.map(({ day, spent, counted }) => {
     const saved = day === r.today ? { isClassDay: r.isClassDay, dailyBudgetCentavos: r.dailyBudget } : snapshots.find((s) => s.date === day)
     return saved?.isClassDay
-      ? { day, spent, budget: saved.dailyBudgetCentavos, planned: true }
-      : { day, spent, budget: Math.max(spent, dailyBudget), planned: false }
+      ? { day, spent, counted, budget: saved.dailyBudgetCentavos, planned: true }
+      : { day, spent, counted, budget: Math.max(counted ?? spent, dailyBudget), planned: false }
   })
 }
 
