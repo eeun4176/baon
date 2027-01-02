@@ -70,12 +70,16 @@ Online, each record is stored exactly as the phone stores it (scrambled), and th
 
 ```
 Ready to spend   = money in spending wallets - money held back
-Held back        = school set-asides + utang still owed + money kept for later
+Held back        = money set aside for bills and school + utang still owed + money kept for later
 Budget days left = today up to the day before the next allowance
                    (class days only, if that option is on; at least 1)
 Daily budget     = Ready to spend / Budget days left, rounded down to whole pesos
 Left for today   = Daily budget - what was spent today
 ```
+
+**Paying something planned** (`budgetSpending` in `src/plan/school.ts`). The wallet loses the real amount, but only the part that wasn't set aside before counts as that day's spending. Example: a ₱300 bill with ₱100 set aside adds ₱200 to today's spending. Home's budget, the bars in "Spent per day", the streak's over/on and the Ipon cast use that counted amount; the amounts shown there, History and category limits use the real one.
+
+**Plan uses the same numbers** (`src/plan/planMath.ts`), so its daily budget always matches Home's.
 
 The full rules are in `src/budget/safeToSpend.ts`. Streak rules are in `src/streak/streak.ts`.
 
@@ -90,9 +94,9 @@ Use cases and worked examples for every feature are in [Features](features.md).
 
 **This week's trend.** Under the daily budget: what was spent this week so far (Sunday to today), against the same days last week. A green down arrow means less, a red up arrow means more, and the words say it too ("₱80 less than last week"). It's in pesos, not percent: a percent rise has no ceiling, so a small last week made a normal week read "2,019% more". No arrow when last week had nothing to compare with (`weekTrend` in `src/history/history.ts`).
 
-**Ipon outlook** (`src/home/savings.ts`). On each logged class day of the last 4 weeks, what was left of that day's budget (budget − spent). The average, times the budget days in the next 30 days, is shown as "If you keep this up: ₱600 a month · ₱3,600 in 6 months". It needs 5 such days first. If the average isn't above ₱0, it shows how much ₱20 less a day would save instead, starting with "Right on budget" (₱0 to under ₱1 a day left) or "Over budget lately" (below ₱0).
+**Ipon cast** (`src/home/savings.ts`). On each logged class day of the last 4 weeks, what was left of that day's budget (budget − spent, without money that was set aside before). The average, times the budget days in the next 30 days, is shown as "₱600 a month" with a line to "₱3,600" 6 months from now. It needs 5 such days first. If the average isn't above ₱0, it shows how much ₱20 less a day would save instead, starting with "Right on budget" (₱0 to under ₱1 a day left) or "Over budget lately" (below ₱0).
 
-**Tipid tips.** One tip for the category spent on most in the last 7 days (general tips otherwise). Not random: it moves to the next tip in that list once a day, and "Another tip" shows the next one, looping back to the first after the last.
+**Wallet looks.** Home's wallet choices (look, cards or list, folded groups, hidden balances) are one settings record, `wallet-prefs` (`src/home/walletPrefs.ts`). They are only looks, so a damaged field gets its default and never stops Baon from opening. A card's color and design are optional fields on its wallet record.
 
 ## Money that isn't the allowance
 
@@ -113,7 +117,7 @@ Part payments add up. An utang with payments can't be deleted until its payments
 
 **Split the bill** (Add → Expense) adds no new entry type: the student's share is an `expense` and each friend's share is a `lend`, saved together (`src/add/split.ts`).
 
-**Optional fields added later** (older records simply don't have them): a Savings wallet's goal (`goalName`, `goalCentavos`, `goalDate`, see `src/plan/goals.ts`) and a school expense's `repeat` (`weekly` / `monthly`). An older Baon drops fields it doesn't know when it reads a record, so editing that wallet or item on an old version would remove them.
+**Optional fields added later** (older records simply don't have them): a bill or school expense's `walletId` (only what "Paid" starts with), a Savings wallet's goal (`goalName`, `goalCentavos`, `goalDate`, see `src/plan/goals.ts`), a wallet's card `design`, its `group` (`banks` / `ewallets`, only when Baon doesn't know the name) and, on a bill or school expense, `repeat` (`weekly` / `monthly`), `kind` (`bill` / `school`), `savedCentavos` (the part set aside so far) and `categoryId`. An older Baon drops fields it doesn't know when it reads a record, so editing that wallet or item on an old version would remove them. For a partly saved or one-time bill that means the saved part goes back to the daily budget and it becomes a school expense; the planned wallet of an item is forgotten too (Paid then starts with the one used last); nothing else is lost. A wallet that loses its `group` is listed under Other; its money and entries stay.
 
 **Record versions.** Each saved record carries the version of Baon that wrote it (`SCHEMA_VERSION` in `src/vault/vault.ts`, now 2). An older Baon skips records from a newer one while syncing, instead of failing on entries it can't read. After it updates, its next sync downloads everything again to pick them up.
 
@@ -137,8 +141,8 @@ Part payments add up. An utang with payments can't be deleted until its payments
 | `src/lock/` | Lock screen, passphrase, account picker, remove from phone |
 | `src/home/`, `src/add/`, `src/history/`, `src/plan/`, `src/me/`, `src/help/`, `src/legal/` | The app's pages |
 | `src/shell/` | The frame around the pages: navigation, session, toasts, theme |
-| `src/ui/` | Shared components (`kit.tsx`, `Modal.tsx`) |
-| `src/i18n/` | English and Filipino texts |
+| `src/ui/` | Shared components (`kit.tsx`, `Modal.tsx`, `Sheet.tsx`) |
+| `src/i18n/` | `tr()`: English text with {0} slots, kept so a language can be added later |
 
 ## Security rules the code follows
 

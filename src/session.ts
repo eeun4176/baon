@@ -7,6 +7,7 @@
 import { createContext, useContext } from 'react'
 import type { Presets } from './add/presets.ts'
 import type { Allowance } from './budget/allowance.ts'
+import type { WalletPrefs } from './home/walletPrefs.ts'
 import type { Profile } from './me/profile.ts'
 import type { Transaction, Wallet } from './ledger/ledger.ts'
 import type { OwnCategory } from './add/categories.ts'
@@ -19,6 +20,7 @@ import type { Vault } from './vault/vault.ts'
 export interface Toast {
   message: string
   undo?: () => void
+  info?: boolean // shows the info icon instead of the check: nothing was saved
   leaving?: boolean // set while it animates out
 }
 
@@ -34,6 +36,7 @@ export interface Session {
   profile: Profile // school, Senior high / College
   limits: Limits // category limits for this allowance cycle (Plan)
   ownCategories: OwnCategory[] // categories the student added (removed ones kept for old entries)
+  walletPrefs: WalletPrefs // Home's wallet: look, view, hidden balances, folded groups
   /** Validates, encrypts and saves a transaction; throws a friendly message if a rule is broken. */
   addTransaction(tx: Transaction): Promise<void>
   /** Deletes a transaction (Undo, delete in History). */
@@ -48,6 +51,8 @@ export interface Session {
   saveSnapshot(snap: DaySnapshot): Promise<void>
   /** Saves the one-tap buttons (order = button order). */
   savePresets(presets: Presets): Promise<void>
+  /** Changes Home's wallet choices on screen at once, then saves them; a failed save shows a toast, never rejects. */
+  saveWalletPrefs(prefs: WalletPrefs): Promise<void>
   /** Saves the category limits (an empty object = none). */
   saveLimits(limits: Limits): Promise<void>
   /** Saves the student's own categories. */
@@ -58,6 +63,8 @@ export interface Session {
   saveProfile(profile: Profile): Promise<void>
   /** Adds or updates a wallet (rename, archive). */
   saveWallet(wallet: Wallet): Promise<void>
+  /** Changes only a wallet's card color and design. */
+  saveWalletLook(id: string, look: Pick<Wallet, 'color' | 'design'>): Promise<void>
   toast: Toast | null
   showToast(toast: Toast): void
   dismissToast(): void

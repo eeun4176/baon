@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { Allowance } from '../budget/allowance.ts'
 import { addDays, weekday } from '../budget/days.ts'
 import type { Transaction } from '../ledger/ledger.ts'
+import { budgetSpending, type SchoolExpense } from '../plan/school.ts'
 import { mapLevel, passesFor, streakSummary, type DaySnapshot } from './streak.ts'
 
 const allowance: Allowance = { amountCentavos: 150000, frequency: 'weekly', nextDate: '2026-11-15', countClassDays: true, classWeekdays: [1, 2, 3, 4, 5] }
@@ -19,10 +20,10 @@ const spend = (day: string, pesos: number): Transaction =>
   ({ id: `${day}-${pesos}`, kind: 'expense', amountCentavos: pesos * 100, walletId: 'cash', occurredAt: `${day}T12:00:00+08:00` })
 
 /** Runs the summary for Mon Nov 2 … `today` with ₱100 budgets every class day. */
-function run(today: string, txs: Transaction[], opts: { allowance?: Partial<Allowance>; snaps?: DaySnapshot[] } = {}) {
+function run(today: string, txs: Transaction[], opts: { allowance?: Partial<Allowance>; snaps?: DaySnapshot[]; budgetTransactions?: Transaction[] } = {}) {
   const days = ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13']
   const snapshots = opts.snaps ?? days.filter((d) => d <= today).map((d) => snap(d))
-  return streakSummary({ today, snapshots, transactions: txs, allowance: { ...allowance, ...opts.allowance } })
+  return streakSummary({ today, snapshots, transactions: txs, budgetTransactions: opts.budgetTransactions, allowance: { ...allowance, ...opts.allowance } })
 }
 
 const week1 = ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'].map((d) => spend(d, 50))
@@ -96,6 +97,25 @@ describe('streak', () => {
 
   it('days logged without a saved budget get the benefit of the doubt', () => {
     expect(run('2026-11-03', [spend('2026-11-02', 999), spend('2026-11-03', 10)], { snaps: [] }).current).toBe(2)
+  })
+
+  it.each([
+    // pesos set aside for the ₱300 item, status, centavos that count, map shade
+    ['all set aside: logged, and nothing counts', 300, 'on', 0, 1],
+    ['₱250 set aside: ₱50 counts', 250, 'on', 5000, 2],
+    ['nothing set aside: over, and still +1', 0, 'over', 30000, 'over'],
+  ] as const)('a day with only a ₱300 planned payment on a ₱100 budget · %s', (_, saved, status, counted, shade) => {
+    const item: SchoolExpense = { id: 'org', title: 'Org fee', template: 'org', estimatedCentavos: 30000, dueDate: '2026-11-04', status: saved === 300 ? 'setAside' : 'planned', ...(saved === 250 ? { savedCentavos: 25000 } : {}) }
+    const txs = [...week1.slice(0, 2), { ...spend('2026-11-04', 300), linkedId: 'org' }]
+    const r = run('2026-11-04', txs, { budgetTransactions: budgetSpending(txs, [item]) })
+    const day = r.days.get('2026-11-04')
+    expect(day).toMatchObject({ status, spent: 30000, counted }) // the amount shown stays the real one
+    expect(mapLevel(day)).toBe(shade)
+    expect([r.current, r.pending]).toEqual([3, false])
+  })
+
+  it('without budgetTransactions everything spent counts', () => {
+    expect(run('2026-11-02', [spend('2026-11-02', 130)]).days.get('2026-11-02')).toMatchObject({ status: 'over', spent: 13000, counted: 13000 })
   })
 
   it('map shades by share of the budget used', () => {

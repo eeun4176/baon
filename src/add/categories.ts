@@ -7,7 +7,7 @@
  * entries still show its name.
  */
 import * as z from 'zod/mini'
-import type { Transaction } from '../ledger/ledger.ts'
+import type { Transaction, Wallet } from '../ledger/ledger.ts'
 import type { IconName } from '../ui/kit.tsx'
 import type { Vault } from '../vault/vault.ts'
 import { tr } from '../i18n/i18n.ts'
@@ -98,10 +98,8 @@ export function byMostUsed(transactions: Transaction[]): Category[] {
   return pickableCategories().sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0))
 }
 
-/** Wallet the student used for their latest expense, so it's the default next time. */
-export function lastUsedWalletId(transactions: Transaction[], fallback: string): string {
-  for (let i = transactions.length - 1; i >= 0; i--) {
-    if (transactions[i].kind === 'expense') return transactions[i].walletId
-  }
-  return fallback
+/** Spending wallet of the student's latest expense, so it's the default next time. Removed wallets are skipped. */
+export function lastUsedWalletId(transactions: Transaction[], wallets: Wallet[]): string {
+  const usable = wallets.filter((w) => w.type === 'spending' && !w.archived).map((w) => w.id)
+  return transactions.findLast((t) => t.kind === 'expense' && usable.includes(t.walletId))?.walletId ?? usable[0] ?? 'cash'
 }

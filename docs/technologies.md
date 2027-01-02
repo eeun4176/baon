@@ -46,7 +46,7 @@ Older browsers: the Neon SDK uses `Response.json()`, which Safari only has from 
 | Technology | What it is | What Baon uses it for |
 |---|---|---|
 | **Vitest** | Test runner | Unit tests for money, budget, streak, encryption, sync and translations. A big-data timing test (1,000 to 10,000 expenses) runs only when asked: `$env:BIG=1; npx vitest run src/ledger/bigdata.test.ts` |
-| **Demo data** (`src/dev/demo.ts`, `npm run dev` only) | Sample entries for trying features | Open `/?demo=add` to add a scholarship, utang and 2 weeks of expenses; `/?demo=clear` removes exactly those. Not in the live build |
+| **Demo data** (`src/dev/demo.ts`, `npm run dev` only) | Sample entries for trying features | Open `/?demo=add` to add a scholarship, utang, 2 weeks of expenses, today's entries, due items and a Food limit; `/?demo=clear` removes exactly those. With no account in the browser, `/?demo=add` opens a made-up "Demo" one, so no sign-in is needed. Not in the live build |
 | **Lighthouse** (in Chrome DevTools) | Page quality report | Performance, accessibility, best practices and SEO of the live site. Set DevTools → Network back to "No throttling" first, or it can't load the page |
 | **fake-indexeddb** | A pretend IndexedDB | Lets the storage and sync tests run without a browser |
 | **ESLint** (with typescript-eslint and React plugins) | Code checker | Catches common mistakes and unused code |
@@ -57,5 +57,5 @@ Older browsers: the Neon SDK uses `Response.json()`, which Safari only has from 
 
 - **No ads, analytics or tracking scripts.**
 - **No state library.** The unlocked records live in one React context (`src/session.ts`).
-- **No translation library.** `tr()` and one dictionary file are enough for two languages.
+- **No translation library.** Baon is English only; `tr()` fills {0} slots and keeps the text easy to translate later.
 - **No server of its own.** Besides the sign-in forwarder, everything runs in the browser.

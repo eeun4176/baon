@@ -25,7 +25,7 @@ export function AdjustmentDialog({ tx, onClose }: { tx: Transaction; onClose: ()
   }
 
   return (
-    <Modal title={tr('Balance adjusted')} onClose={onClose}>
+    <Modal title={tx.reason === 'interest' ? tr('Interest') : tr('Balance adjusted')} onClose={onClose}>
       <p className="text-center text-[clamp(2.5rem,12vw,3.5rem)] leading-tight font-black">
         {tx.kind === 'adjust-up' ? '+' : '−'}{formatPeso(tx.amountCentavos)}</p>
       <p className="text-center font-semibold text-muted">{wallet} · {when.format(new Date(tx.occurredAt))}</p>

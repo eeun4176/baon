@@ -89,7 +89,7 @@ export function Streak() {
     if (day > today) return { text: tr('Coming up.'), amount: '' }
     if (!d) return { text: tr('Before you started using Baon.'), amount: '' }
     const amount = d.spent > 0 ? formatPeso(d.spent) : ''
-    if (d.status === 'on') return { text: d.budget ? tr('Logged · {0}% of that day’s {1} budget.', Math.round((Math.max(0, d.spent) / d.budget) * 100), formatPeso(d.budget)) : tr('Logged.'), amount }
+    if (d.status === 'on') return { text: d.budget ? tr('Logged · {0}% of that day’s {1} budget.', Math.round((Math.max(0, d.counted) / d.budget) * 100), formatPeso(d.budget)) : tr('Logged.'), amount }
     if (d.status === 'over') return { text: tr('Over that day’s {0} budget · still counted for your streak.', formatPeso(d.budget ?? 0)), amount }
     const text = { off: tr('No class · doesn’t affect your streak.'), break: tr('On break · your streak stayed frozen.'), pass: tr('Nothing logged · a free pass covered it.'), pending: tr('Nothing logged yet today.'), none: tr('Class day with nothing logged.') }[d.status]
     return { text, amount }

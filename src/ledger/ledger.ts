@@ -16,7 +16,7 @@
  *   repay     wallet −amount          (paying utang back; not spending)
  *   lend      wallet −amount          (a friend owes you; not spending)
  *   collect   wallet +amount          (the friend paid you back)
- *   adjust-up    wallet +amount     ("Match my balance": bank interest, or money never logged)
+ *   adjust-up    wallet +amount     ("Match my balance": bank interest (reason: interest), or money never logged)
  *   adjust-down  wallet −amount     ("Match my balance": bank fees, tax, or spending never logged)
  * repay/collect point to their borrow/lend entry (linkedId); see utang.ts.
  * Adjustments are neither spending nor income: they only make Baon's balance match the real one.
@@ -31,16 +31,7 @@ import { tr } from '../i18n/i18n.ts'
 const id = () => z.string().check(z.minLength(1))
 
 export const MAX_RATE = 20 // % a year; no student account pays more, so a bigger number is a typo
-const INTEREST_TAX = 0.2 // PH final tax on bank interest, taken before it's credited
-
-/**
- * About how much a wallet earns in a month at `rate` % a year, after the 20% tax (centavos, rounded down).
- * Only an estimate shown on the wallet: real interest is added with "Match my balance".
- */
-export function monthlyInterest(balanceCentavos: number, rate: number | undefined): number {
-  if (!rate || balanceCentavos <= 0) return 0
-  return Math.floor(((balanceCentavos * rate) / 100 / 12) * (1 - INTEREST_TAX))
-}
+const TAX = 0.2 // PH final tax on deposit interest (banks and e-wallet savings alike), taken before it's credited
 
 /** Spending wallets count toward safe-to-spend; savings wallets never do. */
 export const WalletSchema = z.object({
@@ -48,10 +39,13 @@ export const WalletSchema = z.object({
   name: z.string().check(z.trim(), z.minLength(1), z.maxLength(40)),
   type: z.enum(['spending', 'savings']),
   openingCentavos: z.int().check(z.minimum(0)), // what the student had when the wallet was added
-  interestRate: z.optional(z.number().check(z.positive(), z.maximum(MAX_RATE))), // % a year, banks/e-wallets only: for the estimate, never the balance
+  interestRate: z.optional(z.number().check(z.positive(), z.maximum(MAX_RATE))), // % a year the student typed: only for the estimate, never the balance
   goalName: z.optional(z.string().check(z.trim(), z.minLength(1), z.maxLength(40))), // savings only: what it's for, e.g. "Laptop"
   goalCentavos: z.optional(z.int().check(z.positive(), z.maximum(999_999_999))), // savings only: "Laptop ₱20,000" (Plan → Savings goals)
   goalDate: z.optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))), // savings only: reach it by (optional)
+  color: z.optional(z.string().check(z.regex(/^#[0-9a-f]{6}$/i))), // card color the student picked; missing = from the name (ui/brand.ts)
+  design: z.optional(z.string().check(z.maxLength(20))), // card design (ui/walletLook.ts); any short text, so one from a newer Baon can't stop the wallets from loading
+  group: z.optional(z.enum(['banks', 'ewallets'])), // where Home lists it, saved only when the name doesn't already say so (ui/brand.ts)
   archived: z.boolean(),
 })
 export type Wallet = z.infer<typeof WalletSchema>
@@ -83,6 +77,7 @@ export const TransactionSchema = z.object({
   spreadUntil: z.optional(DAY), // income only (not allowance): "make it last until", see heldForLater()
   person: z.optional(z.string().check(z.trim(), z.minLength(1), z.maxLength(40))), // utang: who
   dueDate: z.optional(DAY), // borrow/lend: when it should be paid back (optional)
+  reason: z.optional(z.enum(['interest'])), // adjust-up only: the bank paid interest (missing = money never logged)
 })
 export type Transaction = z.infer<typeof TransactionSchema>
 
@@ -107,13 +102,34 @@ export function byBalance(wallets: Wallet[], all: Map<string, number>): Wallet[]
   return sortWallets(wallets).sort((a, b) => isSavings(a) - isSavings(b) || (all.get(b.id) ?? 0) - (all.get(a.id) ?? 0))
 }
 
+/** The Savings wallet every account starts with: money kept at home, apart from bank savings like MariBank. */
+export const SAVINGS_NAME = 'Cash savings'
+
+/**
+ * Accounts made before 2026-12-30 named it just "Savings", which reads the same as the Savings label on every
+ * savings card. Returns it renamed to "Cash savings" while it still has that old name, else null.
+ */
+export function renamedOldSavings(wallets: Wallet[]): Wallet | null {
+  const old = wallets.find((w) => w.id === 'savings' && w.name === 'Savings')
+  const taken = wallets.some((w) => !w.archived && w.name.toLowerCase() === SAVINGS_NAME.toLowerCase())
+  return old && !taken ? { ...old, name: SAVINGS_NAME } : null
+}
+
+/** Why a wallet can't switch between Spending and Savings, in plain words, or null when it can: switching would break its old moves, its goal or the budget. */
+export function typeLock(wallet: Wallet, txs: Transaction[]): string | null {
+  if (wallet.id === 'cash') return tr('Cash is always for spending.')
+  if (wallet.id === 'savings') return tr('Your first savings wallet stays as Savings.')
+  if (wallet.goalCentavos) return tr('It has a savings goal.')
+  return txs.some((tx) => tx.walletId === wallet.id || tx.toWalletId === wallet.id) ? tr('It already has entries.') : null
+}
+
 /** Kinds that move money between two of the student's own wallets. */
 const MOVES = new Set<Transaction['kind']>(['transfer', 'save', 'withdraw'])
 
-/** The kind for a Move between two wallets (Add has one Move tab; save/withdraw follow the wallet types). */
+/** The kind for a Move between two wallets (Add has one Move tab): the same type on both sides is a transfer, else save or withdraw. */
 export function moveKind(from: Wallet | undefined, to: Wallet | undefined): 'transfer' | 'save' | 'withdraw' {
-  if (from?.type === 'savings') return 'withdraw'
-  return to?.type === 'savings' ? 'save' : 'transfer'
+  if (from?.type === to?.type) return 'transfer'
+  return to?.type === 'savings' ? 'save' : 'withdraw'
 }
 
 /**
@@ -128,6 +144,7 @@ export function checkTransaction(tx: Transaction, wallets: Wallet[]): string | n
   if (tx.spreadUntil && isAllowance(tx)) return tr('Your allowance already lasts until the next one.')
   if (tx.spreadUntil && tx.spreadUntil < manilaDate(tx.occurredAt)) return tr('Pick a date after the money came in.')
   if ((tx.person || tx.dueDate) && !UTANG_KINDS.has(tx.kind)) return tr('Only utang has a person.')
+  if (tx.reason && tx.kind !== 'adjust-up') return tr('Only a balance that went up can be interest.')
 
   if (UTANG_KINDS.has(tx.kind)) {
     if (from.type !== 'spending') return tr('Use a spending wallet for utang.')
@@ -146,8 +163,8 @@ export function checkTransaction(tx: Transaction, wallets: Wallet[]): string | n
   const to = wallets.find((w) => w.id === tx.toWalletId)
   if (!to) return tr('Pick where the money goes.')
   if (to.id === from.id) return tr('Pick two different wallets.')
-  if (tx.kind === 'transfer' && (from.type !== 'spending' || to.type !== 'spending'))
-    return tr('Moves are between spending wallets. Use Save or Withdraw for savings.')
+  if (tx.kind === 'transfer' && from.type !== to.type)
+    return tr('Pick two spending wallets or two savings wallets.')
   if (tx.kind === 'save' && (from.type !== 'spending' || to.type !== 'savings'))
     return tr('Saving moves money from a spending wallet into savings.')
   if (tx.kind === 'withdraw' && (from.type !== 'savings' || to.type !== 'spending'))
@@ -174,8 +191,42 @@ export function balances(wallets: Wallet[], txs: Transaction[]): Map<string, num
   return result
 }
 
-/** Total money in spending wallets ("In wallets" on the How-it's-counted screen). Savings excluded. */
+/**
+ * "Match my balance": the one entry that brings Baon's `balance` to the `real` one (centavos), or null when nothing changed.
+ * Never for Cash: money missing there is spending to log. Only money that went up can be interest (ask tooMuchInterest first).
+ */
+export function balanceFix({ wallet, balance, real, reason, now = new Date() }: { wallet: Pick<Wallet, 'id'>; balance: number; real: number; reason: 'interest' | 'unlogged'; now?: Date }): Transaction | null {
+  const diff = real - balance
+  if (!diff || wallet.id === 'cash') return null
+  return {
+    id: crypto.randomUUID(), kind: diff > 0 ? 'adjust-up' : 'adjust-down', amountCentavos: Math.abs(diff), walletId: wallet.id, occurredAt: now.toISOString(),
+    ...(diff > 0 && reason === 'interest' ? { reason } : {}),
+  }
+}
+
+/**
+ * About what a balance earns after the 20% tax, in centavos: balance × rate ÷ 100 × 0.8, then ÷ 12 a month, ÷ 365 a day.
+ * Only an estimate (banks compound daily and have tiers); it never changes a balance. Real interest comes from Match my balance.
+ */
+export function interestEstimate(balanceCentavos: number, rate: number | undefined): { year: number; month: number; day: number } {
+  const year = rate && balanceCentavos > 0 ? (balanceCentavos * rate * (1 - TAX)) / 100 : 0
+  return { year: Math.round(year), month: Math.round(year / 12), day: Math.round(year / 365) }
+}
+
+/** True when the interest is more than a whole year's worth on that balance at the rate (5% if not set): likely money that wasn't logged. */
+export function tooMuchInterest(interestCentavos: number, balanceCentavos: number, rate: number | undefined): boolean {
+  return interestCentavos > interestEstimate(balanceCentavos, rate ?? 5).year
+}
+
+/** Interest a wallet really earned in a year (Manila `YYYY`, default this year): its "Match my balance" entries marked Interest. */
+export function interestEarned(txs: Transaction[], walletId: string, year = manilaDate().slice(0, 4)): number {
+  return txs
+    .filter((t) => t.kind === 'adjust-up' && t.reason === 'interest' && t.walletId === walletId && manilaDate(t.occurredAt).startsWith(year))
+    .reduce((sum, t) => sum + t.amountCentavos, 0)
+}
+
+/** Total money in spending wallets ("In wallets" on the How-it's-counted screen). Savings and removed wallets excluded. */
 export function spendingTotal(wallets: Wallet[], txs: Transaction[]): number {
   const all = balances(wallets, txs)
-  return wallets.filter((w) => w.type === 'spending').reduce((sum, w) => sum + all.get(w.id)!, 0)
+  return wallets.filter((w) => w.type === 'spending' && !w.archived).reduce((sum, w) => sum + all.get(w.id)!, 0)
 }

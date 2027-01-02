@@ -4,7 +4,7 @@
  * sample student: Cash ₱650 + GCash ₱400 = ₱1,050, Savings ₱0. Run: npm test
  */
 import { describe, expect, it } from 'vitest'
-import { balances, checkTransaction, isAllowance, monthlyInterest, sortWallets, spendingTotal, type Transaction, type Wallet } from './ledger.ts'
+import { balanceFix, balances, checkTransaction, interestEarned, interestEstimate, isAllowance, renamedOldSavings, sortWallets, tooMuchInterest, TransactionSchema, typeLock, spendingTotal, WalletSchema, type Transaction, type Wallet } from './ledger.ts'
 import { dueStatus, owedTotal, utangList } from './utang.ts'
 
 describe('utang due chip', () => {
@@ -28,11 +28,108 @@ function tx(kind: Transaction['kind'], amountCentavos: number, walletId: string,
   return { id: `t${++n}`, kind, amountCentavos, walletId, occurredAt: '2026-11-10T08:00:00+08:00', ...extra }
 }
 
-describe('estimated interest', () => {
-  it('a month at the yearly rate, after 20% tax, rounded down; nothing without a rate or money', () => {
-    expect(monthlyInterest(1_000_000, 4)).toBe(2666) // ₱10,000 at 4%: ₱33.33 a month, ₱26.66 after tax
-    expect(monthlyInterest(10_000, 4)).toBe(26) // ₱100 → 26 centavos
-    expect([monthlyInterest(1_000_000, undefined), monthlyInterest(0, 4), monthlyInterest(-500, 4)]).toEqual([0, 0, 0])
+describe('old default Savings wallet', () => {
+  it('is renamed to Cash savings only while it still has the old name', () => {
+    expect(renamedOldSavings(wallets)?.name).toBe('Cash savings')
+    expect(renamedOldSavings(wallets)?.id).toBe('savings')
+    const renamed = wallets.map((w) => (w.id === 'savings' ? { ...w, name: 'Ipon ko' } : w))
+    expect(renamedOldSavings(renamed)).toBeNull() // the student named it themselves
+  })
+  it('is left alone if another wallet already has the new name', () => {
+    const taken = [...wallets, { id: 'x', name: 'Cash Savings', type: 'savings' as const, openingCentavos: 0, archived: false }]
+    expect(renamedOldSavings(taken)).toBeNull()
+  })
+})
+
+describe('wallet group', () => {
+  it('a wallet saved before it existed loads unchanged, and the two groups are kept', () => {
+    expect(wallets.map((w) => WalletSchema.parse(w))).toEqual(wallets)
+    for (const group of ['banks', 'ewallets']) expect(WalletSchema.parse({ ...wallets[1], group })).toEqual({ ...wallets[1], group })
+    expect(WalletSchema.safeParse({ ...wallets[1], group: 'cash' }).success).toBe(false)
+  })
+})
+
+describe('typeLock: when Spending or Savings can change', () => {
+  const [cash, gcash, savings] = wallets
+  const bpi: Wallet = { id: 'bpi', name: 'BPI', type: 'savings', openingCentavos: 50000, archived: false }
+
+  it('can change with no entries and no goal, even with money in it', () => {
+    expect(typeLock(bpi, [tx('expense', 100, 'cash'), tx('save', 100, 'cash', { toWalletId: 'savings' })])).toBeNull()
+    expect(typeLock(gcash, [])).toBeNull()
+  })
+  it('an entry on either side of it locks it', () => {
+    expect(typeLock(bpi, [tx('withdraw', 100, 'bpi', { toWalletId: 'cash' })])).toBe('It already has entries.')
+    expect(typeLock(bpi, [tx('save', 100, 'cash', { toWalletId: 'bpi' })])).toBe('It already has entries.')
+    expect(typeLock(bpi, [tx('adjust-up', 100, 'bpi')])).toBe('It already has entries.')
+  })
+  it('a goal, Cash and the first Savings lock it too', () => {
+    const reasons = [typeLock({ ...bpi, goalName: 'Laptop', goalCentavos: 2000000 }, []), typeLock(cash, []), typeLock({ ...savings, name: 'Ipon ko' }, [])]
+    expect(reasons).toEqual(['It has a savings goal.', 'Cash is always for spending.', 'Your first savings wallet stays as Savings.'])
+  })
+})
+
+describe('balanceFix: changing the real balance', () => {
+  const now = new Date('2026-11-10T04:00:00Z')
+  const fix = (real: number, reason: 'interest' | 'unlogged' = 'unlogged', walletId = 'savings', balance = 10000) =>
+    balanceFix({ wallet: wallets.find((w) => w.id === walletId)!, balance, real, reason, now })
+
+  it.each<[string, number, number, 'interest' | 'unlogged', Partial<Transaction>]>([
+    // why, balance in Baon, real balance, reason, entry
+    ['higher, not logged', 10000, 12550, 'unlogged', { kind: 'adjust-up', amountCentavos: 2550 }],
+    ['higher, interest', 10000, 10001, 'interest', { kind: 'adjust-up', amountCentavos: 1, reason: 'interest' }],
+    ['lower is never interest', 10000, 4000, 'interest', { kind: 'adjust-down', amountCentavos: 6000 }],
+    ['nothing left', 10000, 0, 'unlogged', { kind: 'adjust-down', amountCentavos: 10000 }],
+    ['below ₱0 in Baon', -5000, 2000, 'unlogged', { kind: 'adjust-up', amountCentavos: 7000 }],
+  ])('%s', (_, balance, real, reason, entry) => {
+    const made = fix(real, reason, 'savings', balance)!
+    expect(made).toEqual({ id: expect.any(String), walletId: 'savings', occurredAt: '2026-11-10T04:00:00.000Z', ...entry })
+    expect(checkTransaction(TransactionSchema.parse(made), wallets)).toBeNull() // the app's own checks accept it
+    expect(balances([{ ...wallets[2], openingCentavos: balance }], [made]).get('savings')).toBe(real)
+  })
+  it('nothing changed, or Cash: no entry', () => {
+    expect(fix(10000)).toBeNull()
+    expect(fix(10000, 'interest')).toBeNull()
+    expect(fix(99900, 'unlogged', 'cash')).toBeNull()
+  })
+})
+
+describe('interest estimate', () => {
+  it('₱5,000 at 4%: ₱160 a year after the 20% tax, ≈ ₱13.33 a month, ≈ ₱0.44 a day', () => {
+    expect(interestEstimate(500_000, 4)).toEqual({ year: 16_000, month: 1_333, day: 44 })
+  })
+  it('nothing without a rate or money', () => {
+    expect(interestEstimate(500_000, undefined)).toEqual({ year: 0, month: 0, day: 0 })
+    expect(interestEstimate(0, 4)).toEqual({ year: 0, month: 0, day: 0 })
+    expect(interestEstimate(-500, 4)).toEqual({ year: 0, month: 0, day: 0 })
+  })
+})
+
+describe('interest that looks too high', () => {
+  it('more than a whole year at the wallet’s rate (or 5% without one) asks first', () => {
+    expect(tooMuchInterest(461, 9539, 3.75)).toBe(true) // ₱4.61 on ₱95.39: a year is ≈ ₱2.86
+    expect(tooMuchInterest(25, 9539, 3.75)).toBe(false) // a month or so of interest
+    expect(tooMuchInterest(461, 9539, undefined)).toBe(true) // 5%: a year is ≈ ₱3.82
+    expect(tooMuchInterest(1_000, 1_000_000, undefined)).toBe(false) // ₱10 on ₱10,000
+  })
+})
+
+describe('interest earned', () => {
+  const txs = [
+    tx('adjust-up', 1200, 'savings', { reason: 'interest', occurredAt: '2026-03-31T09:00:00+08:00' }),
+    tx('adjust-up', 3600, 'savings', { reason: 'interest', occurredAt: '2026-12-31T23:30:00+08:00' }),
+    tx('adjust-up', 9900, 'savings', { reason: 'interest', occurredAt: '2025-12-31T23:30:00+08:00' }), // last year (Manila)
+    tx('adjust-up', 5000, 'savings'), // money not logged: not interest
+    tx('adjust-up', 700, 'gcash', { reason: 'interest', occurredAt: '2026-06-30T09:00:00+08:00' }), // another wallet
+  ]
+  it('sums only this wallet’s interest entries in the Manila year', () => {
+    expect(interestEarned(txs, 'savings', '2026')).toBe(4800)
+    expect(interestEarned(txs, 'savings', '2025')).toBe(9900)
+    expect(interestEarned(txs, 'cash', '2026')).toBe(0)
+  })
+  it('only a balance going up can be interest', () => {
+    expect(checkTransaction(tx('adjust-up', 100, 'savings', { reason: 'interest' }), wallets)).toBeNull()
+    expect(checkTransaction(tx('adjust-down', 100, 'savings', { reason: 'interest' }), wallets)).not.toBeNull()
+    expect(checkTransaction(tx('income', 100, 'cash', { reason: 'interest' }), wallets)).not.toBeNull()
   })
 })
 
@@ -62,6 +159,11 @@ describe('balances', () => {
     const txs = [tx('save', 10000, 'cash', { toWalletId: 'savings' })]
     expect(balances(wallets, txs).get('savings')).toBe(10000)
     expect(spendingTotal(wallets, txs)).toBe(95000)
+  })
+
+  it('a removed wallet never counts, even if it held money (Add a wallet → Undo)', () => {
+    const removed: Wallet = { id: 'mari', name: 'MariBank', type: 'spending', openingCentavos: 9539, archived: true }
+    expect(spendingTotal([...wallets, removed], [])).toBe(105000)
   })
 
   it('withdrawing from savings makes it spendable again', () => {
@@ -121,6 +223,7 @@ describe('checkTransaction', () => {
     ['spending straight from savings', tx('expense', 1500, 'savings')],
     ['transfer to the same wallet', tx('transfer', 1000, 'cash', { toWalletId: 'cash' })],
     ['transfer into savings (must be "save")', tx('transfer', 1000, 'cash', { toWalletId: 'savings' })],
+    ['transfer out of savings (must be "withdraw")', tx('transfer', 1000, 'savings', { toWalletId: 'cash' })],
     ['save into a spending wallet', tx('save', 1000, 'cash', { toWalletId: 'gcash' })],
     ['withdraw from a spending wallet', tx('withdraw', 1000, 'cash', { toWalletId: 'gcash' })],
     ['move with no destination', tx('transfer', 1000, 'cash')],

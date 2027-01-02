@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { loadOwnCategories, saveOwnCategories as storeOwnCategories, setOwnCategories, type OwnCategory } from '../add/categories.ts'
 import { loadPresets, savePresets as storePresets, type Presets } from '../add/presets.ts'
 import { loadAllowance, saveAllowance, type Allowance } from '../budget/allowance.ts'
-import { sortWallets, type Transaction, type Wallet } from '../ledger/ledger.ts'
-import { deleteTransaction, loadTransactions, loadWallets, saveTransaction, saveWallet as storeWallet } from '../ledger/repo.ts'
+import { loadWalletPrefs, saveWalletPrefs as storeWalletPrefs, type WalletPrefs } from '../home/walletPrefs.ts'
+import { renamedOldSavings, sortWallets, type Transaction, type Wallet } from '../ledger/ledger.ts'
+import { deleteTransaction, loadTransactions, loadWallets, saveTransaction, saveWallet as storeWallet, saveWalletLook as storeWalletLook } from '../ledger/repo.ts'
 import { loadProfile, saveProfile as storeProfile, type Profile } from '../me/profile.ts'
 import { loadLimits, saveLimits as storeLimits, type Limits } from '../plan/limits.ts'
 import { loadSchoolExpenses, saveSchoolExpense as storeSchoolExpense, type SchoolExpense } from '../plan/school.ts'
@@ -27,6 +28,7 @@ interface Records {
   profile: Profile
   limits: Limits
   ownCategories: OwnCategory[]
+  walletPrefs: WalletPrefs
 }
 
 /** Decrypts everything the screens need (a student has a few thousand records a year at most). */
@@ -36,7 +38,12 @@ async function loadRecords(vault: Vault): Promise<Records> {
   ])
   if (!allowance) throw new Error(tr('Allowance not set up'))
   setOwnCategories(ownCategories)
-  return { wallets, transactions, allowance, schoolExpenses, snapshots, presets, profile, limits, ownCategories }
+  // Older accounts: "Savings" → "Cash savings", saved (and synced) once; a name the student chose stays.
+  const renamed = renamedOldSavings(wallets)
+  if (renamed) await storeWallet(vault, renamed)
+  const current = renamed ? wallets.map((w) => (w.id === renamed.id ? renamed : w)) : wallets
+  const walletPrefs = await loadWalletPrefs(vault) // last, so a tap while the rest loads isn't undone
+  return { wallets: current, transactions, allowance, schoolExpenses, snapshots, presets, profile, limits, ownCategories, walletPrefs }
 }
 
 /** Keeps transactions in time order after adding one. */
@@ -109,6 +116,14 @@ export function SessionProvider({ vault, name: initialName, onSignOut, children 
     [vault],
   )
 
+  const saveWalletPrefs = useCallback(
+    async (walletPrefs: WalletPrefs) => {
+      setRecords((r) => r && { ...r, walletPrefs }) // first, so the wallet reacts at once
+      await storeWalletPrefs(vault, walletPrefs).catch(() => setToast({ message: tr('Couldn’t save. Try again.') }))
+    },
+    [vault],
+  )
+
   const saveLimits = useCallback(
     async (limits: Limits) => {
       await storeLimits(vault, limits)
@@ -159,6 +174,14 @@ export function SessionProvider({ vault, name: initialName, onSignOut, children 
     [vault],
   )
 
+  const saveWalletLook = useCallback(
+    async (id: string, look: Pick<Wallet, 'color' | 'design'>) => {
+      const wallet = await storeWalletLook(vault, id, look)
+      setRecords((r) => r && { ...r, wallets: r.wallets.map((w) => (w.id === id ? wallet : w)) })
+    },
+    [vault],
+  )
+
   // Each toast stays 5 s (time to Undo), then is marked "leaving" so it can
   // slide away, and is removed 200 ms later. A newer toast restarts the timer.
   useEffect(() => {
@@ -178,8 +201,8 @@ export function SessionProvider({ vault, name: initialName, onSignOut, children 
   }, [vault, onSignOut, name, records])
 
   const session = useMemo<Session | null>(
-    () => records ? { vault, name, ...records, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, updateAllowance, saveSnapshot, savePresets, saveLimits, saveOwnCategories, rename, saveProfile, saveWallet, toast, showToast: setToast, dismissToast, signOut, reload } : null,
-    [vault, name, records, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, updateAllowance, saveSnapshot, savePresets, saveLimits, saveOwnCategories, rename, saveProfile, saveWallet, toast, dismissToast, signOut, reload],
+    () => records ? { vault, name, ...records, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, updateAllowance, saveSnapshot, savePresets, saveWalletPrefs, saveLimits, saveOwnCategories, rename, saveProfile, saveWallet, saveWalletLook, toast, showToast: setToast, dismissToast, signOut, reload } : null,
+    [vault, name, records, addTransaction, removeTransaction, saveSchoolExpense, removeSchoolExpense, updateAllowance, saveSnapshot, savePresets, saveWalletPrefs, saveLimits, saveOwnCategories, rename, saveProfile, saveWallet, saveWalletLook, toast, dismissToast, signOut, reload],
   )
 
   if (records === undefined) return null // decrypting takes a moment; avoid flashing empty screens

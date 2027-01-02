@@ -8,7 +8,7 @@ import Dexie from 'dexie'
 import { createVault, type Vault } from '../vault/vault.ts'
 import type { Transaction, Wallet } from './ledger.ts'
 import { spendingTotal } from './ledger.ts'
-import { deleteTransaction, loadTransactions, loadWallets, saveTransaction, saveWallet } from './repo.ts'
+import { deleteTransaction, loadTransactions, loadWallets, saveTransaction, saveWallet, saveWalletLook } from './repo.ts'
 
 const cash: Wallet = { id: 'cash', name: 'Cash', type: 'spending', openingCentavos: 65000, archived: false }
 const savings: Wallet = { id: 'savings', name: 'Savings', type: 'savings', openingCentavos: 0, archived: false }
@@ -32,6 +32,25 @@ describe('ledger repo', () => {
     const txs = await loadTransactions(vault)
     expect(txs).toEqual([jeep])
     expect(spendingTotal(wallets, txs)).toBe(63500)
+  })
+
+  it('keeps a card’s design, also one this version doesn’t know, so a newer Baon can’t lock anyone out', async () => {
+    await saveWallet(vault, { ...savings, design: 'waves' })
+    await vault.put('wallet', 'bpi', { ...cash, id: 'bpi', name: 'BPI', design: 'glitter' })
+    const wallets = await loadWallets(vault)
+    expect(new Map(wallets.map((w) => [w.id, w.design]))).toEqual(new Map([['cash', undefined], ['bpi', 'glitter'], ['savings', 'waves']]))
+    await saveWallet(vault, { ...wallets.find((w) => w.id === 'bpi')!, name: 'BPI payroll' })
+    expect((await loadWallets(vault)).find((w) => w.id === 'bpi')).toMatchObject({ name: 'BPI payroll', design: 'glitter' })
+    await expect(saveWallet(vault, { ...cash, design: 'x'.repeat(21) })).rejects.toThrow()
+  })
+
+  it('a new look changes only the color and design, on the newest stored wallet', async () => {
+    await saveWallet(vault, { ...savings, name: 'Ipon', goalName: 'Laptop', goalCentavos: 2000000, color: '#1E5EFF' }) // changed in another window
+    const saved = await saveWalletLook(vault, 'savings', { design: 'waves' }) // no color = back to Auto
+    expect(saved).toMatchObject({ name: 'Ipon', goalName: 'Laptop', goalCentavos: 2000000, design: 'waves' })
+    expect(saved.color).toBeUndefined()
+    expect((await loadWallets(vault)).find((w) => w.id === 'savings')).toEqual(saved)
+    await expect(saveWalletLook(vault, 'gone', {})).rejects.toThrow()
   })
 
   it('skips a record it doesn’t understand (e.g. a newer entry type synced from another device)', async () => {
